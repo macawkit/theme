@@ -118,7 +118,7 @@ input:is([type=radio], [type=checkbox]):checked:not(:disabled, [aria-disabled=tr
     filter: drop-shadow(0 0 var(--shine-radius) color-mix(in srgb, var(--mtt-color-text-bright) var(--shining), #0000));
 }
 
-input:is([type=radio], [type=checkbox]):is(:hover, .hover):not(:disabled, [aria-disabled=true], :checked, [type=checkbox]:indeterminate) {
+input:is([type=radio], [type=checkbox]):is(:hover, .hover):not(:disabled, [aria-disabled=true], :checked, :where([type=checkbox]:indeterminate)) {
     --rim-color: var(--mtt-color-main-highlight);
     --glow-source: var(--rim-color);
     --glow-reach: var(--glow-radius);
@@ -161,16 +161,6 @@ input:is([type=radio], [type=checkbox]):checked {
     }
 
     &:checked {
-        --glow-source: var(--color, var(--mtt-color-line-highlight));
-        background:
-            linear-gradient(var(--color, #0000), var(--color, #0000)),
-            linear-gradient(
-                135deg,
-                #0000 calc(50% - 0.75px),
-                var(--mtt-color-text-muted) calc(50% - 0.75px) calc(50% + 0.75px),
-                #0000 calc(50% + 0.75px)
-            ),
-            var(--mtt-color-body);
         box-shadow:
             0 0 0 2px var(--mtt-color-panel),
             0 0 0 4px var(--mtt-color-text-bright),
