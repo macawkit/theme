@@ -70,7 +70,7 @@ input[type=range] {
 
     &:is(:hover, .hover):not(:disabled, [aria-disabled=true]) {
         --thumb-elevation: var(--raise);
-        --thumb-scale: 1.12;
+        --thumb-scale: var(--hover-scale);
     }
 
     &:is(:active, .active):not(:disabled, [aria-disabled=true]) {

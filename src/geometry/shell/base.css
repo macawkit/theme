@@ -72,6 +72,14 @@
     }
 }
 
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --animation-duration: 0ms;
+        --animation-duration-fast: 0ms;
+        --press-translate: 0px;
+    }
+}
+
 /* computed on each tick-bearing element from its own --tick-color and --tick-size */
 :is(button, .button).alt::before,
 input:is([type=submit], [type=reset], [type=button]).alt,
