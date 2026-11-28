@@ -386,7 +386,7 @@ nav.pages a,
 
 /* toned items keep their tone like any toned text */
 :is(nav:not(.tabs, .crumbs, .pages), menu[popover]) :is(a, button, label):is(.info, .signature, .success, .priority, .warning, .danger) {
-    color: var(--color);
+    color: var(--shine-color);
 }
 
 .small, small {
@@ -768,6 +768,7 @@ a.card.compact {
 }
 
 .alert {
+    --mtt-color-text-muted: var(--mtt-color-text);
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
@@ -1408,6 +1409,7 @@ input[type=color] {
 
 input[type=radio],
 input[type=checkbox] {
+    --rim-color: color-mix(in srgb, var(--mtt-color-text-muted) 75%, var(--mtt-color-line));
     flex: none;
 }
 
@@ -1757,14 +1759,14 @@ menu[popover] {
                 margin: 0;
                 padding: 0;
                 visibility: hidden;
-                /* close late so the pointer can cut across siblings on its way in */
-                transition: visibility 0s var(--animation-duration);
+                /* close late so the pointer can cut across siblings; fixed so reduced motion keeps it */
+                transition: visibility 0s 200ms;
             }
 
             /* open a beat late so passing over a sibling doesn't open it */
             &:is(:hover, :focus-within) > menu {
                 visibility: visible;
-                transition-delay: var(--animation-duration-fast);
+                transition-delay: 100ms;
             }
 
             /* keyboard focus opens at once so Tab can enter */
@@ -1860,7 +1862,7 @@ input[type=range],
 }
 
 :is(.info, .signature, .success, .priority, .warning, .danger) {
-    color: var(--color);
+    color: var(--shine-color);
 }
 
 .badge, .tag {

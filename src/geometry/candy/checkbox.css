@@ -2,7 +2,6 @@ input[type=radio],
 input[type=checkbox] {
     --background-color: var(--mtt-color-body);
     --gloss-layer: none;
-    --rim-color: var(--mtt-color-line);
     --elevation: var(--flat);
     --glow-color: color-mix(in srgb, var(--glow-source, #0000) var(--glow-strength), #0000);
     --glow-reach: 0px;
@@ -34,8 +33,10 @@ input[type=checkbox]::before {
         opacity var(--transition);
 }
 
-input:is([type=radio], [type=checkbox]):is(:hover, .hover):not(:disabled, [aria-disabled=true], :checked, :indeterminate) {
-    --rim-color: var(--mtt-color-line-highlight);
+input:is([type=radio], [type=checkbox]):is(:hover, .hover):not(:disabled, [aria-disabled=true], :checked, [type=checkbox]:indeterminate, :user-invalid, [aria-invalid=true], .error) {
+    --rim-color: var(--mtt-color-main-highlight);
+    --glow-source: var(--rim-color);
+    --glow-reach: var(--glow-radius);
 }
 
 input:is([type=radio], [type=checkbox]):checked {
@@ -135,7 +136,7 @@ input[type=checkbox].switch {
     }
 
     &:is(:hover, .hover):not(:disabled, [aria-disabled=true]) {
-        transform: scale(1.12);
+        transform: scale(var(--hover-scale));
         box-shadow:
             inset 0 0 0 1px color-mix(in srgb, var(--mtt-color-line-highlight) 45%, #0000),
             var(--raise);

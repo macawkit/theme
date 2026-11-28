@@ -210,10 +210,6 @@ nav.tabs > a[aria-current=page],
         transition:
             left var(--transition-bounce),
             width var(--transition-bounce);
-
-        @media (prefers-reduced-motion: reduce) {
-            transition: none;
-        }
     }
 
     > :is(button, .button)[role=tab][aria-selected=true] {
