@@ -114,9 +114,9 @@ dialog::backdrop {
 header,
 details > summary {
     background:
-        linear-gradient(var(--mtt-color-text-decorated), var(--mtt-color-text-decorated)) 0 100% / calc(var(--chip) * 2) 1px no-repeat,
-        linear-gradient(var(--mtt-color-line-highlight), var(--mtt-color-line-highlight)) 100% 100% / var(--chip) 1px no-repeat,
-        linear-gradient(var(--mtt-color-line-dimmed), var(--mtt-color-line-dimmed)) 0 100% / 100% 1px no-repeat;
+        linear-gradient(var(--mtt-color-text-decorated), var(--mtt-color-text-decorated)) var(--rule-start, 0) 100% / calc(var(--chip) * 2) 1px no-repeat,
+        linear-gradient(var(--mtt-color-line-highlight), var(--mtt-color-line-highlight)) calc(100% - var(--rule-end, 0px)) 100% / var(--chip) 1px no-repeat,
+        linear-gradient(var(--mtt-color-line-dimmed), var(--mtt-color-line-dimmed)) var(--rule-start, 0) 100% / calc(100% - var(--rule-start, 0px) - var(--rule-end, 0px)) 1px no-repeat;
     background-origin: border-box;
 }
 
@@ -125,11 +125,8 @@ details:not([open]) > summary {
 }
 
 header.sticky {
-    --sticky-start: calc(var(--margin) + var(--page-inset-start, 0px));
-    background:
-        linear-gradient(var(--mtt-color-text-decorated), var(--mtt-color-text-decorated)) var(--sticky-start) 100% / calc(var(--chip) * 2) 1px no-repeat,
-        linear-gradient(var(--mtt-color-line-highlight), var(--mtt-color-line-highlight)) calc(100% - var(--margin)) 100% / var(--chip) 1px no-repeat,
-        linear-gradient(var(--mtt-color-line-dimmed), var(--mtt-color-line-dimmed)) var(--sticky-start) 100% / calc(100% - var(--sticky-start) - var(--margin)) 1px no-repeat;
+    --rule-start: var(--sticky-start);
+    --rule-end: var(--margin);
 }
 
 header.sticky::before {
@@ -181,10 +178,8 @@ header.sticky::before {
     }
 
     .app:has(> aside[popover]):has(> header) > aside + * > header.sticky {
-        background:
-            linear-gradient(var(--mtt-color-text-decorated), var(--mtt-color-text-decorated)) 0 100% / calc(var(--chip) * 2) 1px no-repeat,
-            linear-gradient(var(--mtt-color-line-highlight), var(--mtt-color-line-highlight)) 100% 100% / var(--chip) 1px no-repeat,
-            linear-gradient(var(--mtt-color-line-dimmed), var(--mtt-color-line-dimmed)) 0 100% / 100% 1px no-repeat;
+        --rule-start: 0px;
+        --rule-end: 0px;
     }
 
     .app > footer {

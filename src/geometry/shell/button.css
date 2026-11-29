@@ -11,19 +11,19 @@ nav.pages a,
         border-color var(--transition);
 }
 
-/* zero specificity so disabled and state filters override cleanly */
-:where(button:not(.picker, [data-mtt-clear], :where(nav:not(.tabs, .crumbs, .pages), menu[popover]) *), .button, input:is([type=submit], [type=reset], [type=button]), nav.pages a[rel]) {
-    --elevation: var(--unlit);
-    filter: var(--unlit) var(--elevation);
-}
-
-:where(button:not(.picker, [data-mtt-clear], :where(nav:not(.tabs, .crumbs, .pages), menu[popover]) *), .button, nav.pages a[rel]) > * {
-    filter: var(--unlit);
-}
-
 :is(button:not(.picker, [data-mtt-clear], :where(nav:not(.tabs, .crumbs, .pages), menu[popover]) *), .button, input:is([type=submit], [type=reset], [type=button]), :where(nav.pages a[rel])) {
     --shadow-ink: color-mix(in oklab, var(--shadow-color), var(--background-color, var(--shadow-color)) 35%);
     --raised: drop-shadow(0 3px 5px color-mix(in srgb, var(--shadow-ink) min(var(--shadow-strength) * 2.5, 100%), #0000));
+
+    /* zero specificity so disabled and state filters override cleanly */
+    :where(&) {
+        --elevation: var(--unlit);
+        filter: var(--unlit) var(--elevation);
+    }
+
+    :where(&) > * {
+        filter: var(--unlit);
+    }
 
     &:not(.alt, :where(nav.pages a), [role=tab])::before {
         clip-path: var(--chipped-corner);
@@ -101,15 +101,28 @@ nav.pages a,
         --elevation: var(--raised);
     }
 
-    /* integer pixel press, no scale: icons have their own filter layer and would drift from text */
+    /* integer pixel press, no scale: icons have their own filter layer and would drift from text;
+       the press lands at once, so a brief click still shows, and only the release eases */
     &:is(:active, .active):not(:disabled, [aria-disabled=true], [role=tab], [popovertarget]) {
         --elevation: var(--unlit);
         translate: 0 var(--press-translate);
+        transition-duration: 0s;
     }
 
     &:is(:active, .active):not(:disabled, [aria-disabled=true], .ghost, [role=tab])::after {
-        transition: opacity var(--transition-fast);
+        transition: none;
         opacity: 0;
+    }
+
+    /* busy: three square pips where the glow was */
+    &[aria-busy=true]:not([role=tab])::after {
+        z-index: auto;
+        width: 20px;
+        height: 4px;
+        opacity: 1;
+        filter: none;
+        mask: linear-gradient(90deg, #000 4px, #0000 0) 0 / 8px;
+        transition: none;
     }
 }
 
@@ -247,7 +260,8 @@ input:is([type=submit], [type=reset], [type=button]) {
     &.alt {
         --tick-color: var(--mtt-color-line-highlight);
         --tick-size: calc(var(--chip) / 2);
-        background: var(--ticks) no-repeat, var(--background-color);
+        background: var(--ticks), var(--background-color);
+        background-repeat: no-repeat;
 
         &:is(.hover, :hover):not(:disabled, [aria-disabled=true]) {
             --tick-color: var(--mtt-color-line-decorated);

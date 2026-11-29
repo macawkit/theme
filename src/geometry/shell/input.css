@@ -174,7 +174,7 @@ input[type=range] {
         position: relative;
         anchor-scope: --mtt-field-control;
 
-        > :is(input:not([type=checkbox], [type=radio], [type=range], [type=submit], [type=reset], [type=button], [type=hidden]), select, textarea, button.picker) {
+        > :is(input, select, textarea, button.picker) {
             anchor-name: --mtt-field-control;
             --field-corners: none;
         }
@@ -212,7 +212,7 @@ input[type=range] {
 
     label:has(> input[type=search]) {
         > input[type=search] {
-            padding-inline-start: var(--element-height);
+            padding-inline-start: calc(var(--element-height-tiny) + var(--margin-tight) * 2);
         }
 
         &::before {
@@ -232,7 +232,7 @@ input[type=range] {
         }
     }
 
-    label:has(> :is(input:not([type=checkbox], [type=radio], [type=range], [type=submit], [type=reset], [type=button], [type=hidden], :disabled, [aria-disabled=true]), select, textarea, button.picker:not(:disabled, [aria-disabled=true])):is(:focus, .focus))::after {
+    label:has(> :is(input:not([type=checkbox], [type=radio], [type=range], [type=submit], [type=reset], [type=button], [type=hidden]), select, textarea, button.picker)):has(> :is(:focus, .focus):not(:disabled, [aria-disabled=true]))::after {
         --glow-source: var(--tick-color);
         --glow-color: color-mix(in srgb, var(--glow-source, #0000) var(--glow-strength), #0000);
         filter:

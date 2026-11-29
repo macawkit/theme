@@ -979,6 +979,9 @@ test('Tabs, ResizeObserver, revealChosen, sparks, meters, ranges, dialogs', asyn
     // Meters
     const m1 = el('div', { role: 'meter', 'aria-valuenow': '40', 'aria-valuemin': '0', 'aria-valuemax': '80' });
     const m2 = el('div', { role: 'meter', 'aria-valuenow': '', 'aria-valuemin': '10', 'aria-valuemax': '10' });
+    const share1 = el('i', { 'data-value': '23' });
+    const share2 = el('i', { 'data-value': 'x' });
+    const share = el('div', { class: 'share' }, [share1, share2]);
 
     // Ranges
     const r1 = el('input', { type: 'range', min: '0', max: '10', value: '5' });
@@ -995,7 +998,7 @@ test('Tabs, ResizeObserver, revealChosen, sparks, meters, ranges, dialogs', asyn
     document.body.append(
         tablist, panel1, panel2, emptyTablist, fallbackTablist,
         sLabeled, sRole, sUnlabeled, sHidden,
-        m1, m2, r1, r2, r3,
+        m1, m2, share, r1, r2, r3,
         opener, noopBtn, badCmd, dlg
     );
 
@@ -1008,6 +1011,8 @@ test('Tabs, ResizeObserver, revealChosen, sparks, meters, ranges, dialogs', asyn
     assert.equal(sRole.children[0].style.height, '0%');
     assert.equal(sUnlabeled.getAttribute('aria-hidden'), 'true');
     assert.equal(m1.style.getPropertyValue('--value'), '50%');
+    assert.equal(share1.style.getPropertyValue('--value'), '23');
+    assert.equal(share2.style.getPropertyValue('--value'), '0');
     assert.equal(m2.style.getPropertyValue('--value'), '0%');
     assert.equal(r1.style.getPropertyValue('--value'), '50%');
     assert.equal(r2.style.getPropertyValue('--value'), '50%');

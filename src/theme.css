@@ -325,8 +325,6 @@ textarea,
 button.picker {
     outline: 0;
     appearance: none;
-    -webkit-appearance: none;
-    -moz-appearance: none;
 }
 
 /* text fields show focus in their own frame; a listbox rings its cursor option (.focus) instead of itself */
@@ -442,11 +440,27 @@ nav.pages a,
     white-space: normal;
     overflow-wrap: anywhere;
     color: var(--mtt-color-text);
-}
 
-/* toned items keep their tone like any toned text */
-:is(nav:not(.tabs, .crumbs, .pages), menu[popover]) :is(a, button, label):is(.info, .signature, .success, .priority, .warning, .danger) {
-    color: var(--shine-color);
+    /* toned items keep their tone like any toned text */
+    &:is(.info, .signature, .success, .priority, .warning, .danger) {
+        color: var(--shine-color);
+    }
+
+    > span {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    small {
+        flex: none;
+        font-family: var(--mono);
+    }
+
+    > small:last-child {
+        margin-inline-start: auto;
+    }
 }
 
 .small, small {
@@ -458,7 +472,7 @@ nav.tabs.small,
 menu.small,
 nav.tabs > a.small,
 [role=tablist] > :is(button, .button)[role=tab].small,
-:is(button, .button, input:is([type=submit], [type=reset], [type=button])).small {
+:is(button, .button, input:not([type=checkbox], [type=radio], [type=hidden]), select).small {
     --element-height: var(--element-height-small);
 }
 
@@ -519,22 +533,6 @@ nav:not(.tabs, .crumbs, .pages) :is(ul, ol) {
     padding: 0;
     display: flex;
     flex-direction: column;
-}
-
-:is(nav:not(.tabs, .crumbs, .pages), menu[popover]) :is(a, button, label) > span {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-:is(nav:not(.tabs, .crumbs, .pages), menu[popover]) :is(a, button, label) small {
-    flex: none;
-    font-family: var(--mono);
-}
-
-:is(nav:not(.tabs, .crumbs, .pages), menu[popover]) :is(a, button, label) > small:last-child {
-    margin-inline-start: auto;
 }
 
 nav.crumbs {
@@ -638,17 +636,6 @@ dd {
     align-self: start;
 }
 
-@media (width < 600px) {
-    dl {
-        grid-template-columns: minmax(0, 1fr);
-        row-gap: 0;
-    }
-
-    dt:not(:last-of-type) {
-        padding-bottom: 0;
-    }
-}
-
 code {
     font-family: var(--mono);
     color: var(--mtt-color-text-decorated);
@@ -723,6 +710,8 @@ details > :where(summary + :not(dialog, [popover])) {
     display: flex;
     min-width: 0;
     max-width: calc(100% + var(--overhang) * 2);
+    padding: var(--overhang);
+    margin: calc(-1 * var(--overhang));
 }
 
 :is([role=tablist], nav.tabs) > * {
@@ -737,11 +726,6 @@ details > :where(summary + :not(dialog, [popover])) {
 :is([role=tablist], nav.tabs, .scroll) {
     overflow-x: auto;
     overscroll-behavior-x: contain;
-}
-
-:is([role=tablist], nav.tabs) {
-    padding: var(--overhang);
-    margin: calc(-1 * var(--overhang));
 }
 
 /* table cell padding already leaves horizontal room for focus rings */
@@ -860,7 +844,6 @@ a.card.compact {
     grid-template-columns: min(100%, var(--column-width) * 3);
     place-content: center;
     gap: var(--margin);
-    min-height: 100vh;
     min-height: 100dvh;
     padding: var(--margin);
 }
@@ -873,7 +856,6 @@ a.card.compact {
 .app {
     display: grid;
     grid-template-columns: var(--nav-width) minmax(0, 1fr);
-    min-height: 100vh;
     min-height: 100dvh;
 }
 
@@ -948,7 +930,6 @@ a.card.compact {
     }
 
     .app:has(> .page) {
-        height: 100vh;
         height: 100dvh;
 
         > :is(aside, .page) {
@@ -998,6 +979,15 @@ a.card.compact {
 }
 
 @media (width < 600px) {
+    dl {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 0;
+    }
+
+    dt:not(:last-of-type) {
+        padding-bottom: 0;
+    }
+
     :root:has(.app:has(> aside[popover]) > header) {
         scroll-padding-top: calc(var(--element-height-small) + var(--margin) * 2);
     }
@@ -1212,6 +1202,33 @@ label:has(:is(input, select, textarea, button):disabled, [aria-disabled=true]),
     filter: none;
 }
 
+/* busy: the label gives way to three marks each geometry cuts as a mask; a dim spell drifts through them,
+   and held still they are an ellipsis; still focusable, deaf to the pointer */
+:is(button, .button):not([role=tab])[aria-busy=true] {
+    pointer-events: none;
+    -webkit-text-fill-color: transparent;
+
+    > * {
+        opacity: 0;
+    }
+
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        pointer-events: none;
+        background: linear-gradient(90deg, currentColor 33.3%, color-mix(in srgb, currentColor 30%, #0000) 66.7%, currentColor) 0 / 300% 100%;
+        animation: mtt-busy calc(var(--animation-duration) * 8) linear infinite;
+    }
+}
+
+@keyframes mtt-busy {
+    to {
+        background-position-x: -150%;
+    }
+}
+
 fieldset {
     display: grid;
     gap: var(--margin);
@@ -1266,7 +1283,6 @@ label:has(> :is(input, select, textarea, button.picker):is(:user-invalid, [aria-
 input:is([type=date], [type=datetime-local], [type=month], [type=week], [type=time])::-webkit-calendar-picker-indicator,
 input[type=search]::-webkit-search-cancel-button {
     appearance: none;
-    -webkit-appearance: none;
     inline-size: var(--box-size);
     block-size: var(--box-size);
     padding: 0;
@@ -1286,7 +1302,6 @@ input[type=file] {
 
     &::file-selector-button {
         appearance: none;
-        -webkit-appearance: none;
         inline-size: var(--element-height-tiny);
         block-size: var(--element-height-tiny);
         margin: 0 var(--margin-tight) 0 0;
@@ -1317,10 +1332,6 @@ input[type=range] {
     background: transparent;
     cursor: pointer;
 
-    &.small {
-        block-size: var(--element-height-small);
-    }
-
     &::-webkit-slider-runnable-track {
         block-size: var(--bar-thickness-small);
     }
@@ -1331,7 +1342,6 @@ input[type=range] {
 
     &::-webkit-slider-thumb {
         appearance: none;
-        -webkit-appearance: none;
         inline-size: var(--box-size);
         block-size: var(--box-size);
         margin-block-start: calc((var(--bar-thickness-small) - var(--box-size)) / 2);
@@ -1350,14 +1360,12 @@ input[type=color] {
     padding: var(--margin-tight);
     cursor: pointer;
 
+    &.small {
+        padding: var(--margin-minimal);
+    }
+
     &:not(label > *) {
         inline-size: var(--element-height);
-        padding-inline: var(--margin-tight);
-
-        &.small {
-            --element-height: var(--element-height-small);
-            padding: var(--margin-minimal);
-        }
     }
 
     &::-webkit-color-swatch-wrapper {
@@ -1392,7 +1400,7 @@ input[type=color] {
 
         > input[role=combobox] {
             anchor-name: --mtt-field-control;
-            padding-inline-start: var(--element-height);
+            padding-inline-start: calc(var(--element-height-tiny) + var(--margin-tight) * 2);
         }
 
         > input[role=combobox][aria-expanded=true] {
@@ -1539,6 +1547,16 @@ input[role=combobox][inputmode=none] {
     }
 }
 
+/* a filtered-out option keeps its width so an open list doesn't narrow while typing */
+[role=listbox][popover] > [role=option][hidden] {
+    display: flex !important;
+    visibility: hidden;
+    min-block-size: 0;
+    block-size: 0;
+    padding-block: 0;
+    overflow: hidden;
+}
+
 /* table options keep their columns */
 tr[role=option] {
     display: table-row;
@@ -1583,9 +1601,12 @@ tr[role=option] {
     [role=listbox][popover] {
         position-anchor: --mtt-combobox;
         position-area: block-end span-inline-end;
-        position-try: most-block-size flip-block;
+        position-try: most-block-size flip-block, flip-inline, flip-block flip-inline;
         inset: auto;
-        width: anchor-size(width);
+        /* at least as wide as the field, growing to the longest option, as menus do */
+        inline-size: max-content;
+        min-inline-size: anchor-size(width);
+        max-inline-size: min(max(anchor-size(width), var(--column-width) * 3), 100vw - var(--margin) * 2);
         max-height: min(calc(var(--element-height) * 8), 100% - 2 * var(--margin-minimal));
         margin: var(--margin-minimal) 0;
         /* enforce at least 3 rows so flip-block triggers instead of collapsing the list */
@@ -1641,8 +1662,8 @@ button.picker {
                 linear-gradient(
                     135deg,
                     #0000 calc(50% - 0.75px),
-                    var(--mtt-color-text-muted) calc(50% - 0.75px) calc(50% + 0.75px),
-                    #0000 calc(50% + 0.75px)
+                    var(--mtt-color-text-muted) 0 calc(50% + 0.75px),
+                    #0000 0
                 );
             box-shadow: inset 0 0 0 1px var(--mtt-color-line);
         }
@@ -1716,7 +1737,7 @@ button.picker {
         margin: var(--margin-minimal) 0;
     }
 
-    /* field-bound pickers stay within their trigger width, matching combobox listboxes */
+    /* field-bound pickers stay within their trigger width */
     :root:has(label > button.picker[aria-expanded=true]) .swatches[popover] {
         max-inline-size: min(
             var(--swatch-grid-width),
@@ -1897,6 +1918,10 @@ menu[popover] {
                 / (attr(aria-valuemax type(<number>), 100) - attr(aria-valuemin type(<number>), 0)) * 100%,
             100%
         );
+    }
+
+    .share > i[data-value] {
+        --value: attr(data-value type(<number>), 0);
     }
 }
 

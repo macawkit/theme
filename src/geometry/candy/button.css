@@ -133,6 +133,14 @@ nav.pages a,
     }
 }
 
+/* busy: three round beads */
+:is(button, .button):not([role=tab])[aria-busy=true]::after {
+    width: 27px;
+    height: 7px;
+    /* real circles, anti-aliased like border-radius; a radial-gradient edge is too hard at this size */
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 27 7'%3E%3Ccircle cx='3.5' cy='3.5' r='3.5'/%3E%3Ccircle cx='13.5' cy='3.5' r='3.5'/%3E%3Ccircle cx='23.5' cy='3.5' r='3.5'/%3E%3C/svg%3E");
+}
+
 .box {
     border-radius: var(--radius-small);
     background-color: var(--mtt-color-main-dimmed);

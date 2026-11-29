@@ -547,6 +547,13 @@
                                     <td><button class="ghost" disabled>Cancel</button></td>
                                     <td><button class="danger" disabled>Delete</button></td>
                                 </tr>
+                                <tr>
+                                    <th>Busy</th>
+                                    <td><button aria-busy="true">Flush</button></td>
+                                    <td><button class="alt" aria-busy="true">Requeue</button></td>
+                                    <td><button class="ghost" aria-busy="true">Cancel</button></td>
+                                    <td><button class="danger" aria-busy="true">Delete</button></td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>
@@ -682,6 +689,7 @@
             <header>
                 <h2>Forms</h2>
                 <span class="note">fields · combobox · choices</span>
+                <label><input type="search" class="small" placeholder="Filter fields…" aria-label="Filter fields"></label>
             </header>
             <form class="stack" action="#forms" onsubmit="event.preventDefault()">
                 <fieldset class="tiles" style="--tile-width: 240px">
@@ -1047,10 +1055,10 @@
                 <div class="stack tight">
                     <div class="row between small"><span>Queue composition, <code>.share</code></span><span>128 messages</span></div>
                     <div class="share">
-                        <i class="signature" style="--value: 23"></i>
-                        <i class="warning" style="--value: 37"></i>
-                        <i class="priority" style="--value: 4"></i>
-                        <i class="info" style="--value: 64"></i>
+                        <i class="signature" data-value="23"></i>
+                        <i class="warning" data-value="37"></i>
+                        <i class="priority" data-value="4"></i>
+                        <i class="info" data-value="64"></i>
                     </div>
                     <div class="row small">
                         <span class="row tight signature"><span class="swatch small" aria-hidden="true"></span>Active 23</span>
@@ -1552,7 +1560,7 @@
         </section>
     </main>
     <footer>
-        <small>0.5.3 · MIT · <a href="https://github.com/macawkit/theme">Source</a><br>This page is an <code>.app</code> itself</small>
+        <small>0.5.4 · MIT · <a href="https://github.com/macawkit/theme">Source</a><br>This page is an <code>.app</code> itself</small>
     </footer>
 </div>
 <script>

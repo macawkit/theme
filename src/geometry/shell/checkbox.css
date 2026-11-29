@@ -143,18 +143,13 @@ input:is([type=radio], [type=checkbox]):checked {
         linear-gradient(
             135deg,
             #0000 calc(50% - 0.75px),
-            var(--mtt-color-text-muted) calc(50% - 0.75px) calc(50% + 0.75px),
-            #0000 calc(50% + 0.75px)
+            var(--mtt-color-text-muted) 0 calc(50% + 0.75px),
+            #0000 0
         ),
         var(--mtt-color-body);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mtt-color-line-highlight) 55%, #0000);
 
-    &::before {
-        content: none;
-    }
-
     &:is(:hover, .hover):not(:disabled, [aria-disabled=true], :checked) {
-        --glow-source: var(--color, var(--mtt-color-line-highlight));
         box-shadow:
             0 0 0 1px var(--mtt-color-line-decorated),
             0 0 var(--glow-radius) var(--glow-color);

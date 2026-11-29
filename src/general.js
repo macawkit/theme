@@ -158,9 +158,13 @@ function refresh (root = document) {
     for (const spark of within(root, '.spark'))
         drawSpark(spark);
 
-    if (!metersInCSS)
+    if (!metersInCSS) {
         for (const meter of within(root, '[role=meter]'))
             fillMeter(meter);
+
+        for (const part of within(root, '.share > i[data-value]'))
+            part.style.setProperty('--value', numericAttr(part, 'data-value', 0));
+    }
 
     for (const range of within(root, 'input[type=range]'))
         fillRange(range);

@@ -36,9 +36,9 @@ Or link the built files directly without a bundler:
 
 - **`theme.css`** — shared structure and behavior across all geometries.
 - **Geometry** — shape, typography, and motion: `shell` (sharp, chipped, console-lit) or `candy` (rounded, glossy, soft).
-- **Palette** — colors: `hyacinth` and `mulberry` (dark), `cream` (light), and `sunset` (warm orange). Any geometry pairs with any palette.
+- **Palette** — colors: `hyacinth`, `mulberry` and `tempest` (dark), `cream` and `glacier` (light), and `sunset` (warm orange). Any geometry pairs with any palette.
 - **`icon.css`** — required even if you don't use `<i class="icon i-…"></i>`; it also supplies checkbox ticks, option checkmarks, date/time/file pickers, and search icons. Icons use `data:` URIs, so a strict CSP needs `img-src data:`.
-- **`general.js`** — powers tabs, comboboxes, sparklines, fallback meters, menu auto-close, and a `commandfor` polyfill. See [Script](#script).
+- **`general.js`** — powers tabs, comboboxes, swatch pickers, sparklines, range fills, fallback meters and share bars, `data-open` dialogs, menu and drawer auto-close, and a `commandfor` polyfill. See [Script](#script).
 
 ## Layout
 
@@ -118,6 +118,7 @@ Gap-spaced containers (`.stack`, `.row`, `.tiles`, `.card`, `.alert`, `.empty`, 
 
 - `button`, `<input type="submit|reset|button">`, or `.button` on `<a>` or `<label>`.
 - Variants: `.alt` (secondary), `.ghost` (transparent until hovered), `.danger` (destructive), `.small` (compact height).
+- **Busy**: `aria-busy="true"` on a `<button>` or `.button` swaps its label for three marks that a dim spell drifts through (a still ellipsis under reduced motion), keeping its width, and ignores pointer clicks while it stays focusable; keyboard Enter/Space still fire, so guard re-submits in script.
 - **Toggles**: use `aria-pressed` on a `<button>`, or wrap a checkbox/radio in `<label class="button">` so it stays natively focusable and submits with forms.
 - **Icon buttons**: icons receive equal horizontal and vertical inset, making icon-only buttons square: `<button class="alt" title="Retry"><i class="icon i-refresh"></i></button>`. Always provide `title` or `aria-label`.
 
@@ -199,7 +200,7 @@ A `<menu>` is a toolbar. A `<menu popover>` is a dropdown that opens from whiche
 
 - **Meter**: `<div role="meter" aria-label="Storage" aria-valuenow="37" aria-valuemin="0" aria-valuemax="100"></div>` (`aria-valuemin` / `aria-valuemax` default to `0` and `100`). Browsers with typed CSS `attr()` update purely in CSS; others fall back to `general.js` (call `mtt.refresh()` after script updates).
 - **Sparkline**: `<div class="spark" aria-label="Delivered, rising" data-values="40,45,44,55"></div>` renders proportional bars scaled to the highest value. Without `aria-label` or `aria-labelledby`, it is marked `aria-hidden="true"` so adjacent text carries the meaning.
-- **Share bar**: `<div class="share"><i class="success" style="--value: 23"></i><i class="warning" style="--value: 37"></i></div>` splits a bar into proportional segments.
+- **Share bar**: `<div class="share"><i class="success" data-value="23"></i><i class="warning" data-value="37"></i></div>` splits a bar into proportional segments. Like meters, `data-value` is read in CSS where typed `attr()` is supported and by `general.js` elsewhere; `style="--value: 23"` works too.
 
 ### Tones and category colors
 
@@ -209,11 +210,11 @@ Each palette also defines 16 non-semantic category colors (`--color-category-1` 
 
 ## Forms
 
-Use plain `input`, `select`, and `textarea` elements inside `<label>`, with label text before the control and an optional `<small>` hint after it. A `<fieldset>` lays out its labels in a vertical grid with `<legend>` as the heading. `:user-invalid` or `aria-invalid="true"` styles the field as invalid and turns its `<small>` hint to the danger tone. `<input type="checkbox" class="switch">` renders a toggle switch; `<input type="color">`, `<input type="range">`, and `<input type="file">` are styled natively (standalone `<input type="color">` collapses to a compact square/circle swatch).
+Use plain `input`, `select`, and `textarea` elements inside `<label>`, with label text before the control and an optional `<small>` hint after it. A `<fieldset>` lays out its labels in a vertical grid with `<legend>` as the heading. `:user-invalid` or `aria-invalid="true"` styles the field as invalid and turns its `<small>` hint to the danger tone. `<input type="checkbox" class="switch">` renders a toggle switch; `<input type="color">`, `<input type="range">`, and `<input type="file">` are styled natively (standalone `<input type="color">` collapses to a compact square/circle swatch). `.small` on an `input` or `select` matches small button height, e.g. a search field in a panel `<header>`: `<label><input type="search" class="small" aria-label="Filter"></label>`.
 
 ### Combobox
 
-Pair an `<input role="combobox">` with a `[role="listbox"][popover]` linked by `aria-controls`. Every `[role="option"]` requires an `id`.
+Pair an `<input role="combobox">` with a `[role="listbox"][popover]` linked by `aria-controls`. Give every `[role="option"]` an `id` so assistive tech can follow the active option. An open list is at least as wide as its field and grows to its longest option.
 
 ```html
 <label>
@@ -302,7 +303,7 @@ Clicking or using Arrow keys, Home, and End switches tabs (skipping disabled tab
 
 ## Script
 
-`general.js` uses document-level event delegation, so dynamically added tabs, comboboxes, and dialog triggers work automatically. A link or action in an open `<menu popover>` closes it, and a link in the drawer closes the drawer. Elements that require initialization—sparks, fallback meters, range fills, `data-open` dialogs, new tablists, and scripted combobox changes—are initialized on load. After inserting or updating those dynamically, call `mtt.refresh()` (or `mtt.refresh(element)` to scope it to a subtree).
+`general.js` uses document-level event delegation, so dynamically added tabs, comboboxes, and dialog triggers work automatically. A link or action in an open `<menu popover>` closes it, and a link in the drawer closes the drawer. Elements that require initialization—sparks, fallback meters and share bars, range fills, `data-open` dialogs, new tablists, and scripted combobox changes—are initialized on load. After inserting or updating those dynamically, call `mtt.refresh()` (or `mtt.refresh(element)` to scope it to a subtree).
 
 ## Licenses
 

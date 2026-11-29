@@ -28,7 +28,8 @@
     --margin: 20px;
     --margin-tight: calc(var(--margin) / 2);
     --margin-minimal: calc(var(--margin) / 4);
-    --decrease-font-size: 75%;
+    /* one step down from the root, never a step down from a step down */
+    --decrease-font-size: max(75%, 0.75rem);
     --element-height: 40px;
     --element-height-small: 30px;
     --element-height-tiny: 20px;
@@ -118,12 +119,13 @@ input:is([type=checkbox], [type=radio], [type=range]) {
 
 /* computed on each tick-bearing element from its own --tick-color and --tick-size */
 :is(button, .button).alt::before,
-input:is([type=submit], [type=reset], [type=button]).alt,
-input[type=range],
 nav.pages a[rel]::before,
 .box::before,
-:is(input:not([type=checkbox], [type=radio], [type=range], [type=submit], [type=reset], [type=button], [type=hidden]), select, textarea, button.picker),
-label:has(> :is(input:not([type=checkbox], [type=radio], [type=range], [type=submit], [type=reset], [type=button], [type=hidden]), select, textarea, button.picker))::after {
+input,
+select,
+textarea,
+button.picker,
+label::after {
     --tick: linear-gradient(var(--tick-color), var(--tick-color));
     --ticks:
         var(--tick) 0 0 / var(--tick-size) 1px,
@@ -155,7 +157,7 @@ label:has(> :is(input:not([type=checkbox], [type=radio], [type=range], [type=sub
     color: var(--mtt-color-text-decorated);
 }
 
-th, .note, fieldset, .small:not(button, .button, input:is([type=submit], [type=reset], [type=button]), nav, menu, [role=tablist], [role=tab]), small, :is([role=listbox], menu[popover]) > [role=presentation] {
+th, .note, fieldset, .small:not(button, .button, input, select, nav, menu, [role=tablist], [role=tab]), small, :is([role=listbox], menu[popover]) > [role=presentation] {
     color: var(--mtt-color-text-muted);
 }
 

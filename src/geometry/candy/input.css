@@ -140,7 +140,7 @@ textarea:not([type]) {
 
         > input[type=search] {
             anchor-name: --mtt-field-control;
-            padding-inline-start: var(--element-height);
+            padding-inline-start: calc(var(--element-height-tiny) + var(--margin-tight) * 2);
         }
 
         /* preserve the combobox popover anchor from theme.css */

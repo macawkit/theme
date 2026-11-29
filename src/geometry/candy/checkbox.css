@@ -120,8 +120,8 @@ input[type=checkbox].switch {
         linear-gradient(
             135deg,
             #0000 calc(50% - 0.75px),
-            var(--mtt-color-text-muted) calc(50% - 0.75px) calc(50% + 0.75px),
-            #0000 calc(50% + 0.75px)
+            var(--mtt-color-text-muted) 0 calc(50% + 0.75px),
+            #0000 0
         ),
         var(--mtt-color-body);
     box-shadow:
@@ -130,10 +130,6 @@ input[type=checkbox].switch {
     transition:
         transform var(--transition-bounce),
         box-shadow var(--transition);
-
-    &::before {
-        content: none;
-    }
 
     &:is(:hover, .hover):not(:disabled, [aria-disabled=true]) {
         transform: scale(var(--hover-scale));
