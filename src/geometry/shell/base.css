@@ -39,10 +39,14 @@
     --transition: var(--animation-duration) var(--animation-ease);
     --transition-fast: var(--animation-duration-fast) var(--animation-ease);
     --press-translate: 1px;
-    --overhang: max(var(--glow-radius), var(--highlight-thickness) * 2);
+    --overhang: max(var(--glow-radius), var(--highlight-thickness) * 2, var(--focus-gap) + var(--focus-width));
     --shining: calc(sign(var(--shine-radius)) * 100%);
     /* transparent drop-shadow baseline: Chrome transitions from filter:none through black */
     --unlit: drop-shadow(0 0 0 color(srgb 0 0 0 / 0));
+    --focus-line: none;
+    /* short arms keep small marks reading as brackets */
+    --focus-arm: min(var(--chip-small), 25%);
+    --focus-bracket: linear-gradient(90deg, var(--focus-color) var(--focus-arm), #0000 0 calc(100% - var(--focus-arm)), var(--focus-color) 0);
     --chipped-corner: polygon(
         0 0,
         100% 0,
@@ -57,6 +61,47 @@
         calc(100% - var(--chip-small)) 100%,
         0 100%
     );
+}
+
+:root,
+input:is([type=checkbox], [type=radio], [type=range]) {
+    --focus-gap: 4px;
+}
+
+@property --focus-inset {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 0px;
+}
+
+/* a border image can't inset, so flush items paint their brackets as backgrounds, clear of neighbours */
+:is(nav.tabs > a, nav.pages a:not([rel]), :is(button, .button)[role=tab], :is(nav:not(.tabs, .crumbs, .pages), menu[popover]) :is(a, button, label), [role=option]):is(:focus-visible, .focus, :has(> input:focus-visible)),
+[role=listbox]:is(:focus-visible, .focus) [role=option].focus {
+    --focus-inset: 2px;
+    --span: calc(100% - 2 * var(--focus-inset));
+    --bar-inset: calc(var(--focus-inset) + var(--focus-width) + 1px);
+    border-image: none;
+    background-image:
+        var(--focus-bracket),
+        var(--focus-bracket),
+        linear-gradient(90deg, var(--focus-color) var(--focus-width), #0000 0 calc(100% - var(--focus-width)), var(--focus-color) 0),
+        var(--chip-fill, none);
+    background-size: var(--span) var(--focus-width), var(--span) var(--focus-width), var(--span) var(--span), 100% 100%;
+    background-position: center top var(--focus-inset), center bottom var(--focus-inset), center, 0 0;
+    background-repeat: no-repeat;
+    background-origin: border-box;
+    animation-name: mtt-focus-inset;
+}
+
+@keyframes mtt-focus-inset {
+    from {
+        --focus-inset: 7px;
+    }
+}
+
+/* a border image hides the real border, so redraw it */
+:is(:is(button, .button, input).alt, nav.pages a[rel], a.card:not(.compact), [role=listbox]:not(:has([role=option].focus))):is(:focus-visible, .focus, :has(> input:focus-visible)) {
+    box-shadow: inset 0 0 0 1px var(--edge-color, var(--mtt-color-line));
 }
 
 @media (width < 600px) {
@@ -151,7 +196,7 @@ fieldset small {
     text-transform: none;
 }
 
-table tbody tr:hover {
+table tbody tr:not([role=option]):is(:hover, :has(:focus-visible)) {
     background: linear-gradient(
         100deg, #0000,
         color-mix(in srgb, var(--mtt-color-button) calc(var(--glow-strength) / 2), #0000)
@@ -171,16 +216,4 @@ dt:not(:last-of-type), dd:not(:last-of-type) {
 
 .well {
     box-shadow: inset 0 0 0 1px var(--mtt-color-line-dimmed);
-}
-
-:is(a, button:not(.picker), .button, summary, input:is([type=checkbox], [type=radio], [type=submit], [type=reset], [type=button])):is(:focus-visible, .focus),
-.button:has(> input:focus-visible) {
-    outline: var(--highlight-thickness) solid var(--mtt-color-line-decorated);
-    outline-offset: var(--highlight-thickness);
-}
-
-/* cards and dropdown menus clip overflow, so draw the focus ring inside the border */
-a.card:is(:focus-visible, .focus),
-menu[popover] :is(a, button, label):is(:focus-visible, .focus, :has(> input:focus-visible)) {
-    outline-offset: calc(-1 * var(--highlight-thickness));
 }

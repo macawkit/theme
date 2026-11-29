@@ -143,15 +143,13 @@ input[type=checkbox].switch {
     }
 
     &:checked {
+        /* clear the swatch's ring */
+        --focus-gap: 5px;
         box-shadow:
             0 0 0 2px var(--mtt-color-panel),
             0 0 0 4px var(--mtt-color-text-bright),
             var(--raise-low),
             0 0 var(--glow-radius) var(--glow-color);
-    }
-
-    &:checked:is(:focus-visible, .focus) {
-        outline-offset: 5px;
     }
 }
 

@@ -166,7 +166,7 @@ tbody :is(td, th) {
     transition: background-color var(--transition);
 }
 
-tbody tr:hover > :is(td, th) {
+tbody tr:not([role=option]):is(:hover, :has(:focus-visible)) > :is(td, th) {
     background-color: color-mix(in srgb, var(--mtt-color-main-dimmed) var(--glow-strength), #0000);
 
     &:first-child {
@@ -199,18 +199,6 @@ summary {
     box-shadow: inset 0 0 0 1px var(--mtt-color-line-dimmed);
 }
 
-:is(a, button:not(.picker), .button, summary, input:is([type=checkbox], [type=radio], [type=submit], [type=reset], [type=button])):is(:focus-visible, .focus),
-.button:has(> input:focus-visible) {
-    outline: var(--highlight-thickness) solid color-mix(in srgb, var(--mtt-color-line-decorated) 70%, #0000);
-    outline-offset: 2px;
-}
-
-/* cards and dropdown menus clip overflow, so draw the focus ring inside the border */
-a.card:is(:focus-visible, .focus),
-menu[popover] :is(a, button, label):is(:focus-visible, .focus, :has(> input:focus-visible)) {
-    outline-offset: calc(-1 * var(--highlight-thickness));
-}
-
-:is(a:not(.button, .card, nav.tabs > a, nav.pages a), summary):is(:focus-visible, .focus) {
+:is(a:not(.button, .card, nav:not(.crumbs) a, menu a), summary):is(:focus-visible, .focus) {
     border-radius: var(--radius-tiny);
 }

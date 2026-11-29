@@ -49,6 +49,8 @@ nav.pages a,
         --background-color: var(--mtt-color-main-highlight);
         --glow-source: var(--background-color);
         --glow-reach: var(--glow-radius);
+        /* a rim would vanish into the lit body */
+        --focus-gap: 2px;
         color: var(--mtt-color-text-brightest);
     }
 
@@ -78,6 +80,7 @@ nav.pages a,
         &:is([aria-pressed=true], :has(> input:checked)),
         &:is(.hover, :hover):not(:disabled, [aria-disabled=true]) {
             --background-color: var(--color-danger-highlight);
+            --focus-gap: 2px;
             color: var(--mtt-color-text-brightest);
         }
     }
@@ -102,6 +105,7 @@ nav.pages a,
             --rim-color: color-mix(in srgb, var(--mtt-color-text-brightest) 40%, #0000);
             --glow-source: var(--background-color);
             --glow-reach: var(--glow-radius);
+            --focus-gap: 2px;
             color: var(--mtt-color-text-brightest);
 
             &:is(.hover, :hover):not(:disabled, [aria-disabled=true]) {
@@ -259,19 +263,29 @@ nav.pages a:not([rel]) {
         color: var(--mtt-color-text-bright);
     }
 
-    &:is(:focus-visible, .focus) {
-        border-radius: var(--pill);
-    }
-
-    &[aria-current=page]::before {
+    /* one pill for fill and ring keeps the groove whole */
+    &:is([aria-current=page], :focus-visible, .focus)::before {
         content: "";
         position: absolute;
         inset: 0;
         z-index: -1;
         pointer-events: none;
         border-radius: var(--pill);
+    }
+
+    &[aria-current=page]::before {
         background: var(--gloss), var(--mtt-color-button);
         box-shadow: var(--raise-low);
+    }
+
+    &:is(:focus-visible, .focus) {
+        outline: 0;
+
+        &::before {
+            outline: var(--focus-width) solid var(--focus-color);
+            outline-offset: var(--focus-gap);
+            animation: mtt-focus var(--animation-duration) var(--animation-ease);
+        }
     }
 }
 

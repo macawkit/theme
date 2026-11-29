@@ -7,6 +7,10 @@
     --color: var(--mtt-color-main-highlight);
     --shine-color: var(--mtt-color-line-decorated);
     --background: var(--mtt-color-main-dimmed);
+    /* keyboard focus mark; a negative --focus-gap keeps it inside the element */
+    --focus-width: 2px;
+    --focus-color: var(--mtt-color-line-decorated);
+    --focus-gap: calc(-1 * var(--focus-width));
     /* round to even pixels so icons center cleanly in even-height controls */
     --icon-size: 1.2em;
 
@@ -323,6 +327,47 @@ button.picker {
     appearance: none;
     -webkit-appearance: none;
     -moz-appearance: none;
+}
+
+/* text fields show focus in their own frame; a listbox rings its cursor option (.focus) instead of itself */
+:is(a, button:not(.picker), .button, summary, input:is([type=checkbox], [type=radio], [type=submit], [type=reset], [type=button]):not(menu label > *)):is(:focus-visible, .focus),
+:is(.button, menu[popover] label):has(> input:focus-visible),
+[role=option]:focus-visible,
+[role=listbox]:is(:focus-visible, .focus):not(:has([role=option].focus)),
+[role=listbox]:is(:focus-visible, .focus) [role=option].focus {
+    outline: var(--focus-width) var(--focus-line, solid) var(--focus-color);
+    outline-offset: var(--focus-gap);
+    border-image: var(--focus-bracket, none) 2 / var(--focus-width) / max(0px, var(--focus-gap));
+    animation: mtt-focus var(--animation-duration) var(--animation-ease);
+}
+
+@keyframes mtt-focus {
+    from {
+        outline-color: #0000;
+        outline-offset: calc(var(--focus-gap) - 4px);
+        border-image-outset: 0;
+    }
+}
+
+[role=listbox]:is(:focus-visible, .focus):has([role=option].focus) {
+    outline: 0;
+}
+
+/* flush items keep the mark inside, clear of neighbours */
+nav.tabs > a,
+nav.pages a:not([rel]),
+[role=tab],
+nav:not(.tabs, .crumbs, .pages) a,
+menu[popover] :is(a, button, label),
+[role=option] {
+    --focus-gap: calc(-1 * var(--focus-width));
+}
+
+/* a rim would cover small marks and inline text */
+input:is([type=checkbox], [type=radio], [type=range]),
+a:not(.button, .card, nav:not(.crumbs) a, menu a),
+summary {
+    --focus-gap: 2px;
 }
 
 select:not([multiple]) :is(option, optgroup) {
@@ -1386,7 +1431,7 @@ input[type=color] {
             inline-size: var(--element-height-tiny);
             block-size: var(--element-height-tiny);
             padding: 0;
-            border: 0;
+            border-width: 0;
             background: transparent;
             cursor: pointer;
             transform: translateY(-50%);
@@ -1468,7 +1513,7 @@ input[role=combobox][inputmode=none] {
         min-width: 0;
     }
 
-    &:is([aria-current=true], [aria-checked=true])::before {
+    &:not(tr):is([aria-current=true], [aria-checked=true])::before {
         content: "";
         order: 1;
         flex: none;
@@ -1477,6 +1522,11 @@ input[role=combobox][inputmode=none] {
         margin-inline-start: auto;
         background: var(--mtt-color-text-decorated);
     }
+}
+
+/* table options keep their columns */
+tr[role=option] {
+    display: table-row;
 }
 
 :is([role=listbox], menu[popover]) > [role=presentation] {

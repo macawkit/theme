@@ -9,7 +9,7 @@ nav.pages a:not([rel])::after,
     --glow-color: color-mix(in srgb, var(--glow-source, #0000) var(--glow-strength), #0000);
     content: "";
     position: absolute;
-    inset-inline-start: 0;
+    inset-inline-start: var(--bar-inset, 0);
     pointer-events: none;
     background-color: var(--glow-source);
     box-shadow:
@@ -21,32 +21,32 @@ nav.pages a:not([rel])::after,
 :is(button, .button).ghost::after,
 :is(nav:not(.tabs, .crumbs, .pages), menu[popover]) :is(a, button, label)::after,
 [role=option]::after {
-    top: 0;
+    top: var(--bar-inset, 0);
     width: var(--highlight-thickness);
-    height: 100%;
+    height: calc(100% - 2 * var(--bar-inset, 0px));
 }
 
 nav.tabs > a::after,
 nav.pages a:not([rel])::after,
 :is(button, .button)[role=tab]::after {
-    bottom: 0;
-    width: 100%;
+    bottom: var(--bar-inset, 0);
+    width: calc(100% - 2 * var(--bar-inset, 0px));
     height: var(--highlight-thickness);
 }
 
 /* a top bar lights its bottom edge like tabs */
 nav:not(.tabs, .crumbs, .pages) > menu > li > *::after {
     top: auto;
-    bottom: 0;
-    width: 100%;
+    bottom: var(--bar-inset, 0);
+    width: calc(100% - 2 * var(--bar-inset, 0px));
     height: var(--highlight-thickness);
 }
 
 @media (width < 600px) {
     .app:not(:has(> aside[popover])) > aside > nav:not(.tabs, .crumbs, .pages) a::after {
         top: auto;
-        bottom: 0;
-        width: 100%;
+        bottom: var(--bar-inset, 0);
+        width: calc(100% - 2 * var(--bar-inset, 0px));
         height: var(--highlight-thickness);
     }
 }
@@ -58,14 +58,15 @@ nav.tabs > a::after,
 nav.pages a:not([rel])::after,
 :is(button, .button)[role=tab]::after {
     opacity: 0;
-    transition: opacity var(--transition);
+    --bar-move: inset-inline-start var(--transition), top var(--transition), bottom var(--transition), width var(--transition), height var(--transition);
+    transition: opacity var(--transition), var(--bar-move);
 }
 
 :is(button, .button).ghost:is([aria-pressed=true], :has(> input:checked))::after,
 :is(button, .button).ghost:is(.hover, :hover):not(:disabled, [aria-disabled=true], [aria-pressed], :has(> input))::after,
 :is(nav:not(.tabs, .crumbs, .pages), menu[popover]) :is(a, button, label)[aria-current]::after,
 [role=option][aria-selected=true]::after {
-    transition: opacity var(--transition-fast);
+    transition: opacity var(--transition-fast), var(--bar-move);
     opacity: 1;
 }
 

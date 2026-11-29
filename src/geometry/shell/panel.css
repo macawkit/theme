@@ -25,6 +25,30 @@ dialog {
     background-color: var(--mtt-color-body);
 }
 
+/* a focused card widens its clip for the brackets, cutting only the chip */
+a.card:is(:focus-visible, .focus) {
+    --card-chip: var(--chip);
+    --reach: calc(var(--focus-gap) + var(--focus-width));
+    clip-path: polygon(
+        evenodd,
+        calc(-1 * var(--reach)) calc(-1 * var(--reach)),
+        calc(100% + var(--reach)) calc(-1 * var(--reach)),
+        calc(100% + var(--reach)) calc(100% + var(--reach)),
+        100% 100%,
+        100% calc(100% - var(--card-chip)),
+        calc(100% - var(--card-chip)) 100%,
+        100% 100%,
+        calc(100% + var(--reach)) calc(100% + var(--reach)),
+        calc(-1 * var(--reach)) calc(100% + var(--reach))
+    );
+
+    --edge-color: var(--mtt-color-line-dimmed);
+
+    &.compact {
+        --card-chip: var(--chip-small);
+    }
+}
+
 :is(.panel, .card) {
     &::before,
     &::after {

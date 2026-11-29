@@ -118,7 +118,10 @@ nav.pages a,
 nav.pages a[rel],
 .box {
     background-color: var(--mtt-color-main-dimmed);
-    border: 1px solid var(--mtt-color-line);
+    /* longhands keep the focus border-image */
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--edge-color, var(--mtt-color-line));
     padding-inline: calc(var(--inset) - 1px);
 }
 
@@ -169,12 +172,12 @@ nav.pages a[rel] {
 
     &:is(.hover, :hover):not(:disabled, [aria-disabled=true], [aria-pressed], :has(> input)) {
         --background-color: var(--mtt-color-button);
-        border-color: var(--mtt-color-line-highlight);
+        --edge-color: var(--mtt-color-line-highlight);
         color: var(--mtt-color-text-bright);
     }
 
     &:is([aria-pressed], :has(> input)):not([aria-pressed=true], :has(> input:checked), :disabled, [aria-disabled=true]):is(.hover, :hover) {
-        border-color: var(--mtt-color-line-highlight);
+        --edge-color: var(--mtt-color-line-highlight);
 
         &::before {
             --tick-color: var(--mtt-color-line-decorated);
@@ -183,7 +186,7 @@ nav.pages a[rel] {
 
     &:is([aria-pressed=true], :has(> input:checked)) {
         --background-color: var(--mtt-color-main);
-        border-color: var(--background-color);
+        --edge-color: var(--background-color);
 
         &:is(.hover, :hover):not(:disabled, [aria-disabled=true]) {
             --background-color: var(--mtt-color-main-highlight);
@@ -300,11 +303,12 @@ nav.tabs > a[aria-current=page],
         /* top bar and dropdown items stay flat like a selected tab or option */
         @media (width >= 600px) {
             &:not(menu *) {
-                background: linear-gradient(
+                --chip-fill: linear-gradient(
                     315deg,
                     #0000 calc(var(--chip) * 0.7071),
                     var(--mtt-color-main-dimmed) calc(var(--chip) * 0.7071 + 0.5px)
                 );
+                background: var(--chip-fill);
             }
         }
 
@@ -316,11 +320,12 @@ nav.tabs > a[aria-current=page],
 
 @media (width < 600px) {
     .app > aside[popover] > nav:not(.tabs, .crumbs, .pages) a[aria-current] {
-        background: linear-gradient(
+        --chip-fill: linear-gradient(
             315deg,
             #0000 calc(var(--chip) * 0.7071),
             var(--mtt-color-main-dimmed) calc(var(--chip) * 0.7071 + 0.5px)
         );
+        background: var(--chip-fill);
     }
 }
 

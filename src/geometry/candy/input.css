@@ -78,7 +78,8 @@ input[type=range] {
     }
 
     &:is(:focus-visible, .focus) {
-        --thumb-outline: var(--highlight-thickness) solid color-mix(in srgb, var(--mtt-color-line-decorated) 70%, #0000);
+        --thumb-outline: var(--focus-width) solid var(--focus-color);
+        --thumb-focus: mtt-focus;
     }
 
     &::-webkit-slider-runnable-track {
@@ -102,7 +103,8 @@ input[type=range] {
             0 0 var(--glow-radius) var(--glow-color);
         transform: scale(var(--thumb-scale));
         outline: var(--thumb-outline);
-        outline-offset: 2px;
+        animation: var(--thumb-focus, none) var(--animation-duration) var(--animation-ease);
+        outline-offset: var(--focus-gap);
         transition:
             transform var(--transition-bounce),
             box-shadow var(--transition);
@@ -117,7 +119,8 @@ input[type=range] {
             0 0 var(--glow-radius) var(--glow-color);
         transform: scale(var(--thumb-scale));
         outline: var(--thumb-outline);
-        outline-offset: 2px;
+        animation: var(--thumb-focus, none) var(--animation-duration) var(--animation-ease);
+        outline-offset: var(--focus-gap);
         transition:
             transform var(--transition-bounce),
             box-shadow var(--transition);

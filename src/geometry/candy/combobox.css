@@ -8,8 +8,7 @@ menu[popover],
     box-shadow: var(--raise-high);
 }
 
-[role=listbox][popover],
-menu[popover] {
+:is([role=listbox], menu[popover]) {
     padding: var(--margin-minimal);
 
     > [role=presentation] {
@@ -35,17 +34,22 @@ menu[popover] :is(a, button, label) {
 }
 
 [role=option] {
+    --option-fill: #0000;
     transition:
         background-color var(--transition),
         color var(--transition);
 
+    &:not(tr) {
+        background-color: var(--option-fill);
+    }
+
     &:is(.hover, :hover) {
-        background-color: color-mix(in srgb, var(--mtt-color-main-dimmed) calc(var(--glow-strength) / 2), #0000);
+        --option-fill: color-mix(in srgb, var(--mtt-color-main-dimmed) calc(var(--glow-strength) / 2), #0000);
         color: var(--mtt-color-text-bright);
     }
 
     &[aria-selected=true] {
-        background-color: var(--mtt-color-main-dimmed);
+        --option-fill: var(--mtt-color-main-dimmed);
         color: var(--mtt-color-text-bright);
     }
 
@@ -53,6 +57,55 @@ menu[popover] :is(a, button, label) {
         background: none;
         color: var(--mtt-color-text-bright);
         font-weight: 800;
+    }
+}
+
+/* rows can't round, so cells carry the pill ends and the ring */
+tr[role=option] > :is(td, th) {
+    background-color: var(--option-fill);
+}
+
+tr[role=option]:is(.hover, :hover, [aria-selected=true], :focus-visible),
+[role=listbox]:is(:focus-visible, .focus) tr[role=option].focus {
+    > :is(td, th) {
+        &:first-child {
+            border-start-start-radius: calc(var(--radius-small) - var(--margin-minimal));
+            border-end-start-radius: calc(var(--radius-small) - var(--margin-minimal));
+        }
+
+        &:last-child {
+            border-start-end-radius: calc(var(--radius-small) - var(--margin-minimal));
+            border-end-end-radius: calc(var(--radius-small) - var(--margin-minimal));
+        }
+    }
+}
+
+tr[role=option]:focus-visible,
+[role=listbox]:is(:focus-visible, .focus) tr[role=option].focus {
+    --edges: inset 0 var(--focus-width) var(--focus-color), inset 0 calc(-1 * var(--focus-width)) var(--focus-color);
+    --start: inset var(--focus-width) 0 var(--focus-color);
+    --end: inset calc(-1 * var(--focus-width)) 0 var(--focus-color);
+    outline: 0;
+
+    &:dir(rtl) {
+        --start: inset calc(-1 * var(--focus-width)) 0 var(--focus-color);
+        --end: inset var(--focus-width) 0 var(--focus-color);
+    }
+
+    > :is(td, th) {
+        box-shadow: var(--edges);
+
+        &:first-child {
+            box-shadow: var(--edges), var(--start);
+        }
+
+        &:last-child {
+            box-shadow: var(--edges), var(--end);
+        }
+
+        &:only-child {
+            box-shadow: var(--edges), var(--start), var(--end);
+        }
     }
 }
 

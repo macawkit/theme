@@ -236,6 +236,13 @@ Pair an `<input role="combobox">` with a `[role="listbox"][popover]` linked by `
 - **Helpers**: `data-find` adds extra search terms, `data-empty` sets the empty-state message, `data-clear` (or `data-clear="Clear …"` for a custom `aria-label`) adds an inline clear button whenever a value is present, and `role="presentation"` renders sticky group headings.
 - **Events**: `change` fires only when the value actually changes (matching `<select>`). To select an option programmatically, call `option.click()`.
 
+### Listbox and rows
+
+A focusable `[role="listbox"]` outside a combobox (a message list, a file list) is styled the same way; your script owns the keys and selection. It can be a `<ul>` of `<li role="option">` or a `<table>` whose `<tr role="option">` rows keep their columns.
+
+- **Cursor**: give the option referenced by `aria-activedescendant` the class `focus`. It shows a focus ring only while the listbox itself has keyboard focus, and combines with `aria-selected="true"` and hover. Without a cursor option the listbox rings itself.
+- **Rows with controls**: a plain `tbody tr` highlights like hover whenever a control inside it has keyboard focus.
+
 ### Swatch picker
 
 Use `.swatches` with native `<input type="radio">` elements to pick from CSS palette colors—either **inline** (zero JS) or inside a **popover** paired with `button.picker`:
@@ -291,6 +298,7 @@ Clicking or using Arrow keys, Home, and End switches tabs (skipping disabled tab
 - The kit uses one viewport breakpoint (`600px`): below it, `dl` stacks vertically, `.app`'s sidebar moves above the content, and spacing tightens.
 - On coarse pointers (touch), controls grow taller—use `--element-height` and `--element-height-small` instead of hardcoded pixels so custom elements follow.
 - Focus rings and glows extend `--overhang` beyond an element's box. Custom clipping/scrolling containers should add at least `--overhang` padding to avoid clipping them.
+- The keyboard focus mark is set by `--focus-width`, `--focus-color` and `--focus-gap` (negative draws it inside the element's rim). A geometry can swap the ring for an image with `--focus-line: none` and `--focus-bracket`, as Shell does with its corner brackets.
 
 ## Script
 
