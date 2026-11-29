@@ -28,7 +28,7 @@ dialog {
 /* a focused card widens its clip for the brackets, cutting only the chip */
 a.card:is(:focus-visible, .focus) {
     --card-chip: var(--chip);
-    --reach: calc(var(--focus-gap) + var(--focus-width));
+    --reach: calc(var(--focus-gap) + var(--focus-settle) + var(--focus-width));
     clip-path: polygon(
         evenodd,
         calc(-1 * var(--reach)) calc(-1 * var(--reach)),

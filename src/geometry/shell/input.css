@@ -128,7 +128,6 @@ input[type=range] {
 
     &:is(:focus-visible, .focus) {
         --thumb-bracket: var(--focus-bracket);
-        --thumb-focus: mtt-focus;
     }
 
     &::-webkit-slider-runnable-track {
@@ -153,8 +152,7 @@ input[type=range] {
         background: var(--thumb-face);
         background-repeat: no-repeat;
         box-shadow: inset 0 0 0 1px var(--thumb-rim), var(--thumb-glow);
-        border-image: var(--thumb-bracket, none) 2 / var(--focus-width) / var(--focus-gap);
-        animation: var(--thumb-focus, none) var(--animation-duration) var(--animation-ease);
+        border-image: var(--thumb-bracket, none) 2 / var(--focus-width) / calc(var(--focus-gap) + var(--focus-settle));
         transition: background var(--transition), box-shadow var(--transition);
     }
 
@@ -165,8 +163,7 @@ input[type=range] {
         background: var(--thumb-face);
         background-repeat: no-repeat;
         box-shadow: inset 0 0 0 1px var(--thumb-rim), var(--thumb-glow);
-        border-image: var(--thumb-bracket, none) 2 / var(--focus-width) / var(--focus-gap);
-        animation: var(--thumb-focus, none) var(--animation-duration) var(--animation-ease);
+        border-image: var(--thumb-bracket, none) 2 / var(--focus-width) / calc(var(--focus-gap) + var(--focus-settle));
         transition: background var(--transition), box-shadow var(--transition);
     }
 }

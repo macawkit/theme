@@ -58,15 +58,14 @@ nav.tabs > a::after,
 nav.pages a:not([rel])::after,
 :is(button, .button)[role=tab]::after {
     opacity: 0;
-    --bar-move: inset-inline-start var(--transition), top var(--transition), bottom var(--transition), width var(--transition), height var(--transition);
-    transition: opacity var(--transition), var(--bar-move);
+    transition: opacity var(--transition);
 }
 
 :is(button, .button).ghost:is([aria-pressed=true], :has(> input:checked))::after,
 :is(button, .button).ghost:is(.hover, :hover):not(:disabled, [aria-disabled=true], [aria-pressed], :has(> input))::after,
 :is(nav:not(.tabs, .crumbs, .pages), menu[popover]) :is(a, button, label)[aria-current]::after,
 [role=option][aria-selected=true]::after {
-    transition: opacity var(--transition-fast), var(--bar-move);
+    transition: opacity var(--transition-fast);
     opacity: 1;
 }
 

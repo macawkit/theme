@@ -44,9 +44,6 @@
     /* transparent drop-shadow baseline: Chrome transitions from filter:none through black */
     --unlit: drop-shadow(0 0 0 color(srgb 0 0 0 / 0));
     --focus-line: none;
-    /* short arms keep small marks reading as brackets */
-    --focus-arm: min(var(--chip-small), 25%);
-    --focus-bracket: linear-gradient(90deg, var(--focus-color) var(--focus-arm), #0000 0 calc(100% - var(--focus-arm)), var(--focus-color) 0);
     --chipped-corner: polygon(
         0 0,
         100% 0,
@@ -68,16 +65,17 @@ input:is([type=checkbox], [type=radio], [type=range]) {
     --focus-gap: 4px;
 }
 
-@property --focus-inset {
-    syntax: "<length>";
-    inherits: true;
-    initial-value: 0px;
+/* resolved on the focused element so it fades with --focus-color; short arms keep small marks reading as brackets */
+:root,
+:is(:focus-visible, .focus, :has(> input:focus-visible)) {
+    --focus-arm: min(var(--chip-small), 25%);
+    --focus-bracket: linear-gradient(90deg, var(--focus-color) var(--focus-arm), #0000 0 calc(100% - var(--focus-arm)), var(--focus-color) 0);
 }
 
 /* a border image can't inset, so flush items paint their brackets as backgrounds, clear of neighbours */
 :is(nav.tabs > a, nav.pages a:not([rel]), :is(button, .button)[role=tab], :is(nav:not(.tabs, .crumbs, .pages), menu[popover]) :is(a, button, label), [role=option]):is(:focus-visible, .focus, :has(> input:focus-visible)),
 [role=listbox]:is(:focus-visible, .focus) [role=option].focus {
-    --focus-inset: 2px;
+    --focus-inset: calc(2px - var(--focus-settle));
     --span: calc(100% - 2 * var(--focus-inset));
     --bar-inset: calc(var(--focus-inset) + var(--focus-width) + 1px);
     border-image: none;
@@ -90,13 +88,6 @@ input:is([type=checkbox], [type=radio], [type=range]) {
     background-position: center top var(--focus-inset), center bottom var(--focus-inset), center, 0 0;
     background-repeat: no-repeat;
     background-origin: border-box;
-    animation-name: mtt-focus-inset;
-}
-
-@keyframes mtt-focus-inset {
-    from {
-        --focus-inset: 7px;
-    }
 }
 
 /* a border image hides the real border, so redraw it */

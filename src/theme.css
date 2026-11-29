@@ -299,7 +299,7 @@ h1, h2, h3, h4, h5, h6, b, strong {
     color: var(--mtt-color-text-bright);
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1, h2, h3, h4, h5, h6, small {
     overflow-wrap: anywhere;
 }
 
@@ -336,16 +336,31 @@ button.picker {
 [role=listbox]:is(:focus-visible, .focus):not(:has([role=option].focus)),
 [role=listbox]:is(:focus-visible, .focus) [role=option].focus {
     outline: var(--focus-width) var(--focus-line, solid) var(--focus-color);
-    outline-offset: var(--focus-gap);
-    border-image: var(--focus-bracket, none) 2 / var(--focus-width) / max(0px, var(--focus-gap));
+    outline-offset: calc(var(--focus-gap) + var(--focus-settle));
+    border-image: var(--focus-bracket, none) 2 / var(--focus-width) / calc(max(0px, var(--focus-gap)) + var(--focus-settle));
+}
+
+/* every mark settles in from 4px out; descendants and pseudo-elements ride the same values */
+:is(:focus-visible, .focus, :has(> input:focus-visible)) {
     animation: mtt-focus var(--animation-duration) var(--animation-ease);
+}
+
+@property --focus-color {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #0000;
+}
+
+@property --focus-settle {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 0px;
 }
 
 @keyframes mtt-focus {
     from {
-        outline-color: #0000;
-        outline-offset: calc(var(--focus-gap) - 4px);
-        border-image-outset: 0;
+        --focus-color: #0000;
+        --focus-settle: 4px;
     }
 }
 

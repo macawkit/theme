@@ -283,8 +283,7 @@ nav.pages a:not([rel]) {
 
         &::before {
             outline: var(--focus-width) solid var(--focus-color);
-            outline-offset: var(--focus-gap);
-            animation: mtt-focus var(--animation-duration) var(--animation-ease);
+            outline-offset: calc(var(--focus-gap) + var(--focus-settle));
         }
     }
 }
