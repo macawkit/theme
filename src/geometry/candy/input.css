@@ -24,7 +24,7 @@
         --rim-color: var(--mtt-color-line-highlight);
     }
 
-    &:is(:focus-within, .focus) {
+    &:is(:focus-within, .focus, [aria-expanded=true]) {
         --rim-color: var(--mtt-color-line-decorated);
         --halo: color-mix(in srgb, var(--mtt-color-line-decorated) calc(var(--glow-strength) / 2), #0000);
     }
@@ -34,7 +34,7 @@
     &:is(:user-invalid, [aria-invalid=true], .error) {
         --rim-color: var(--color-danger-highlight);
 
-        &:is(:focus-within, .focus) {
+        &:is(:focus-within, .focus, [aria-expanded=true]) {
             --field-surface: var(--color-danger);
             --halo: color-mix(in srgb, var(--color-danger-highlight) calc(var(--glow-strength) / 2), #0000);
         }
@@ -43,6 +43,15 @@
     &:is(:disabled, [aria-disabled=true]) {
         --field-surface: transparent;
         --rim-color: var(--mtt-color-line-dimmed);
+    }
+}
+
+/* the field padding above would squeeze the color well; keep theme.css's even inset */
+input[type=color] {
+    padding-inline: var(--margin-tight);
+
+    &.small {
+        padding-inline: var(--margin-minimal);
     }
 }
 

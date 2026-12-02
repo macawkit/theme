@@ -138,6 +138,8 @@ input:is([type=radio], [type=checkbox]):checked {
 
 .swatches > input[type=radio] {
     --glow-source: var(--color, var(--mtt-color-line-highlight));
+    --tick-color: var(--mtt-color-line-decorated);
+    --tick-size: 0px;
     background:
         linear-gradient(var(--color, #0000), var(--color, #0000)),
         linear-gradient(
@@ -149,18 +151,44 @@ input:is([type=radio], [type=checkbox]):checked {
         var(--mtt-color-body);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mtt-color-line-highlight) 55%, #0000);
 
+    /* the radio's dot becomes .alt's corner ticks, grown from nothing;
+       the :hover copy outranks the radio's hover dot fill */
+    &::before,
+    &:is(:hover, .hover)::before {
+        content: "";
+        inset: -1px;
+        width: auto;
+        height: auto;
+        transform: none;
+        background: var(--ticks);
+        background-repeat: no-repeat;
+        filter: var(--unlit);
+        transition:
+            filter var(--transition),
+            background var(--transition),
+            inset var(--transition),
+            --tick-color var(--transition);
+    }
+
     &:is(:hover, .hover):not(:disabled, [aria-disabled=true], :checked) {
+        --tick-size: calc(var(--chip) / 2);
         box-shadow:
-            0 0 0 1px var(--mtt-color-line-decorated),
+            inset 0 0 0 1px color-mix(in srgb, var(--mtt-color-line-highlight) 55%, #0000),
             0 0 var(--glow-radius) var(--glow-color);
     }
 
+    /* .alt pressed: full ticks pushed out; stays after the generic checked ::before shine to win the tie */
     &:checked {
-        /* clear the swatch's ring */
+        --tick-size: var(--chip);
+        /* brackets clear the ticks */
         --focus-gap: 9px;
         box-shadow:
-            0 0 0 2px var(--mtt-color-panel),
-            0 0 0 4px var(--mtt-color-text-bright),
+            inset 0 0 0 1px color-mix(in srgb, var(--mtt-color-line-highlight) 55%, #0000),
             0 0 var(--glow-radius) var(--glow-color);
+
+        &::before {
+            inset: calc(-1px - var(--highlight-thickness));
+            filter: drop-shadow(0 0 var(--shine-radius) color-mix(in srgb, var(--tick-color) var(--shining), #0000));
+        }
     }
 }

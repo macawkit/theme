@@ -154,7 +154,8 @@ nav.pages a[rel]::before,
     transition:
         filter var(--transition),
         background var(--transition),
-        inset var(--transition);
+        inset var(--transition),
+        --tick-color var(--transition);
 }
 
 :is(button, .button).alt:is([aria-pressed=true], :has(> input:checked))::before,

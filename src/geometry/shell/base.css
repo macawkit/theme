@@ -68,7 +68,7 @@ input:is([type=checkbox], [type=radio], [type=range]) {
 }
 
 /* resolved on the focused element so it fades with --focus-color; short arms keep small marks reading as brackets */
-:is(:focus-visible, .focus, :has(> input:focus-visible)) {
+:is(:focus-visible, .focus, :is(.button, menu[popover] label):has(> input:focus-visible)) {
     --focus-arm: min(var(--chip-small), 25%);
     --focus-bracket: linear-gradient(90deg, var(--focus-color) var(--focus-arm), #0000 0 calc(100% - var(--focus-arm)), var(--focus-color) 0);
 }
@@ -146,6 +146,13 @@ input:is([type=checkbox], [type=radio], [type=range]) {
         --animation-duration-fast: 0ms;
         --press-translate: 0px;
     }
+}
+
+/* typed so the tick color can transition; a gradient's colors alone jump in one frame */
+@property --tick-color {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #0000;
 }
 
 /* computed on each tick-bearing element from its own --tick-color and --tick-size */

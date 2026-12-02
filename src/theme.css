@@ -337,7 +337,7 @@ nav.tabs > a {
 }
 
 /* every mark settles in from 4px out; descendants and pseudo-elements ride the same values */
-:is(:focus-visible, .focus, :has(> input:focus-visible)) {
+:is(:focus-visible, .focus, :is(.button, menu[popover] label):has(> input:focus-visible)) {
     animation: mtt-focus var(--animation-duration) var(--animation-ease);
 }
 
@@ -853,9 +853,11 @@ a.card.compact {
     padding: var(--margin);
 }
 
+/* opaque, so the browser can scroll .page on the GPU instead of repainting it each frame */
 .page {
     position: relative;
     isolation: isolate;
+    background-color: var(--mtt-color-body);
 }
 
 .app {
@@ -993,7 +995,7 @@ a.card.compact {
         padding-bottom: 0;
     }
 
-    :root:has(.app:has(> aside[popover]) > header) {
+    :root:has(.app > aside[popover]):has(.app > header) {
         scroll-padding-top: calc(var(--element-height-small) + var(--margin) * 2);
     }
 
@@ -1208,8 +1210,8 @@ label:has(> :is(input, select, textarea, button):disabled, > [aria-disabled=true
     filter: none;
 }
 
-/* busy: the label gives way to three marks each geometry cuts as a mask; a dim spell drifts through them,
-   and held still they are an ellipsis; still focusable, deaf to the pointer */
+/* busy: the label gives way to three marks each geometry cuts as a mask; they pulse (opacity only, so the
+   compositor runs it) and held still they are an ellipsis; still focusable, deaf to the pointer */
 :is(button, .button):not([role=tab])[aria-busy=true] {
     pointer-events: none;
     -webkit-text-fill-color: transparent;
@@ -1224,14 +1226,14 @@ label:has(> :is(input, select, textarea, button):disabled, > [aria-disabled=true
         inset: 0;
         margin: auto;
         pointer-events: none;
-        background: linear-gradient(90deg, currentColor 33.3%, color-mix(in srgb, currentColor 30%, #0000) 66.7%, currentColor) 0 / 300% 100%;
-        animation: mtt-busy calc(var(--animation-duration) * 8) linear infinite;
+        background-color: currentColor;
+        animation: mtt-busy calc(var(--animation-duration) * 6) ease-in-out infinite;
     }
 }
 
 @keyframes mtt-busy {
-    to {
-        background-position-x: -150%;
+    50% {
+        opacity: .3;
     }
 }
 
@@ -1455,10 +1457,6 @@ input[type=color] {
             anchor-name: --mtt-field-control, --mtt-combobox;
         }
 
-        > button.picker[aria-expanded=true] {
-            anchor-name: --mtt-field-control, --mtt-picker;
-        }
-
         > button[data-mtt-clear] {
             position: absolute;
             position-anchor: --mtt-field-control;
@@ -1511,8 +1509,12 @@ input[type=checkbox].switch {
 
 /* inputmode="none" turns the combobox into a click/keyboard dropdown */
 input[role=combobox][inputmode=none] {
-    cursor: pointer;
     caret-color: transparent;
+}
+
+/* click-to-open controls take the pointer; zero specificity keeps the disabled cursor */
+:where(select, input[role=combobox][inputmode=none], button.picker) {
+    cursor: pointer;
 }
 
 :is([role=listbox], menu[popover]) {
@@ -1641,7 +1643,6 @@ button.picker {
     text-align: start;
     letter-spacing: normal;
     text-transform: none;
-    cursor: pointer;
 
     > [data-mtt-value] {
         display: inline-flex;
@@ -1746,19 +1747,8 @@ button.picker {
     max-inline-size: min(var(--swatch-grid-width), calc(100vw - var(--margin) * 2));
 }
 
-@supports (anchor-name: --mtt-picker) {
-    button.picker[aria-expanded=true] {
-        anchor-name: --mtt-picker;
-    }
-
-    .swatches[popover] {
-        position-anchor: --mtt-picker;
-        position-area: block-end span-inline-end;
-        position-try: flip-block, flip-inline, flip-block flip-inline;
-        margin: var(--margin-minimal) 0;
-    }
-
-    /* field-bound pickers stay within their trigger width */
+@supports (position-anchor: auto) {
+    /* anchored to its trigger like menu[popover] below; field-bound pickers stay within the trigger width */
     :root:has(label > button.picker[aria-expanded=true]) .swatches[popover] {
         max-inline-size: min(
             var(--swatch-grid-width),
@@ -1820,14 +1810,18 @@ menu[popover] {
     }
 }
 
-/* the popovertarget invoker is the implicit anchor, so every trigger anchors its own menu */
+/* the popovertarget invoker is the implicit anchor, so every trigger anchors its own menu or swatches */
 @supports (position-anchor: auto) {
-    menu[popover] {
+    menu[popover],
+    .swatches[popover] {
         position-anchor: auto;
         position-area: block-end span-inline-end;
         position-try: flip-block, flip-inline, flip-block flip-inline;
         inset: auto;
         margin: var(--margin-minimal) 0;
+    }
+
+    menu[popover] {
         /* natural width: a menu near the edge flips rather than squeezing its items onto two lines */
         inline-size: max-content;
         min-inline-size: max(var(--column-width), anchor-size(width));

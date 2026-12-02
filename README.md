@@ -118,7 +118,7 @@ Gap-spaced containers (`.stack`, `.row`, `.tiles`, `.card`, `.alert`, `.empty`, 
 
 - `button`, `<input type="submit|reset|button">`, or `.button` on `<a>` or `<label>`.
 - Variants: `.alt` (secondary), `.ghost` (transparent until hovered), `.danger` (destructive), `.small` (compact height).
-- **Busy**: `aria-busy="true"` on a `<button>` or `.button` swaps its label for three marks that a dim spell drifts through (a still ellipsis under reduced motion), keeping its width, and ignores pointer clicks while it stays focusable; keyboard Enter/Space still fire, so guard re-submits in script.
+- **Busy**: `aria-busy="true"` on a `<button>` or `.button` swaps its label for three pulsing marks (a still ellipsis under reduced motion), keeping its width, and ignores pointer clicks while it stays focusable; keyboard Enter/Space still fire, so guard re-submits in script.
 - **Toggles**: use `aria-pressed` on a `<button>`, or wrap a checkbox/radio in `<label class="button">` so it stays natively focusable and submits with forms.
 - **Icon buttons**: icons receive equal horizontal and vertical inset, making icon-only buttons square: `<button class="alt" title="Retry"><i class="icon i-refresh"></i></button>`. Always provide `title` or `aria-label`.
 

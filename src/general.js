@@ -767,9 +767,7 @@ document.addEventListener('toggle', event => {
     if (!(swatches instanceof Element) || !swatches.matches('.swatches[popover]'))
         return;
 
-    const open = event.newState === 'open';
-    pickerTrigger(swatches)?.setAttribute('aria-expanded', String(open));
-    if (open)
+    if (event.newState === 'open')
         (swatches.querySelector('input[type=radio]:checked:not(:disabled)')
             ?? swatches.querySelector('input[type=radio]:not(:disabled)'))?.focus();
 }, true);
@@ -784,7 +782,7 @@ document.addEventListener('invalid', event => {
         return;
 
     event.preventDefault();
-    swatches.showPopover();
+    swatches.showPopover({ source: pickerTrigger(swatches) ?? undefined });
     requestAnimationFrame(() => radio.reportValidity());
 }, true);
 

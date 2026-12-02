@@ -15,7 +15,8 @@
 
     transition:
         background var(--transition),
-        box-shadow var(--transition);
+        box-shadow var(--transition),
+        --tick-color var(--transition);
 
     &,
     label:has(> &) {
@@ -26,12 +27,14 @@
     }
 
     &:is(:hover, .hover):where(:not(:disabled, [aria-disabled=true], :user-invalid, [aria-invalid=true], .error)),
-    label:has(> &:is(:hover, .hover):where(:not(:disabled, [aria-disabled=true], :user-invalid, [aria-invalid=true], .error))) {
+    label:has(> &:where(:not(:disabled, [aria-disabled=true], :user-invalid, [aria-invalid=true], .error))):hover,
+    label:has(> &.hover) {
         --tick-color: var(--mtt-color-line-decorated);
     }
 
-    &:is(:focus-within, .focus),
-    label:has(> &:is(:focus-within, .focus)) {
+    &:is(:focus-within, .focus, [aria-expanded=true]),
+    label:has(> &):focus-within,
+    label:has(> &:is(.focus, [aria-expanded=true])) {
         --field-surface: var(--mtt-color-main-dimmed);
         --tick-color: var(--mtt-color-line-decorated);
         --tick-size: var(--chip);
@@ -45,8 +48,9 @@
             --tick-color: var(--color-danger-highlight);
         }
 
-        &:is(:focus-within, .focus),
-        label:has(> &:is(:focus-within, .focus)) {
+        &:is(:focus-within, .focus, [aria-expanded=true]),
+        label:has(> &):focus-within,
+        label:has(> &:is(.focus, [aria-expanded=true])) {
             --field-surface: var(--color-danger);
             --tick-color: var(--color-danger-text);
         }
@@ -173,19 +177,17 @@ input[type=range] {
     label:has(> :is(input:not([type=checkbox], [type=radio], [type=range], [type=submit], [type=reset], [type=button], [type=hidden]), select, textarea, button.picker, .field)) {
         position: relative;
         anchor-scope: --mtt-field-control;
+        /* its ::after ticks inherit the color */
+        transition: --tick-color var(--transition);
 
         > :is(input, select, textarea, button.picker, .field) {
             anchor-name: --mtt-field-control;
             --field-corners: none;
         }
 
-        /* preserve the combobox and picker popover anchors from theme.css */
+        /* preserve the combobox popover anchor from theme.css */
         > [role=combobox][aria-expanded=true] {
             anchor-name: --mtt-field-control, --mtt-combobox;
-        }
-
-        > button.picker[aria-expanded=true] {
-            anchor-name: --mtt-field-control, --mtt-picker;
         }
 
         &::after {
@@ -232,7 +234,7 @@ input[type=range] {
         }
     }
 
-    label:has(> :is(input:not([type=checkbox], [type=radio], [type=range], [type=submit], [type=reset], [type=button], [type=hidden]), select, textarea, button.picker, .field):is(:focus-within, .focus):not(:disabled, [aria-disabled=true]))::after {
+    label:has(> :is(input:not([type=checkbox], [type=radio], [type=range], [type=submit], [type=reset], [type=button], [type=hidden]), select, textarea, button.picker, .field):not(:disabled, [aria-disabled=true])):is(:focus-within, :has(> :is(.focus, [aria-expanded=true])))::after {
         --glow-source: var(--tick-color);
         --glow-color: color-mix(in srgb, var(--glow-source, #0000) var(--glow-strength), #0000);
         filter:
