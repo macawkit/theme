@@ -4,7 +4,7 @@ nav.pages a,
     --background-color: var(--mtt-color-button);
     background-color: transparent;
     transition:
-        translate var(--transition-fast),
+        translate var(--transition),
         background-color var(--transition),
         filter var(--transition),
         color var(--transition),
@@ -209,10 +209,8 @@ nav.pages a[rel] {
 
     &:is(:active, .active):not(:disabled, [aria-disabled=true])::before {
         --tick-size: calc(var(--chip-small) / 2);
-        transition:
-            filter var(--transition-fast),
-            background var(--transition-fast),
-            inset var(--transition-fast);
+        /* lands at once like the press itself; the release eases back */
+        transition-duration: 0s;
     }
 
     /* .alt has no chipped corner to stay inside, so the glow matches the full box */

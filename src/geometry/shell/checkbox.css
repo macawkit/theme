@@ -34,7 +34,6 @@ input[type=checkbox]:not(.switch) {
     &:is(:checked, :indeterminate)::before {
         opacity: 1;
         transform: scale(1);
-        transition-duration: var(--animation-duration-fast);
     }
 
     &:indeterminate {

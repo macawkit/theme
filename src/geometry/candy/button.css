@@ -63,14 +63,13 @@ nav.pages a,
         --glow-reach: calc(var(--glow-radius) / 2);
         --lift: 0px;
         --squeeze: var(--press-squeeze);
-        transition-duration: var(--animation-duration-fast);
-        transition-timing-function: var(--animation-ease);
+        /* the press lands at once, so a brief click still shows; only the release bounces */
+        transition-duration: 0s;
     }
 
     &.ghost:is(:active, .active):not(:disabled, [aria-disabled=true], [role=tab]):where(:not(:has(> input:disabled))) {
         --squeeze: var(--press-squeeze);
-        transition-duration: var(--animation-duration-fast);
-        transition-timing-function: var(--animation-ease);
+        transition-duration: 0s;
     }
 
     &.danger {

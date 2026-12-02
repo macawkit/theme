@@ -60,7 +60,7 @@ nav.pages a:not([rel])::after,
 :is(button, .button).ghost:is(.hover, :hover):not(:disabled, [aria-disabled=true], [aria-pressed], :has(> input))::after,
 :is(nav:not(.tabs, .crumbs, .pages), menu[popover]) :is(a, button, label)[aria-current]::after,
 [role=option][aria-selected=true]::after {
-    transition: opacity var(--transition-fast);
+    transition: opacity var(--transition);
     opacity: 1;
 }
 

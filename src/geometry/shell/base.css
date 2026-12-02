@@ -35,10 +35,8 @@
     --element-height-tiny: 20px;
     --box-size: 16px;
     --animation-duration: 200ms;
-    --animation-duration-fast: 100ms;
     --animation-ease: cubic-bezier(.4, 0, .2, 1);
     --transition: var(--animation-duration) var(--animation-ease);
-    --transition-fast: var(--animation-duration-fast) var(--animation-ease);
     --press-translate: 1px;
     --overhang: max(var(--glow-radius), var(--highlight-thickness) * 2, var(--focus-gap) + var(--focus-width));
     --shining: calc(sign(var(--shine-radius)) * 100%);
@@ -143,7 +141,6 @@ input:is([type=checkbox], [type=radio], [type=range]) {
 @media (prefers-reduced-motion: reduce) {
     :root {
         --animation-duration: 0ms;
-        --animation-duration-fast: 0ms;
         --press-translate: 0px;
     }
 }
