@@ -2,7 +2,10 @@
 menu[popover],
 .swatches[popover] {
     background-color: var(--mtt-color-body);
-    border: 1px solid var(--mtt-color-line);
+    /* longhands keep the focus border-image */
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--mtt-color-line);
 
     &[popover] > [role=presentation] {
         background-color: var(--mtt-color-body);
@@ -14,7 +17,7 @@ menu[popover],
         background-color var(--transition),
         color var(--transition);
 
-    &:is(.hover, :hover) {
+    &:is(.hover, :hover):where(:not([aria-disabled=true])) {
         background-color: color-mix(in srgb, var(--mtt-color-main-dimmed) calc(var(--glow-strength) / 2), #0000);
         color: var(--mtt-color-text-bright);
     }

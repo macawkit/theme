@@ -212,6 +212,8 @@ Each palette also defines 16 non-semantic category colors (`--color-category-1` 
 
 Use plain `input`, `select`, and `textarea` elements inside `<label>`, with label text before the control and an optional `<small>` hint after it. A `<fieldset>` lays out its labels in a vertical grid with `<legend>` as the heading. `:user-invalid` or `aria-invalid="true"` styles the field as invalid and turns its `<small>` hint to the danger tone. `<input type="checkbox" class="switch">` renders a toggle switch; `<input type="color">`, `<input type="range">`, and `<input type="file">` are styled natively (standalone `<input type="color">` collapses to a compact square/circle swatch). `.small` on an `input` or `select` matches small button height, e.g. a search field in a panel `<header>`: `<label><input type="search" class="small" aria-label="Filter"></label>`.
 
+`.field` gives any container (a rich-text or code editor) the field look, taking focus from `:focus-within`; `aria-invalid` and `aria-disabled` work as on inputs.
+
 ### Combobox
 
 Pair an `<input role="combobox">` with a `[role="listbox"][popover]` linked by `aria-controls`. Give every `[role="option"]` an `id` so assistive tech can follow the active option. An open list is at least as wide as its field and grows to its longest option.
@@ -230,11 +232,12 @@ Pair an `<input role="combobox">` with a `[role="listbox"][popover]` linked by `
 ```
 
 - **Free text**: typing filters options and highlights matches. Without a trailing `<input type="hidden">`, the input submits its own text (custom values allowed).
-- **Dropdown**: add `inputmode="none"` to make it click/keyboard-only while keeping native `required` validation.
+- **Dropdown**: add `inputmode="none"` to make it click/keyboard-only while keeping native `required` validation. Typing letters jumps to the next option whose label starts with them, as in a native `<select>`.
+- **From a `<select>`**: add `data-dropdown` to a `<select>` to get a dropdown built from its options and groups; the select stays, hidden, as the value carrier. `multiple` and `size` selects stay native.
 - **Single choice**: a trailing `<input type="hidden">` restricts selection to listed options; the hidden input submits `data-value` while the visible field displays `data-label` (or text content). An option with `data-value=""` acts as the empty/reset option (e.g. "All students").
 - **Multi-select**: add `aria-multiselectable="true"` on the listbox and place a `<input type="checkbox">` inside each option. The list stays open while toggling, checkboxes submit the form values, and the field shows a comma-separated summary.
 - **Rich options & leading markers**: options can contain custom HTML—such as `<span class="swatch" aria-hidden="true" style="--color: var(--color-category-3)"></span>`, `<i class="icon i-…"></i>`, `<svg>`, `<img>`, or trailing `<small>` hints. In single-choice comboboxes and dropdowns (except `type="search"`), a leading `.swatch`, `i.icon`, `svg`, or `img` on the chosen option is automatically mirrored inside the closed field, making it easy to build palette color pickers, icon dropdowns, or avatar selectors without custom controls.
-- **Helpers**: `data-find` adds extra search terms, `data-empty` sets the empty-state message, `data-clear` (or `data-clear="Clear …"` for a custom `aria-label`) adds an inline clear button whenever a value is present, and `role="presentation"` renders sticky group headings.
+- **Helpers**: `data-find` adds extra search terms, `data-empty` sets the empty-state message, `data-clear` (or `data-clear="Clear …"` for a custom `aria-label`) adds an inline clear button whenever a value is present, `role="presentation"` renders sticky group headings, and `aria-disabled="true"` shows an option that can't be picked.
 - **Events**: `change` fires only when the value actually changes (matching `<select>`). To select an option programmatically, call `option.click()`.
 
 ### Listbox and rows
@@ -303,7 +306,7 @@ Clicking or using Arrow keys, Home, and End switches tabs (skipping disabled tab
 
 ## Script
 
-`general.js` uses document-level event delegation, so dynamically added tabs, comboboxes, and dialog triggers work automatically. A link or action in an open `<menu popover>` closes it, and a link in the drawer closes the drawer. Elements that require initialization—sparks, fallback meters and share bars, range fills, `data-open` dialogs, new tablists, and scripted combobox changes—are initialized on load. After inserting or updating those dynamically, call `mtt.refresh()` (or `mtt.refresh(element)` to scope it to a subtree).
+`general.js` uses document-level event delegation, so dynamically added tabs, comboboxes, and dialog triggers work automatically. A link or action in an open `<menu popover>` closes it, and a link in the drawer closes the drawer. Elements that require initialization—sparks, fallback meters and share bars, range fills, `data-open` dialogs, new tablists, scripted combobox changes, and `select[data-dropdown]`—are initialized on load. After inserting or updating those dynamically, call `mtt.refresh()` (or `mtt.refresh(element)` to scope it to a subtree).
 
 ## Licenses
 

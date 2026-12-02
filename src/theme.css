@@ -319,20 +319,18 @@ nav.tabs > a {
     isolation: isolate;
 }
 
-select,
-input,
-textarea,
-button.picker {
+/* zero specificity, so the focus mark below still reaches checkboxes, radios and input buttons */
+:where(select, input, textarea, button.picker, .field) {
     outline: 0;
     appearance: none;
 }
 
-/* text fields show focus in their own frame; a listbox rings its cursor option (.focus) instead of itself */
-:is(a, button:not(.picker), .button, summary, input:is([type=checkbox], [type=radio], [type=submit], [type=reset], [type=button]):not(menu label > *)):is(:focus-visible, .focus),
-:is(.button, menu[popover] label):has(> input:focus-visible),
-[role=option]:focus-visible,
-[role=listbox]:is(:focus-visible, .focus):not(:has([role=option].focus)),
-[role=listbox]:is(:focus-visible, .focus) [role=option].focus {
+/* zero specificity: any focused element takes the mark unless it shows focus its own way — fields and editable text
+   in their frame, a range on its thumb, a wrapped input on its .button or menu label, a listbox on its cursor option (.focus);
+   a dialog is only where focus starts */
+:where(:is(:focus-visible, .focus):not(input:not([type=checkbox], [type=radio], [type=submit], [type=reset], [type=button]), select, textarea, button.picker, .field, [contenteditable]:not([contenteditable=false]), :is(.button, menu label) > input, [role=option]:not(:focus-visible), [role=listbox]:has([role=option].focus), dialog)),
+:where(:is(.button, menu[popover] label):has(> input:focus-visible)),
+:where([role=listbox]:is(:focus-visible, .focus) [role=option].focus) {
     outline: var(--focus-width) var(--focus-line, solid) var(--focus-color);
     outline-offset: calc(var(--focus-gap) + var(--focus-settle));
     border-image: var(--focus-bracket, none) 2 / var(--focus-width) / calc(max(0px, var(--focus-gap)) + var(--focus-settle));
@@ -362,7 +360,9 @@ button.picker {
     }
 }
 
-[role=listbox]:is(:focus-visible, .focus):has([role=option].focus) {
+/* nor do those two take the browser's ring */
+[role=listbox]:is(:focus-visible, .focus):has([role=option].focus),
+dialog {
     outline: 0;
 }
 
@@ -373,6 +373,11 @@ nav.pages a:not([rel]),
 nav:not(.tabs, .crumbs, .pages) a,
 menu[popover] :is(a, button, label),
 [role=option] {
+    --focus-gap: calc(-1 * var(--focus-width));
+}
+
+/* scrolling rows and panes keep it inside too, clear of neighbours and the viewport edge */
+:is([role=tablist], nav.tabs, .scroll, .page, .app > aside, .app > aside > nav, .app > aside > nav > :is(ul, ol)):is(:focus-visible, .focus) {
     --focus-gap: calc(-1 * var(--focus-width));
 }
 
@@ -423,7 +428,7 @@ nav.pages a,
     display: inline-flex;
     justify-content: center;
     padding: 0 var(--inset);
-    border: 0;
+    border-style: none;
     color: var(--mtt-color-text-bright);
     background-color: var(--mtt-color-button);
 }
@@ -433,7 +438,7 @@ nav.pages a,
     min-height: var(--element-height);
     height: auto;
     padding: var(--margin-tight);
-    border: 0;
+    border-style: none;
     background: none;
     line-height: var(--heading-line-height);
     text-align: start;
@@ -514,7 +519,7 @@ a {
 }
 
 nav a,
-a:is(.button, .card) {
+a:is(.button, .card, .tag, .badge) {
     text-decoration: none;
 }
 
@@ -922,7 +927,7 @@ a.card.compact {
         width: auto;
         height: auto;
         margin: 0;
-        border: 0;
+        border-style: none;
         color: inherit;
         background: transparent;
         overflow: visible;
@@ -1086,7 +1091,7 @@ a.card.compact {
 
     :where(.app > aside[popover]) {
         margin: 0;
-        border: 0;
+        border-style: none;
         color: var(--mtt-color-text);
     }
 
@@ -1190,15 +1195,16 @@ label > span {
     pointer-events: none;
 }
 
-label:has(:is(input, select, textarea, button):disabled, [aria-disabled=true]),
+/* a label dims only for its own control */
+label:has(> :is(input, select, textarea, button):disabled, > [aria-disabled=true]),
 :is(:disabled, [aria-disabled=true]) {
     cursor: not-allowed;
     filter: var(--disabled-filter);
 }
 
 /* avoid double-filtering disabled controls inside a disabled label or fieldset */
-:is(label:has(:is(input, select, textarea, button):disabled, [aria-disabled=true]), :disabled, [aria-disabled=true])
-    :is(label:has(:is(input, select, textarea, button):disabled, [aria-disabled=true]), :disabled, [aria-disabled=true]) {
+:is(label:has(> :is(input, select, textarea, button):disabled, > [aria-disabled=true]), :disabled, [aria-disabled=true])
+    :is(label:has(> :is(input, select, textarea, button):disabled, > [aria-disabled=true]), :disabled, [aria-disabled=true]) {
     filter: none;
 }
 
@@ -1253,7 +1259,7 @@ legend {
     padding: 0;
 }
 
-:is(input:not([type=checkbox], [type=radio], [type=range], [type=submit], [type=reset], [type=button], [type=hidden]), select, textarea, button.picker) {
+:is(input:not([type=checkbox], [type=radio], [type=range], [type=submit], [type=reset], [type=button], [type=hidden]), select, textarea, button.picker, .field) {
     inline-size: 100%;
     min-inline-size: 0;
     min-block-size: var(--element-height);
@@ -1264,11 +1270,22 @@ legend {
 }
 
 /* :not([type]) matches the (0,1,1) specificity of the shared field rule above */
-textarea:not([type]) {
-    min-block-size: 64px;
+:is(textarea:not([type]), .field) {
     padding-block: var(--margin-tight);
     line-height: var(--line-height);
+}
+
+textarea:not([type]) {
+    min-block-size: 64px;
     resize: vertical;
+}
+
+/* as the UA does for inputs, a .field drops its label's letter case, spacing and pointer;
+   zero specificity keeps the disabled cursor */
+:where(.field) {
+    letter-spacing: normal;
+    text-transform: none;
+    cursor: auto;
 }
 
 :is(input, textarea)::placeholder {
@@ -1276,7 +1293,7 @@ textarea:not([type]) {
     opacity: 1;
 }
 
-label:has(> :is(input, select, textarea, button.picker):is(:user-invalid, [aria-invalid=true], .error)) > small {
+label:has(> :is(input, select, textarea, button.picker, .field):is(:user-invalid, [aria-invalid=true], .error)) > small {
     color: var(--color-danger-text);
 }
 
@@ -1530,7 +1547,11 @@ input[role=combobox][inputmode=none] {
     min-height: var(--element-height);
     padding: var(--margin-minimal) var(--margin-tight);
     overflow-wrap: anywhere;
-    cursor: pointer;
+
+    /* zero specificity so a disabled option shows not-allowed */
+    :where(&) {
+        cursor: pointer;
+    }
 
     > span {
         min-width: 0;

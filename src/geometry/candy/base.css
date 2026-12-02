@@ -200,6 +200,7 @@ summary {
     box-shadow: inset 0 0 0 1px var(--mtt-color-line-dimmed);
 }
 
-:is(a:not(.button, .card, nav:not(.crumbs) a, menu a), summary):is(:focus-visible, .focus) {
+/* zero specificity so a shape of its own (a pill .tag) keeps its radius */
+:where(a:not(.button, .card, nav:not(.crumbs) a, menu a), summary):where(:focus-visible, .focus) {
     border-radius: var(--radius-tiny);
 }

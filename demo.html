@@ -784,6 +784,7 @@
                         <li role="option" id="order-oldest" aria-current="true">Oldest first</li>
                         <li role="option" id="order-newest">Newest first</li>
                         <li role="option" id="order-largest">Largest first</li>
+                        <li role="option" id="order-priority" aria-disabled="true">By priority</li>
                     </ul>
                     <label>
                         Bounce copies to
@@ -818,6 +819,21 @@
                             <option>Held for review</option>
                         </select>
                         <small>A native select</small>
+                    </label>
+                    <label>
+                        Retry policy
+                        <select name="retry" data-dropdown required>
+                            <option value="">Choose…</option>
+                            <optgroup label="Standard">
+                                <option value="5m">Every 5 min</option>
+                                <option value="1h">Hourly</option>
+                            </optgroup>
+                            <optgroup label="Strict">
+                                <option value="once">Once</option>
+                                <option value="never" disabled>Never</option>
+                            </optgroup>
+                        </select>
+                        <small>A select · data-dropdown</small>
                     </label>
                     <label>
                         Search
@@ -903,6 +919,11 @@
                         Banner
                         <textarea rows="2">mx1.example.net ESMTP ready</textarea>
                     </label>
+                    <label>
+                        Signature
+                        <div class="field" contenteditable="true" role="textbox" aria-multiline="true"><b>Postmaster</b> · example.net</div>
+                        <small>Any container · .field</small>
+                    </label>
                 </fieldset>
                 <div class="tiles" style="--tile-width: 200px">
                     <div class="stack tight" role="group" aria-labelledby="checks-label">
@@ -956,6 +977,7 @@
                             <li role="option" aria-selected="true"><span>sm<mark>tp</mark>:[backup]</span><small>selected</small></li>
                             <li role="option" aria-current="true"><span>lm<mark>tp</mark>:dovecot</span><small>current</small></li>
                             <li role="option" class="focus"><span>pi<mark>p</mark>e</span><small>cursor</small></li>
+                            <li role="option" aria-disabled="true"><span>virtual</span><small>disabled</small></li>
                         </ul>
                     </div>
                 </div>

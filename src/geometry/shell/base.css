@@ -45,6 +45,7 @@
     /* transparent drop-shadow baseline: Chrome transitions from filter:none through black */
     --unlit: drop-shadow(0 0 0 color(srgb 0 0 0 / 0));
     --focus-line: none;
+    --focus-gap: 4px;
     --chipped-corner: polygon(
         0 0,
         100% 0,
@@ -61,20 +62,50 @@
     );
 }
 
-:root,
+/* overrides theme.css's 2px gap for small marks */
 input:is([type=checkbox], [type=radio], [type=range]) {
     --focus-gap: 4px;
 }
 
 /* resolved on the focused element so it fades with --focus-color; short arms keep small marks reading as brackets */
-:root,
 :is(:focus-visible, .focus, :has(> input:focus-visible)) {
     --focus-arm: min(var(--chip-small), 25%);
     --focus-bracket: linear-gradient(90deg, var(--focus-color) var(--focus-arm), #0000 0 calc(100% - var(--focus-arm)), var(--focus-color) 0);
 }
 
-/* a border image can't inset, so flush items paint their brackets as backgrounds, clear of neighbours */
-:is(nav.tabs > a, nav.pages a:not([rel]), :is(button, .button)[role=tab], :is(nav:not(.tabs, .crumbs, .pages), menu[popover]) :is(a, button, label), [role=option]):is(:focus-visible, .focus, :has(> input:focus-visible)),
+/* a focused chipped element widens its clip for the brackets, cutting only the chip */
+:is(:focus-visible, .focus) {
+    --reach: calc(max(0px, var(--focus-gap)) + var(--focus-settle) + var(--focus-width));
+    --chipped-corner: polygon(
+        evenodd,
+        calc(-1 * var(--reach)) calc(-1 * var(--reach)),
+        calc(100% + var(--reach)) calc(-1 * var(--reach)),
+        calc(100% + var(--reach)) calc(100% + var(--reach)),
+        100% 100%,
+        100% calc(100% - var(--chip)),
+        calc(100% - var(--chip)) 100%,
+        100% 100%,
+        calc(100% + var(--reach)) calc(100% + var(--reach)),
+        calc(-1 * var(--reach)) calc(100% + var(--reach))
+    );
+    --chipped-corner-small: polygon(
+        evenodd,
+        calc(-1 * var(--reach)) calc(-1 * var(--reach)),
+        calc(100% + var(--reach)) calc(-1 * var(--reach)),
+        calc(100% + var(--reach)) calc(100% + var(--reach)),
+        100% 100%,
+        100% calc(100% - var(--chip-small)),
+        calc(100% - var(--chip-small)) 100%,
+        100% 100%,
+        calc(100% + var(--reach)) calc(100% + var(--reach)),
+        calc(-1 * var(--reach)) calc(100% + var(--reach))
+    );
+}
+
+/* a border image can't inset, so flush items paint their brackets as backgrounds, clear of neighbours;
+   a cursor option (.focus) is bracketed only while its listbox has focus, like the ring in theme.css */
+:is(nav.tabs > a, nav.pages a:not([rel]), :is(button, .button)[role=tab], :is(nav:not(.tabs, .crumbs, .pages), menu[popover]) :is(a, button, label)):is(:focus-visible, .focus, :has(> input:focus-visible)),
+[role=option]:focus-visible,
 [role=listbox]:is(:focus-visible, .focus) [role=option].focus {
     --focus-inset: calc(2px - var(--focus-settle));
     --span: calc(100% - 2 * var(--focus-inset));
@@ -92,7 +123,7 @@ input:is([type=checkbox], [type=radio], [type=range]) {
 }
 
 /* a border image hides the real border, so redraw it */
-:is(:is(button, .button, input).alt, nav.pages a[rel], a.card:not(.compact), [role=listbox]:not(:has([role=option].focus))):is(:focus-visible, .focus, :has(> input:focus-visible)) {
+:is(:is(button, .button, input).alt, nav.pages a[rel], .panel, .card:not(.compact), [role=listbox]:not(:has([role=option].focus))):is(:focus-visible, .focus, :has(> input:focus-visible)) {
     box-shadow: inset 0 0 0 1px var(--edge-color, var(--mtt-color-line));
 }
 
@@ -125,6 +156,7 @@ input,
 select,
 textarea,
 button.picker,
+.field,
 label::after {
     --tick: linear-gradient(var(--tick-color), var(--tick-color));
     --ticks:

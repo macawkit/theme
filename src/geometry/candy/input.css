@@ -1,4 +1,4 @@
-:is(input:not([type=checkbox], [type=radio], [type=range], [type=submit], [type=reset], [type=button], [type=hidden]), select, textarea, button.picker) {
+:is(input:not([type=checkbox], [type=radio], [type=range], [type=submit], [type=reset], [type=button], [type=hidden]), select, textarea, button.picker, .field) {
     --field-surface: var(--mtt-color-body);
     --rim-color: var(--mtt-color-line);
     --halo: color-mix(in srgb, var(--rim-color) 0%, #0000);
@@ -24,17 +24,17 @@
         --rim-color: var(--mtt-color-line-highlight);
     }
 
-    &:is(:focus, .focus) {
+    &:is(:focus-within, .focus) {
         --rim-color: var(--mtt-color-line-decorated);
         --halo: color-mix(in srgb, var(--mtt-color-line-decorated) calc(var(--glow-strength) / 2), #0000);
     }
 }
 
-:is(input, select, textarea, button.picker) {
+:is(input, select, textarea, button.picker, .field) {
     &:is(:user-invalid, [aria-invalid=true], .error) {
         --rim-color: var(--color-danger-highlight);
 
-        &:is(:focus, .focus) {
+        &:is(:focus-within, .focus) {
             --field-surface: var(--color-danger);
             --halo: color-mix(in srgb, var(--color-danger-highlight) calc(var(--glow-strength) / 2), #0000);
         }
@@ -125,7 +125,7 @@ input[type=range] {
 }
 
 /* :not([type]) matches the (0,1,1) specificity of the shared field rule above */
-textarea:not([type]) {
+:is(textarea:not([type]), .field) {
     border-radius: var(--radius-small);
 }
 

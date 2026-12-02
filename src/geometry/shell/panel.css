@@ -2,7 +2,10 @@
 dialog {
     padding: var(--margin);
     background-color: var(--mtt-color-panel);
-    border: 1px solid var(--mtt-color-line-dimmed);
+    /* longhands keep the focus border-image */
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--mtt-color-line-dimmed);
     background-image: linear-gradient(
         135deg,
         #0000 calc(50% - 1px),
@@ -25,28 +28,9 @@ dialog {
     background-color: var(--mtt-color-body);
 }
 
-/* a focused card widens its clip for the brackets, cutting only the chip */
-a.card:is(:focus-visible, .focus) {
-    --card-chip: var(--chip);
-    --reach: calc(var(--focus-gap) + var(--focus-settle) + var(--focus-width));
-    clip-path: polygon(
-        evenodd,
-        calc(-1 * var(--reach)) calc(-1 * var(--reach)),
-        calc(100% + var(--reach)) calc(-1 * var(--reach)),
-        calc(100% + var(--reach)) calc(100% + var(--reach)),
-        100% 100%,
-        100% calc(100% - var(--card-chip)),
-        calc(100% - var(--card-chip)) 100%,
-        100% 100%,
-        calc(100% + var(--reach)) calc(100% + var(--reach)),
-        calc(-1 * var(--reach)) calc(100% + var(--reach))
-    );
-
+/* the redrawn border (base.css) keeps the panel's own tone */
+:is(.panel, .card):is(:focus-visible, .focus) {
     --edge-color: var(--mtt-color-line-dimmed);
-
-    &.compact {
-        --card-chip: var(--chip-small);
-    }
 }
 
 :is(.panel, .card) {
@@ -77,7 +61,7 @@ a.card:is(:focus-visible, .focus) {
 .card.compact {
     --corner-line: var(--card-line);
     padding: var(--card-padding) var(--margin-minimal) var(--card-padding) calc(var(--card-edge) + var(--margin-minimal));
-    border: 0;
+    border-style: none;
     background-size: var(--chip-small) var(--chip-small);
     box-shadow:
         inset var(--card-edge) 0 0 var(--card-mark),
@@ -106,7 +90,7 @@ dialog::backdrop {
 
 .alert {
     --corner-line: var(--color);
-    border: none;
+    border-style: none;
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color) calc(var(--glow-strength) / 2), var(--background));
     background-color: var(--background);
 }

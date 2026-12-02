@@ -43,7 +43,7 @@ menu[popover] :is(a, button, label) {
         background-color: var(--option-fill);
     }
 
-    &:is(.hover, :hover) {
+    &:is(.hover, :hover):where(:not([aria-disabled=true])) {
         --option-fill: color-mix(in srgb, var(--mtt-color-main-dimmed) calc(var(--glow-strength) / 2), #0000);
         color: var(--mtt-color-text-bright);
     }

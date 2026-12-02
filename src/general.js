@@ -143,6 +143,87 @@ function within (root, selector) {
 }
 
 const dialogOpeners = new WeakMap();
+const dropdowns = new WeakMap();
+let dropdownCount = 0;
+// letters typed into a dropdown, held until a pause or the list closes
+const typing = new WeakMap();
+
+// <select data-dropdown> gets a dropdown combobox before it and stays, hidden, as its value carrier
+function dropdownOf (select) {
+    if (select.multiple || select.size > 1)
+        return null;
+
+    let field = dropdowns.get(select);
+    if (!field) {
+        const id = `mtt-dropdown-${++dropdownCount}`;
+        field = document.createElement('input');
+        field.id = `${id}-field`;
+        field.className = select.className;
+        field.inputMode = 'none';
+        field.autocomplete = 'off';
+        for (const [name, value] of [['role', 'combobox'], ['aria-controls', id], ['aria-expanded', 'false']])
+            field.setAttribute(name, value);
+        for (const name of ['aria-label', 'aria-labelledby', 'aria-describedby', 'data-clear'])
+            if (select.hasAttribute(name))
+                field.setAttribute(name, select.getAttribute(name));
+
+        const list = document.createElement('ul');
+        list.id = id;
+        list.setAttribute('role', 'listbox');
+        list.popover = 'manual';
+
+        for (const label of select.labels)
+            if (label.htmlFor)
+                label.htmlFor = field.id;
+
+        select.before(field);
+        (select.closest('label') ?? select).after(list);
+        select.hidden = true;
+        dropdowns.set(select, field);
+    }
+
+    const list = listOf(field);
+    const items = select.querySelectorAll(':is(optgroup, option):not([hidden], optgroup[hidden] > *)');
+    list.replaceChildren(...[...items].map((item, index) => {
+        const row = document.createElement('li');
+        row.textContent = item.label;
+        if (item.tagName === 'OPTGROUP') {
+            row.setAttribute('role', 'presentation');
+            return row;
+        }
+
+        row.setAttribute('role', 'option');
+        row.id = `${list.id}-${index}`;
+        row.dataset.value = item.value;
+        if (item.matches(':disabled'))
+            row.setAttribute('aria-disabled', 'true');
+        return row;
+    }));
+
+    field.disabled = select.disabled;
+    return field;
+}
+
+// a hidden select can't show its own message, so its field does
+function syncValidity (field) {
+    const value = valueOf(field);
+    if (value?.tagName === 'SELECT')
+        field.setCustomValidity(value.validationMessage);
+}
+
+function syncField (field) {
+    if (isMultiple(field))
+        field.value = summaryOf(field);
+    else {
+        const current = currentOf(field);
+        if (valueOf(field))
+            field.value = current ? labelOf(current) : '';
+        markCurrent(field, current);
+        syncLead(field, current);
+    }
+    syncClear(field);
+    syncValidity(field);
+}
 
 function refresh (root = document) {
     for (const dialog of within(root, 'dialog[data-open]')) {
@@ -169,21 +250,10 @@ function refresh (root = document) {
     for (const range of within(root, 'input[type=range]'))
         fillRange(range);
 
-    for (const field of within(root, 'input[role=combobox]')) {
-        if (!isCombobox(field))
-            continue;
-
-        if (isMultiple(field))
-            field.value = summaryOf(field);
-        else {
-            const current = currentOf(field);
-            if (valueOf(field))
-                field.value = current ? labelOf(current) : '';
-            markCurrent(field, current);
-            syncLead(field, current);
-        }
-        syncClear(field);
-    }
+    const fields = new Set([...within(root, 'select[data-dropdown]').map(dropdownOf), ...within(root, 'input[role=combobox]')]);
+    for (const field of fields)
+        if (isCombobox(field))
+            syncField(field);
 
     for (const button of within(root, 'button.picker[popovertarget]'))
         syncPicker(button);
@@ -387,7 +457,7 @@ function isDropdown (field) {
 
 function valueOf (field) {
     const next = field.nextElementSibling;
-    return next?.matches('input[type=hidden]') ? next : null;
+    return next?.matches('input[type=hidden], select[data-dropdown]') ? next : null;
 }
 
 function isMultiple (field) {
@@ -512,14 +582,16 @@ function expand (field, open) {
     if (shown && !isMultiple(field))
         markCurrent(field, currentOf(field));
 
-    if (!shown)
+    if (!shown) {
         activate(field, null);
+        typing.delete(field);
+    }
 }
 
 function showList (field) {
     expand(field, true);
     const current = currentOf(field);
-    if (current && !current.hidden)
+    if (current && !current.hidden && !isDisabled(current))
         activate(field, current);
 }
 
@@ -572,7 +644,7 @@ function filter (field, query) {
         if (!row.hidden) {
             if (caption)
                 caption.hidden = false;
-            if (!firstShown)
+            if (!firstShown && !isDisabled(row))
                 firstShown = row;
 
             mark(row, needle);
@@ -597,8 +669,11 @@ function toggle (field, option) {
     box.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
-// fire change only when the value actually changes, matching <select>
+// fire change only when the value actually changes, matching <select>; a disabled option, like a disabled <option>, can't be picked
 function choose (field, option) {
+    if (option && isDisabled(option))
+        return;
+
     if (isMultiple(field)) {
         toggle(field, option);
         return;
@@ -619,8 +694,13 @@ function choose (field, option) {
     filter(field, '');
     expand(field, false);
     syncClear(field);
-    if ((value ? value.value : field.value) !== before)
-        field.dispatchEvent(new Event('change', { bubbles: true }));
+    syncValidity(field);
+    if ((value ? value.value : field.value) !== before) {
+        // an upgraded select reports the choice itself, as if picked natively
+        const select = value?.tagName === 'SELECT' ? value : null;
+        select?.dispatchEvent(new Event('input', { bubbles: true }));
+        (select ?? field).dispatchEvent(new Event('change', { bubbles: true }));
+    }
 }
 
 function settle (field) {
@@ -633,7 +713,7 @@ function settle (field) {
             field.value = current ? labelOf(current) : '';
         } else {
             const typed = field.value.trim().toLowerCase();
-            const options = [...listOf(field).querySelectorAll('[role=option]')];
+            const options = [...listOf(field).querySelectorAll('[role=option]')].filter(option => !isDisabled(option));
             const isNamed = option => [labelOf(option), option.dataset.value].some(name => name?.toLowerCase() === typed);
             const named = current && isNamed(current) ? current : options.find(isNamed);
             const found = typed === '' ? [] : options.filter(option => matches(option, typed));
@@ -873,6 +953,33 @@ document.addEventListener('submit', event => {
     }
 }, true);
 
+// a dropdown jumps to the option whose label starts with what was just typed, as a native <select> does
+function typeAhead (field, event, options, active) {
+    const held = typing.get(field);
+    const now = performance.now();
+    const fresh = !held || now - held.at > 500;
+    if ([...event.key].length !== 1 || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || (event.key === ' ' && fresh))
+        return false;
+
+    event.preventDefault();
+    const text = (fresh ? '' : held.text) + event.key.toLowerCase();
+    typing.set(field, { text, at: now });
+
+    // a repeated letter steps through the options starting with it
+    const needle = [...text].every(letter => letter === text[0]) ? text[0] : text;
+    const at = options.indexOf(active);
+    const from = at === -1 ? 0 : at + (needle.length === 1 ? 1 : 0);
+    const hit = [...options.slice(from), ...options.slice(0, from)]
+        .find(option => labelOf(option).toLowerCase().startsWith(needle));
+    if (hit) {
+        if (field.getAttribute('aria-expanded') !== 'true')
+            showList(field);
+        activate(field, hit);
+    }
+
+    return true;
+}
+
 document.addEventListener('keydown', event => {
     if (!(event.target instanceof Element))
         return;
@@ -924,9 +1031,13 @@ document.addEventListener('keydown', event => {
 
     const open = field.getAttribute('aria-expanded') === 'true';
     const list = listOf(field);
-    const options = shownOptions(list);
+    // a disabled option is shown but never reached
+    const options = shownOptions(list).filter(option => !isDisabled(option));
     const active = options.find(option => option.getAttribute('aria-selected') === 'true');
     const index = options.indexOf(active);
+
+    if (isDropdown(field) && typeAhead(field, event, options, active))
+        return;
 
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault();

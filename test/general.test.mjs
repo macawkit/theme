@@ -541,6 +541,7 @@ class FakeInputElement extends FakeElement {
     get type () { return this.getAttribute('type') ?? 'text'; }
     set type (v) { this.setAttribute('type', v); }
     select () { this.selected = true; }
+    setCustomValidity (message) { this.validationMessage = message; this.valid = message === ''; }
     checkValidity () { return this.valid; }
     reportValidity () { this.reportedValidity++; return this.valid; }
 }
@@ -571,6 +572,46 @@ class FakeFormElement extends FakeElement {
     }
 }
 
+class FakeOptionElement extends FakeElement {
+    constructor (tag) {
+        super(tag);
+        this.selected = false;
+    }
+    get value () { return this._value ?? this.textContent.trim(); }
+    set value (v) { this._value = v; }
+    get label () { return this.getAttribute('label') ?? this.textContent.trim(); }
+}
+
+class FakeSelectElement extends FakeElement {
+    constructor () {
+        super('select');
+        this.multiple = false;
+        this.size = 0;
+    }
+    get options () { return this.querySelectorAll('option'); }
+    get value () {
+        const options = this.options;
+        return (options.find(o => o.selected) ?? options[0])?.value ?? '';
+    }
+    set value (v) {
+        for (const o of this.options) o.selected = o.value === v;
+    }
+    get labels () {
+        const wrap = this.closest('label');
+        const named = this.id ? document.querySelectorAll(`label[for="${this.id}"]`) : [];
+        return [...new Set([...named, ...(wrap ? [wrap] : [])])];
+    }
+    get validationMessage () {
+        return this.hasAttribute('required') && this.value === '' ? 'Select an item' : '';
+    }
+}
+
+class FakeLabelElement extends FakeElement {
+    constructor () { super('label'); }
+    get htmlFor () { return this.getAttribute('for') ?? ''; }
+    set htmlFor (v) { this.setAttribute('for', v); }
+}
+
 class FakeDocument extends FakeElement {
     constructor () {
         super('#document');
@@ -587,6 +628,9 @@ class FakeDocument extends FakeElement {
         if (t === 'button') return new FakeButtonElement();
         if (t === 'dialog') return new FakeDialogElement();
         if (t === 'form') return new FakeFormElement();
+        if (t === 'select') return new FakeSelectElement();
+        if (t === 'option' || t === 'optgroup') return new FakeOptionElement(t);
+        if (t === 'label') return new FakeLabelElement();
         return new FakeElement(t);
     }
     getElementById (id) {
@@ -1615,4 +1659,212 @@ test('Drawer nav dropdown: a link inside it closes the drawer', () => {
     function click (node) {
         node.dispatchEvent(new FakeEvent('click', { bubbles: true }));
     }
+});
+
+test('Dropdown type-ahead and disabled options', () => {
+    document.body.replaceChildren();
+
+    const dd = el('input', { role: 'combobox', 'aria-controls': 'fruit', inputMode: 'none' });
+    const value = el('input', { type: 'hidden', name: 'fruit', value: '' });
+    const apple = el('li', { role: 'option', id: 'f-apple', 'data-value': 'apple' }, ['Apple']);
+    const apricot = el('li', { role: 'option', id: 'f-apricot', 'data-value': 'apricot', 'aria-disabled': 'true' }, ['Apricot']);
+    const avocado = el('li', { role: 'option', id: 'f-avocado', 'data-value': 'avocado' }, ['Avocado']);
+    const banana = el('li', { role: 'option', id: 'f-banana', 'data-value': 'banana' }, ['Banana']);
+    const blueberry = el('li', { role: 'option', id: 'f-blueberry', 'data-value': 'blueberry' }, ['Blueberry']);
+    const list = el('ul', { role: 'listbox', id: 'fruit', popover: 'manual' }, [apple, apricot, avocado, banana, blueberry]);
+    document.body.append(el('label', {}, ['Fruit', dd, value]), list);
+    globalThis.mtt.refresh();
+
+    let now = 1000;
+    const realNow = performance.now;
+    performance.now = () => now;
+    const key = (k, init = {}) => {
+        const event = new FakeEvent('keydown', { bubbles: true, key: k });
+        Object.assign(event, init);
+        dd.dispatchEvent(event);
+        return event;
+    };
+    const active = () => dd.getAttribute('aria-activedescendant');
+
+    try {
+        // typing on a closed dropdown opens it on the first match
+        assert.equal(key('b').defaultPrevented, true);
+        assert.equal(dd.getAttribute('aria-expanded'), 'true');
+        assert.equal(active(), 'f-banana');
+
+        // letters typed together match a prefix
+        now += 100;
+        key('l');
+        assert.equal(active(), 'f-blueberry');
+
+        // after a pause a repeated letter steps through its options, skipping the disabled one
+        now += 1000;
+        key('a');
+        assert.equal(active(), 'f-apple');
+        now += 100;
+        key('a');
+        assert.equal(active(), 'f-avocado');
+        now += 100;
+        key('a');
+        assert.equal(active(), 'f-apple');
+
+        // space joins a word in progress but opens and closes when nothing is being typed
+        now += 100;
+        assert.equal(key(' ').defaultPrevented, true);
+        assert.equal(dd.getAttribute('aria-expanded'), 'true');
+
+        // closing the list drops what was typed, so the next letter starts afresh
+        now += 1000;
+        key('b');
+        assert.equal(active(), 'f-banana');
+        key('Escape');
+        now += 100;
+        key('a');
+        assert.equal(active(), 'f-apple');
+
+        // keys composing a character are left to the input method
+        now += 1000;
+        assert.equal(key('b', { isComposing: true }).defaultPrevented, false);
+        assert.equal(active(), 'f-apple');
+
+        // no match keeps the cursor; modified keys are left alone
+        now += 1000;
+        key('z');
+        assert.equal(active(), 'f-apple');
+        assert.equal(key('b', { ctrlKey: true }).defaultPrevented, false);
+        assert.equal(active(), 'f-apple');
+
+        // arrows skip a disabled option
+        key('ArrowDown');
+        assert.equal(active(), 'f-avocado');
+        key('ArrowUp');
+        assert.equal(active(), 'f-apple');
+
+        // a disabled option can't be clicked
+        apricot.dispatchEvent(new FakeEvent('click', { bubbles: true }));
+        assert.equal(value.value, '');
+
+        key('Enter');
+        assert.equal(value.value, 'apple');
+        assert.equal(dd.value, 'Apple');
+    } finally {
+        performance.now = realNow;
+    }
+
+    // a typed choice combobox doesn't settle on a disabled option's exact label
+    const typed = el('input', { role: 'combobox', 'aria-controls': 'tone' });
+    const tone = el('input', { type: 'hidden', name: 'tone', value: '' });
+    const toneList = el('ul', { role: 'listbox', id: 'tone', popover: 'manual' }, [
+        el('li', { role: 'option', id: 't-loud', 'data-value': 'loud', 'aria-disabled': 'true' }, ['Loud']),
+        el('li', { role: 'option', id: 't-quiet', 'data-value': 'quiet' }, ['Quiet'])
+    ]);
+    document.body.append(el('label', {}, ['Tone', typed, tone]), toneList);
+    globalThis.mtt.refresh();
+
+    typed.value = 'Loud';
+    typed.dispatchEvent(new FakeEvent('input', { bubbles: true }));
+    assert.equal(typed.getAttribute('aria-activedescendant'), null);
+    typed.dispatchEvent(new FakeEvent('focusout', { bubbles: true }));
+    assert.equal(tone.value, '');
+    assert.equal(typed.value, '');
+
+    // type-ahead belongs to dropdowns; a typed combobox keeps its letters
+    typed.dispatchEvent(new FakeEvent('keydown', { bubbles: true, key: 'q' }));
+    assert.equal(typed.getAttribute('aria-expanded'), 'false');
+});
+
+test('select[data-dropdown] upgrades to a dropdown with the select as value carrier', () => {
+    document.body.replaceChildren();
+
+    const placeholder = el('option', { value: '' }, ['Choose…']);
+    const red = el('option', { value: 'r' }, ['Red']);
+    const green = el('option', { value: 'g', disabled: true }, ['Green']);
+    const blue = el('option', { value: 'b', label: 'Blue' }, ['B']);
+    const group = el('optgroup', { label: 'Cool' }, [green, blue]);
+    const select = el('select', { id: 'colour', name: 'colour', class: 'small', 'data-dropdown': '', 'data-clear': 'Clear colour', required: '' }, [placeholder, red, group]);
+    const label = el('label', { for: 'colour' }, ['Colour']);
+    const form = el('form', {}, [label, el('label', {}, [select])]);
+    document.body.append(form);
+
+    const seen = [];
+    const realDispatch = document.dispatchOn.bind(document);
+    document.dispatchOn = (target, event) => {
+        if (target === select)
+            seen.push(event.type);
+        return realDispatch(target, event);
+    };
+
+    // a multiple or listbox-sized select stays native
+    const many = el('select', { 'data-dropdown': '' });
+    many.multiple = true;
+    document.body.append(many);
+
+    globalThis.mtt.refresh();
+    const field = select.parentElement.querySelector(':scope > input[role=combobox]');
+    const list = document.getElementById(field.getAttribute('aria-controls'));
+    assert.ok(field);
+    assert.equal(document.body.querySelectorAll('input[role=combobox]').length, 1);
+
+    // the field sits right before the select, the list after its label, and the label points at the field
+    assert.equal(field.nextElementSibling, select);
+    assert.equal(select.hidden, true);
+    assert.equal(list.parentElement, form);
+    assert.equal(label.htmlFor, field.id);
+    assert.equal(field.inputMode, 'none');
+    assert.equal(field.className, 'small');
+    assert.equal(field.getAttribute('data-clear'), 'Clear colour');
+
+    // options and groups become rows; a disabled option stays unpickable
+    const rows = list.children;
+    assert.deepEqual(rows.map(row => row.getAttribute('role')), ['option', 'option', 'presentation', 'option', 'option']);
+    assert.deepEqual(rows.map(row => row.textContent), ['Choose…', 'Red', 'Cool', 'Green', 'Blue']);
+    assert.equal(rows[3].getAttribute('aria-disabled'), 'true');
+    assert.equal(field.value, 'Choose…');
+
+    // required and empty: the field carries the message
+    assert.equal(field.validationMessage, 'Select an item');
+
+    // choosing sets the select's value, fires input and change on it, and clears the message
+    rows[4].dispatchEvent(new FakeEvent('click', { bubbles: true }));
+    assert.equal(select.value, 'b');
+    assert.equal(field.value, 'Blue');
+    assert.deepEqual(seen, ['input', 'change']);
+    assert.equal(field.validationMessage, '');
+
+    // a script setting the value is reflected on refresh
+    select.value = 'r';
+    globalThis.mtt.refresh();
+    assert.equal(field.value, 'Red');
+    assert.equal(list.querySelector('[aria-current=true]').textContent, 'Red');
+
+    // a disabled option can't be picked, and picking doesn't rebuild the rows
+    const built = list.children;
+    built[3].dispatchEvent(new FakeEvent('click', { bubbles: true }));
+    assert.equal(select.value, 'r');
+    built[4].dispatchEvent(new FakeEvent('click', { bubbles: true }));
+    assert.equal(select.value, 'b');
+    assert.deepEqual(list.children, built);
+
+    // refresh picks up new options and skips hidden ones
+    select.append(el('option', { value: 'y' }, ['Yellow']), el('option', { value: 'x', hidden: true }, ['Hidden']));
+    globalThis.mtt.refresh(select);
+    assert.equal(list.children.at(-1).textContent, 'Yellow');
+
+    // disabling the select disables the field
+    select.disabled = true;
+    globalThis.mtt.refresh(select);
+    assert.equal(field.disabled, true);
+    select.disabled = false;
+    globalThis.mtt.refresh(select);
+    assert.equal(field.disabled, false);
+
+    // refreshing again doesn't upgrade twice; clear resets to the placeholder
+    globalThis.mtt.refresh();
+    assert.equal(document.body.querySelectorAll('input[role=combobox]').length, 1);
+    field.parentElement.querySelector(':scope > button[data-mtt-clear]').dispatchEvent(new FakeEvent('click', { bubbles: true }));
+    assert.equal(select.value, '');
+    assert.equal(field.value, 'Choose…');
+    assert.equal(field.validationMessage, 'Select an item');
+
+    document.dispatchOn = realDispatch;
 });
