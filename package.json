@@ -1,6 +1,6 @@
 {
   "name": "@macawkit/theme",
-  "version": "0.5.4",
+  "version": "0.5.5",
   "description": "A small CSS kit for MacawKit projects",
   "exports": {
     "./general": "./dist/general.js",
