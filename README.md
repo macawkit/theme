@@ -82,6 +82,8 @@ Adding `class="page"` to the main area locks `.app` to the viewport height so th
 | `.stack` | Vertical flex column, gap `--margin` |
 | `.row` | Wrapping flex row, gap `--margin-tight` (`.row.between` pushes ends apart) |
 | `.tiles` | Responsive equal-width grid, at least `--tile-width` per column and at most `--tiles-max` columns; `.wide` spans a full row |
+| `.tiles.even` | Stretches the tiles of each row to the tallest one, for cards of nearly equal height |
+| `.tiles.packed` | Same columns, filled top to bottom so tiles of uneven height leave no holes; order runs down each column, and a column left unused stays empty (cap with `--tiles-max`) |
 | `.cols` | Non-wrapping equal-column grid for aligned figures; set `--rows` to stack into multiple rows |
 | `.tight` | Uses `--margin-tight` gap on `.stack`, `.row`, or `.tiles` |
 | `.scroll` | Horizontal scroll container for wide content, especially tables |

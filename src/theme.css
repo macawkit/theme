@@ -703,6 +703,42 @@ details > :where(summary + :not(dialog, [popover])) {
     grid-column: 1 / -1;
 }
 
+/* each row as tall as its tallest tile */
+.tiles.even {
+    align-items: stretch;
+}
+
+/* columns instead of rows, so panels of uneven height leave no holes; order runs down each column */
+.tiles.packed {
+    display: block;
+    columns: var(--tile-width) var(--tiles-max);
+
+    > * {
+        break-inside: avoid;
+    }
+
+    > .wide {
+        column-span: all;
+    }
+
+    /* a margin atop a column is dropped, but not after a spanner: there the spanner carries the gap */
+    > :not(.wide) + * {
+        margin-block-start: var(--margin);
+    }
+
+    > .wide:not(:last-child) {
+        margin-block-end: var(--margin);
+    }
+
+    &.tight > :not(.wide) + * {
+        margin-block-start: var(--margin-tight);
+    }
+
+    &.tight > .wide:not(:last-child) {
+        margin-block-end: var(--margin-tight);
+    }
+}
+
 .row {
     display: flex;
     align-items: center;

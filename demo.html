@@ -36,6 +36,11 @@
             max-width: var(--page-width);
         }
 
+        /* packed tiles flow as blocks, and a .box is inline on its own */
+        .tiles.packed > .box {
+            display: flex;
+        }
+
         /* palette swatches: color chip, palette name, and token role */
         .chips {
             display: grid;
@@ -513,6 +518,16 @@
                         <code>.tiles</code>
                         <div class="well tiles" style="--tile-width: 48px"><div class="box">1</div><div class="box">2</div><div class="box">3</div><div class="box wide">.wide</div></div>
                         <small>Equal columns of at least <code>--tile-width</code>; <code>.wide</code> takes a row</small>
+                    </div>
+                    <div class="stack tight">
+                        <code>.tiles.even</code>
+                        <div class="tiles even tight" style="--tile-width: 48px"><div class="well">1</div><div class="well">2<br>2<br>2</div><div class="well">3</div></div>
+                        <small>Each row as tall as its tallest tile</small>
+                    </div>
+                    <div class="stack tight">
+                        <code>.tiles.packed</code>
+                        <div class="well tiles packed" style="--tile-width: 48px; --tiles-max: 3"><div class="box">1</div><div class="box">2</div><div class="box" style="block-size: 96px">3</div><div class="box">4</div><div class="box">5</div><div class="box wide">.wide</div></div>
+                        <small>Uneven heights packed down each column, no holes</small>
                     </div>
                     <div class="stack tight">
                         <code>.cols</code>
