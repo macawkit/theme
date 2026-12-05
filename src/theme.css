@@ -519,6 +519,7 @@ a {
 }
 
 nav a,
+thead th > a,
 a:is(.button, .card, .tag, .badge) {
     text-decoration: none;
 }
@@ -617,6 +618,38 @@ th {
 
 th, td {
     padding: var(--margin-tight);
+}
+
+/* sortable column heads: the link reads as the header, aria-sort lights the sorted one and adds the mark */
+thead th > a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--margin-minimal);
+    vertical-align: top;
+    color: inherit;
+
+    &:is(.hover, :hover),
+    [aria-sort]:not([aria-sort=none]) > & {
+        color: var(--mtt-color-text-bright);
+    }
+}
+
+/* the mark leads in end-aligned columns so the label stays flush with its numbers */
+thead th.num > a {
+    flex-direction: row-reverse;
+}
+
+thead th[aria-sort] > a::after {
+    content: "";
+    flex: none;
+    width: var(--icon-size);
+    height: var(--icon-size);
+    background-color: currentColor;
+    rotate: 90deg;
+}
+
+thead th[aria-sort=ascending] > a::after {
+    rotate: -90deg;
 }
 
 dl {

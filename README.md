@@ -196,6 +196,7 @@ A `<menu>` is a toolbar. A `<menu popover>` is a dropdown that opens from whiche
 - **`.swatch`**: color indicator using `--color` (`<span class="swatch" aria-hidden="true" style="--color: var(--color-category-7)"></span>`). Modifiers: `.small`, `.quiet`.
 - **`.hero`**, **`.label`**, **`.note`**: large KPI figure, accented small-caps label, and muted small-caps label.
 - **`.num`**: end-aligned tabular numbers for table cells.
+- **Sortable column heads**: a link directly in a `thead th` reads as the header (`<th><a href="?sort=size">Size</a></th>`). `aria-sort` on the `th` adds the mark: `ascending` / `descending` light the column and show an arrow, `none` shows a neutral pair. Set `none` on the other sortable columns so widths don't shift when the sorted column changes.
 - **`dl`**: key/value grid that stacks keys above values below `600px` and wraps unbroken strings (hashes, addresses).
 
 ### Data visualizations
