@@ -2007,13 +2007,12 @@ input[type=range],
 }
 
 .badge, .tag {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
+    display: inline-block;
     width: fit-content;
     min-width: 0;
     max-width: 100%;
     overflow: clip;
+    text-overflow: ellipsis;
     vertical-align: middle;
     white-space: nowrap;
     line-height: var(--element-height-tiny);
@@ -2021,14 +2020,15 @@ input[type=range],
     background-color: var(--background);
 }
 
+/* in the label's line, so a label too long for its marker ends in an ellipsis after them */
+.badge::before,
 :is(.badge, .tag) > .icon {
-    height: 100%;
+    display: inline-block;
+    vertical-align: top;
 }
 
-:is(.badge, .tag) > :not(.icon) {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
+:is(.badge, .tag) > .icon {
+    height: 100%;
 }
 
 .swatch {

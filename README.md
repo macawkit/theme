@@ -191,7 +191,7 @@ A `<menu>` is a toolbar. A `<menu popover>` is a dropdown that opens from whiche
 ### Markers, icons, and typography
 
 - **Icons**: `<i class="icon i-mail"></i>` (see the demo for the full built-in set).
-- **`.badge` / `.tag`**: compact inline labels (`.badge` adds a leading status dot). In tight layouts they degrade gracefully: a tag with an icon keeps the icon, a badge keeps its dot, and text truncates with `…`. Add `title` if the full label matters.
+- **`.badge` / `.tag`**: compact inline labels (`.badge` adds a leading status dot). The label stays on one line; where there's no room for it, it truncates with `…` after the dot or icon. Add `title` if the full label matters. Write the label right after the opening tag, or right after the icon, which always comes first; whitespace there widens the gap: `<span class="badge">Active</span>`, `<span class="tag"><i class="icon i-lock"></i>Locked</span>`.
 - **`.box`**: small square frame for a single icon or value (`<div class="box"><i class="icon i-user"></i></div>`). It looks like a resting `.alt` button; add `.active` to light it like a pressed one.
 - **`.swatch`**: color indicator using `--color` (`<span class="swatch" aria-hidden="true" style="--color: var(--color-category-7)"></span>`). Modifiers: `.small`, `.quiet`.
 - **`.hero`**, **`.label`**, **`.note`**: large KPI figure, accented small-caps label, and muted small-caps label.
