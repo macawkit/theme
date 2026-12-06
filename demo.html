@@ -271,6 +271,7 @@
                 <li><a href="#listbox">Listbox</a></li>
                 <li><a href="#swatches">Swatch picker</a></li>
                 <li><a href="#table">Table</a></li>
+                <li><a href="#grid">Grid table</a></li>
                 <li><a href="#dialog">Dialog</a></li>
             </ol>
         </nav>
@@ -376,22 +377,22 @@
                 <dt class="note">Category<br>--color-category-1…16</dt>
                 <dd class="stack">
                     <div class="legend">
-                        <span style="--color: var(--color-category-1); --name: var(--color-category-1-name)" title="--color-category-1"><span class="swatch" aria-hidden="true"></span><b class="name"></b></span>
-                        <span style="--color: var(--color-category-2); --name: var(--color-category-2-name)" title="--color-category-2"><span class="swatch" aria-hidden="true"></span><b class="name"></b></span>
-                        <span style="--color: var(--color-category-3); --name: var(--color-category-3-name)" title="--color-category-3"><span class="swatch" aria-hidden="true"></span><b class="name"></b></span>
-                        <span style="--color: var(--color-category-4); --name: var(--color-category-4-name)" title="--color-category-4"><span class="swatch" aria-hidden="true"></span><b class="name"></b></span>
-                        <span style="--color: var(--color-category-5); --name: var(--color-category-5-name)" title="--color-category-5"><span class="swatch" aria-hidden="true"></span><b class="name"></b></span>
-                        <span style="--color: var(--color-category-6); --name: var(--color-category-6-name)" title="--color-category-6"><span class="swatch" aria-hidden="true"></span><b class="name"></b></span>
-                        <span style="--color: var(--color-category-7); --name: var(--color-category-7-name)" title="--color-category-7"><span class="swatch" aria-hidden="true"></span><b class="name"></b></span>
-                        <span style="--color: var(--color-category-8); --name: var(--color-category-8-name)" title="--color-category-8"><span class="swatch" aria-hidden="true"></span><b class="name"></b></span>
-                        <span style="--color: var(--color-category-9); --name: var(--color-category-9-name)" title="--color-category-9"><span class="swatch" aria-hidden="true"></span><b class="name"></b></span>
-                        <span style="--color: var(--color-category-10); --name: var(--color-category-10-name)" title="--color-category-10"><span class="swatch" aria-hidden="true"></span><b class="name"></b></span>
-                        <span style="--color: var(--color-category-11); --name: var(--color-category-11-name)" title="--color-category-11"><span class="swatch" aria-hidden="true"></span><b class="name"></b></span>
-                        <span style="--color: var(--color-category-12); --name: var(--color-category-12-name)" title="--color-category-12"><span class="swatch" aria-hidden="true"></span><b class="name"></b></span>
-                        <span style="--color: var(--color-category-13); --name: var(--color-category-13-name)" title="--color-category-13"><span class="swatch" aria-hidden="true"></span><b class="name"></b></span>
-                        <span style="--color: var(--color-category-14); --name: var(--color-category-14-name)" title="--color-category-14"><span class="swatch" aria-hidden="true"></span><b class="name"></b></span>
-                        <span style="--color: var(--color-category-15); --name: var(--color-category-15-name)" title="--color-category-15"><span class="swatch" aria-hidden="true"></span><b class="name"></b></span>
-                        <span style="--color: var(--color-category-16); --name: var(--color-category-16-name)" title="--color-category-16"><span class="swatch" aria-hidden="true"></span><b class="name"></b></span>
+                        <span class="category-1" title="--color-category-1"><span class="swatch" aria-hidden="true"></span><b class="name"></b></span>
+                        <span class="category-2" title="--color-category-2"><span class="swatch" aria-hidden="true"></span><b class="name"></b></span>
+                        <span class="category-3" title="--color-category-3"><span class="swatch" aria-hidden="true"></span><b class="name"></b></span>
+                        <span class="category-4" title="--color-category-4"><span class="swatch" aria-hidden="true"></span><b class="name"></b></span>
+                        <span class="category-5" title="--color-category-5"><span class="swatch" aria-hidden="true"></span><b class="name"></b></span>
+                        <span class="category-6" title="--color-category-6"><span class="swatch" aria-hidden="true"></span><b class="name"></b></span>
+                        <span class="category-7" title="--color-category-7"><span class="swatch" aria-hidden="true"></span><b class="name"></b></span>
+                        <span class="category-8" title="--color-category-8"><span class="swatch" aria-hidden="true"></span><b class="name"></b></span>
+                        <span class="category-9" title="--color-category-9"><span class="swatch" aria-hidden="true"></span><b class="name"></b></span>
+                        <span class="category-10" title="--color-category-10"><span class="swatch" aria-hidden="true"></span><b class="name"></b></span>
+                        <span class="category-11" title="--color-category-11"><span class="swatch" aria-hidden="true"></span><b class="name"></b></span>
+                        <span class="category-12" title="--color-category-12"><span class="swatch" aria-hidden="true"></span><b class="name"></b></span>
+                        <span class="category-13" title="--color-category-13"><span class="swatch" aria-hidden="true"></span><b class="name"></b></span>
+                        <span class="category-14" title="--color-category-14"><span class="swatch" aria-hidden="true"></span><b class="name"></b></span>
+                        <span class="category-15" title="--color-category-15"><span class="swatch" aria-hidden="true"></span><b class="name"></b></span>
+                        <span class="category-16" title="--color-category-16"><span class="swatch" aria-hidden="true"></span><b class="name"></b></span>
                     </div>
                     <small>Each chip shows the color, its palette name (<code>--…-name</code>, read in CSS) and its token. Tones are semantic, see <a href="#tones">Tones</a>. The 16 category colors only tell items apart: 1–8 go round the hues, 9–16 fall between them.</small>
                 </dd>
@@ -1563,7 +1564,12 @@
                         Textarea
                         <textarea rows="2">Several lines
 of text</textarea>
-                        <small><code>textarea</code> · resizes down</small>
+                        <small><code>textarea rows="2"</code> · fixed, resizes down</small>
+                    </label>
+                    <label>
+                        Growing textarea
+                        <textarea placeholder="Grows with its text"></textarea>
+                        <small>No <code>rows</code>: from <code>--textarea-min</code> to <code>--textarea-max</code>, then scrolls</small>
                     </label>
                     <label>
                         .field container
@@ -2078,6 +2084,41 @@ of text</textarea>
                 </nav>
             </footer>
             <small>A plain <code>table</code> in <code>.scroll</code>, which keeps it at least <code>--table-min-width</code> wide and scrolls it sideways on a phone. Rows light up on hover and while a control inside has keyboard focus: tab to a checkbox.</small>
+        </section>
+
+        <section class="panel" id="grid">
+            <header>
+                <h2>Grid table</h2>
+                <span class="note">table.grid</span>
+            </header>
+            <div class="scroll">
+                <table class="grid">
+                    <thead>
+                        <tr><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th aria-current="date">Fri</th><th>Sat</th><th>Sun</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>7</td>
+                            <td>8</td>
+                            <td>9<a class="card compact category-5" href="#grid"><b>Release</b></a><a class="card compact category-1" href="#grid"><b>Retro</b></a></td>
+                            <td>10</td>
+                            <td aria-current="date">11<a class="card compact category-3" href="#grid"><b>Review</b></a></td>
+                            <td>12</td>
+                            <td>13</td>
+                        </tr>
+                        <tr>
+                            <td>14</td>
+                            <td>15</td>
+                            <td>16</td>
+                            <td>17<a class="card compact category-7" href="#grid"><b>Offsite</b></a></td>
+                            <td>18</td>
+                            <td>19<a class="card compact category-3" href="#grid"><b>Planning</b></a></td>
+                            <td>20</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <small>A grid of cells, not a list of rows: every cell is ruled and no row lights up. <code>aria-current="date"</code> on a <code>td</code> or <code>th</code> marks today; the cards keep their own hover.</small>
         </section>
 
         <section class="panel" id="dialog">

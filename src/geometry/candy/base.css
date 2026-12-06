@@ -150,7 +150,7 @@ table {
 }
 
 thead th,
-tbody tr:not(:last-of-type) > td,
+tbody tr:not(:last-of-type) > :is(td, th),
 dt:not(:last-of-type), dd:not(:last-of-type) {
     border-bottom: 1px solid var(--mtt-color-line-dimmed);
 }
@@ -165,7 +165,23 @@ tbody :is(td, th) {
     transition: background-color var(--transition);
 }
 
-tbody tr:not([role=option]):is(:hover, :has(:focus-visible)) > :is(td, th) {
+/* the current cell's ground is a tile set inside the cell, shaped like a chosen option, so the cell rules stay straight */
+table.grid :is(th, td)[aria-current] {
+    position: relative;
+    isolation: isolate;
+    background-color: #0000;
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset: var(--margin-minimal);
+        z-index: -1;
+        border-radius: calc(var(--radius-small) - var(--margin-minimal));
+        background-color: var(--mtt-color-main-dimmed);
+    }
+}
+
+table:not(.grid) tbody tr:not([role=option]):is(:hover, :has(:focus-visible)) > :is(td, th) {
     background-color: color-mix(in srgb, var(--mtt-color-main-dimmed) var(--glow-strength), #0000);
 
     &:first-child {

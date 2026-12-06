@@ -4,7 +4,8 @@
 [role=option]::after,
 nav.tabs > a::after,
 nav.pages a:not([rel])::after,
-:is(button, .button)[role=tab]::after {
+:is(button, .button)[role=tab]::after,
+table.grid :is(th, td)[aria-current]::after {
     --glow-source: var(--color);
     --glow-color: color-mix(in srgb, var(--glow-source, #0000) var(--glow-strength), #0000);
     content: "";
@@ -26,10 +27,11 @@ nav.pages a:not([rel])::after,
     height: calc(100% - 2 * var(--bar-inset, 0px));
 }
 
-/* a top bar lights its bottom edge like tabs */
+/* a top bar lights its bottom edge like tabs, and so does a grid's current cell */
 nav.tabs > a::after,
 nav.pages a:not([rel])::after,
 :is(button, .button)[role=tab]::after,
+table.grid :is(th, td)[aria-current]::after,
 nav:not(.tabs, .crumbs, .pages) > menu > li > *::after {
     top: auto;
     bottom: var(--bar-inset, 0);
@@ -68,4 +70,8 @@ nav.tabs > a[aria-current=page]::after,
 nav.pages a[aria-current=page]::after,
 :is(button, .button)[role=tab][aria-selected=true]::after {
     opacity: 1;
+}
+
+table.grid :is(th, td)[aria-current] {
+    position: relative;
 }

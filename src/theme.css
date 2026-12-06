@@ -3,6 +3,8 @@
     --column-width: 150px;
     --tile-width: calc(var(--column-width) * 2);
     --table-min-width: calc(var(--column-width) * 3);
+    --textarea-min: 64px;
+    --textarea-max: 16lh;
     --nav-width: calc(var(--column-width) * 1.5);
     --color: var(--mtt-color-main-highlight);
     --shine-color: var(--mtt-color-line-decorated);
@@ -54,6 +56,24 @@
     --color: var(--color-danger-highlight);
     --shine-color: var(--color-danger-text);
 }
+
+/* a category colour and its name from a class, for pages whose CSP drops inline styles */
+.category-1 { --color: var(--color-category-1); --name: var(--color-category-1-name); }
+.category-2 { --color: var(--color-category-2); --name: var(--color-category-2-name); }
+.category-3 { --color: var(--color-category-3); --name: var(--color-category-3-name); }
+.category-4 { --color: var(--color-category-4); --name: var(--color-category-4-name); }
+.category-5 { --color: var(--color-category-5); --name: var(--color-category-5-name); }
+.category-6 { --color: var(--color-category-6); --name: var(--color-category-6-name); }
+.category-7 { --color: var(--color-category-7); --name: var(--color-category-7-name); }
+.category-8 { --color: var(--color-category-8); --name: var(--color-category-8-name); }
+.category-9 { --color: var(--color-category-9); --name: var(--color-category-9-name); }
+.category-10 { --color: var(--color-category-10); --name: var(--color-category-10-name); }
+.category-11 { --color: var(--color-category-11); --name: var(--color-category-11-name); }
+.category-12 { --color: var(--color-category-12); --name: var(--color-category-12-name); }
+.category-13 { --color: var(--color-category-13); --name: var(--color-category-13-name); }
+.category-14 { --color: var(--color-category-14); --name: var(--color-category-14-name); }
+.category-15 { --color: var(--color-category-15); --name: var(--color-category-15-name); }
+.category-16 { --color: var(--color-category-16); --name: var(--color-category-16-name); }
 
 *, ::before, ::after {
     box-sizing: border-box;
@@ -629,6 +649,22 @@ th {
 
 th, td {
     padding: var(--margin-tight);
+}
+
+/* a grid of cells, not a list of rows: every cell is ruled and no row lights up */
+table.grid :is(th, td):not(:first-child) {
+    border-inline-start: 1px solid var(--mtt-color-line-dimmed);
+}
+
+/* cells of uneven content keep their first lines level */
+table.grid td {
+    vertical-align: top;
+}
+
+/* today's cell or column head takes a selected tab's flat ground: a chip or bar would fight the rules */
+table.grid :is(th, td)[aria-current] {
+    color: var(--mtt-color-text-bright);
+    background-color: var(--mtt-color-main-dimmed);
 }
 
 /* sortable column heads: the link reads as the header, aria-sort lights the sorted one and adds the mark */
@@ -1356,8 +1392,16 @@ legend {
 }
 
 textarea:not([type]) {
-    min-block-size: 64px;
+    min-block-size: var(--textarea-min);
     resize: vertical;
+}
+
+/* grows with its text up to a cap, then scrolls; rows keeps a fixed size, as field-sizing would ignore it */
+@supports (field-sizing: content) {
+    textarea:not([rows]) {
+        max-block-size: var(--textarea-max);
+        field-sizing: content;
+    }
 }
 
 /* as the UA does for inputs, a .field drops its label's letter case, spacing and pointer;

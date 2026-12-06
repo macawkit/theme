@@ -225,7 +225,7 @@ fieldset small {
     text-transform: none;
 }
 
-table tbody tr:not([role=option]):is(:hover, :has(:focus-visible)) {
+table:not(.grid) tbody tr:not([role=option]):is(:hover, :has(:focus-visible)) {
     background: linear-gradient(
         100deg, #0000,
         color-mix(in srgb, var(--mtt-color-button) calc(var(--glow-strength) / 2), #0000)

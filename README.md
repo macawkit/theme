@@ -199,6 +199,7 @@ A `<menu>` is a toolbar. A `<menu popover>` is a dropdown that opens from whiche
 - **`a.quiet`**: a link that reads as the text around it (a brand name, a row title): no underline, inherited color, brighter on hover.
 - **`small` / `.small`**: caption text one step down; unbroken strings (addresses, hashes) wrap. `.small` also suits a block such as `<ul class="small">`. A `<small>` sub-line inside a heading or `summary` keeps normal weight.
 - **Sortable column heads**: a link directly in a `thead th` reads as the header (`<th><a href="?sort=size">Size</a></th>`). `aria-sort` on the `th` adds the mark: `ascending` / `descending` light the column and show an arrow, `none` shows a neutral pair. Set `none` on the other sortable columns so widths don't shift when the sorted column changes.
+- **`table.grid`**: a table that is a grid of cells, not a list of rows (a month calendar, a timetable, a seat map). Every cell is ruled, no row lights up under the pointer, and `aria-current` on a `td` or `th` marks the current cell or column head with a dimmed ground, lit along its bottom edge in Shell and a rounded tile in Candy: `<th aria-current="date">Fri</th>`, `<td aria-current="date">…</td>`. Links and cards inside cells keep their own hover and focus.
 - **`dl`**: key/value grid that stacks keys above values below `600px` and wraps unbroken strings (hashes, addresses).
 
 ### Data visualizations
@@ -217,9 +218,13 @@ A `<menu>` is a toolbar. A `<menu popover>` is a dropdown that opens from whiche
 
 Each palette also defines 16 non-semantic category colors (`--color-category-1` through `--color-category-16`) for distinguishing items. Every palette color has a matching human-readable `-name` string token (e.g. `--color-category-3-name: "Hot pink"` in Hyacinth, `"Peony"` in Cream), usable via `content: var(--color-category-3-name)` in CSS or inside `.swatches` pickers without JS resolution.
 
+`.category-1` through `.category-16` set `--color` and `--name` to those tokens, so `class="swatch category-3"`, `class="card compact category-3"` and `<input type="radio" class="category-3">` in `.swatches` do the same as the inline `style` shown elsewhere. Under a Content-Security-Policy without `'unsafe-inline'` in `style-src`, inline `style` attributes are dropped: use these classes, and set any other token (`--color`, sizes) from a class of your own.
+
 ## Forms
 
 Use plain `input`, `select`, and `textarea` elements inside `<label>`, with label text before the control and an optional `<small>` hint after it. A `<fieldset>` lays out its labels in a vertical grid with `<legend>` as the heading. `:user-invalid` or `aria-invalid="true"` styles the field as invalid and turns its `<small>` hint to the danger tone. `<input type="checkbox" class="switch">` renders a toggle switch; `<input type="color">`, `<input type="range">`, and `<input type="file">` are styled natively (standalone `<input type="color">` collapses to a compact square/circle swatch). `.small` on an `input` or `select` matches small button height, e.g. a search field in a panel `<header>`: `<label><input type="search" class="small" aria-label="Filter"></label>`.
+
+A `<textarea>` without `rows` grows with its text from `--textarea-min` (`64px`) to `--textarea-max` (`16lh`), then scrolls; set either token on the field or an ancestor, e.g. `--textarea-min: 6lh`. Both heights include the field's padding. With `rows` it keeps that fixed size. Growing relies on `field-sizing: content`; browsers without it show the minimum height, and `resize: vertical` works everywhere.
 
 `.field` gives any container (a rich-text or code editor) the field look, taking focus from `:focus-within`; `aria-invalid` and `aria-disabled` work as on inputs.
 
