@@ -4,21 +4,21 @@
     --mtt-color-panel: #ffdbba;
     --mtt-color-panel-name: "Afterglow";
 
-    --mtt-color-main-dimmed: #ffd7de;
-    --mtt-color-main-dimmed-name: "Rose quartz";
-    --mtt-color-button: #ffbccd;
-    --mtt-color-button-name: "Rose";
-    --mtt-color-main: #8925a4;
-    --mtt-color-main-name: "Orchid";
-    --mtt-color-main-highlight: #a02ab8;
-    --mtt-color-main-highlight-name: "Foxglove";
+    --mtt-color-main-dimmed: #8fcbd3;
+    --mtt-color-main-dimmed-name: "Seaglass";
+    --mtt-color-button: #b4e0d6;
+    --mtt-color-button-name: "Mint";
+    --mtt-color-main: #0a6f88;
+    --mtt-color-main-name: "Teal";
+    --mtt-color-main-highlight: #0c81a0;
+    --mtt-color-main-highlight-name: "Marine";
 
     --mtt-color-text-muted: #63403a;
     --mtt-color-text-muted-name: "Nutmeg";
     --mtt-color-text: #452725;
     --mtt-color-text-name: "Cocoa";
-    --mtt-color-text-decorated: #5d0878;
-    --mtt-color-text-decorated-name: "Plum";
+    --mtt-color-text-decorated: #064e62;
+    --mtt-color-text-decorated-name: "Petrol";
     --mtt-color-text-bright: #2b1213;
     --mtt-color-text-bright-name: "Espresso";
     --mtt-color-text-brightest: #ffffff;
@@ -30,8 +30,8 @@
     --mtt-color-line-dimmed-name: "Melon";
     --mtt-color-line-highlight: #d5774f;
     --mtt-color-line-highlight-name: "Terracotta";
-    --mtt-color-line-decorated: #9226ae;
-    --mtt-color-line-decorated-name: "Petunia";
+    --mtt-color-line-decorated: #0a7894;
+    --mtt-color-line-decorated-name: "Peacock";
 
     --color-info: var(--mtt-color-main-dimmed);
     --color-info-name: var(--mtt-color-main-dimmed-name);
@@ -40,39 +40,39 @@
     --color-info-text: var(--mtt-color-text-decorated);
     --color-info-text-name: var(--mtt-color-text-decorated-name);
 
-    --color-signature: #a1d9ff;
-    --color-signature-name: "Sky";
-    --color-signature-highlight: #0064b5;
-    --color-signature-highlight-name: "Cobalt";
-    --color-signature-text: #003b7c;
-    --color-signature-text-name: "Navy";
+    --color-signature: #a8c0e8;
+    --color-signature-name: "Cornflower";
+    --color-signature-highlight: #2f58b3;
+    --color-signature-highlight-name: "Lapis";
+    --color-signature-text: #17306e;
+    --color-signature-text-name: "Midnight";
 
-    --color-success: #a2eb91;
-    --color-success-name: "Apple";
-    --color-success-highlight: #17780f;
-    --color-success-highlight-name: "Clover";
-    --color-success-text: #024805;
-    --color-success-text-name: "Ivy";
+    --color-success: #c6d68a;
+    --color-success-name: "Pear";
+    --color-success-highlight: #5a7212;
+    --color-success-highlight-name: "Moss";
+    --color-success-text: #25600a;
+    --color-success-text-name: "Laurel";
 
-    --color-priority: #cdc3ff;
-    --color-priority-name: "Wisteria";
-    --color-priority-highlight: #5e45cd;
-    --color-priority-highlight-name: "Hyacinth";
-    --color-priority-text: #381d96;
-    --color-priority-text-name: "Indigo";
+    --color-priority: #a5d6b8;
+    --color-priority-name: "Jade";
+    --color-priority-highlight: #0c7b60;
+    --color-priority-highlight-name: "Malachite";
+    --color-priority-text: #064535;
+    --color-priority-text-name: "Pine";
 
-    --color-warning: #f8e076;
-    --color-warning-name: "Lemon";
-    --color-warning-highlight: #825b02;
-    --color-warning-highlight-name: "Bronze";
-    --color-warning-text: #533700;
+    --color-warning: #e3c36e;
+    --color-warning-name: "Honey";
+    --color-warning-highlight: #9a5a14;
+    --color-warning-highlight-name: "Caramel";
+    --color-warning-text: #4d2c05;
     --color-warning-text-name: "Umber";
 
     --color-danger: #ffa7a7;
     --color-danger-name: "Coral";
     --color-danger-highlight: #e11737;
     --color-danger-highlight-name: "Lipstick";
-    --color-danger-text: #690313;
+    --color-danger-text: #990c22;
     --color-danger-text-name: "Garnet";
 
     --color-category-1: #56acf0;
@@ -87,8 +87,8 @@
     --color-category-5-name: "Clementine";
     --color-category-6: #f7d22a;
     --color-category-6-name: "Sunflower";
-    --color-category-7: #6dd456;
-    --color-category-7-name: "Lime";
+    --color-category-7: #93c05a;
+    --color-category-7-name: "Pistachio";
     --color-category-8: #31c8c9;
     --color-category-8-name: "Lagoon";
     --color-category-9: #504cb4;

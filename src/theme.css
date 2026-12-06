@@ -725,6 +725,11 @@ code {
     color: var(--mtt-color-text-decorated);
 }
 
+/* code inside a toned element takes the text color around it; a tone class on the code itself still wins */
+:where(.info, .signature, .success, .priority, .warning, .danger) code {
+    color: inherit;
+}
+
 .hero {
     line-height: var(--heading-line-height);
     font-size: 250%;
