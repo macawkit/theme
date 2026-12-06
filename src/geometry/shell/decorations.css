@@ -53,7 +53,9 @@
     box-shadow: 0 0 calc(var(--glow-radius) / 2) calc(var(--shine-radius) / 2) var(--shine-color);
 }
 
+/* any value above empty shows at least a sliver */
 [role=meter]::before {
+    min-width: min(var(--value) * 99999, var(--highlight-thickness));
     background: var(--fill-color);
     box-shadow: 0 0 var(--glow-radius) var(--glow-color);
 }

@@ -41,8 +41,9 @@
     border-radius: var(--pill);
 }
 
+/* any value above empty shows at least a dot */
 [role=meter]::before {
-    min-width: var(--bar-thickness-small);
+    min-width: min(var(--value) * 99999, var(--bar-thickness-small));
     border-radius: var(--pill);
     background: var(--candy-stripes), var(--gloss), var(--fill-color);
     box-shadow: 0 0 var(--glow-radius) var(--glow-color);

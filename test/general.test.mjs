@@ -1023,6 +1023,19 @@ test('Tabs, ResizeObserver, revealChosen, sparks, meters, ranges, dialogs', asyn
     // Meters
     const m1 = el('div', { role: 'meter', 'aria-valuenow': '40', 'aria-valuemin': '0', 'aria-valuemax': '80' });
     const m2 = el('div', { role: 'meter', 'aria-valuenow': '', 'aria-valuemin': '10', 'aria-valuemax': '10' });
+    // tone stops: the highest stop reached wins, equal stops go to the graver tone, data-plain returns to the meter's own
+    const mStop = el('div', { role: 'meter', 'aria-valuenow': '80', 'data-info': '50', 'data-warning': '75', 'data-danger': '90' });
+    const mTie = el('div', { role: 'meter', 'aria-valuenow': '50', 'data-warning': '50', 'data-danger': '50' });
+    const mPlain = el('div', { role: 'meter', 'aria-valuenow': '30', 'data-danger': '0', 'data-warning': '10', 'data-plain': '25' });
+    const mBelow = el('div', { role: 'meter', 'aria-valuenow': '10', 'data-warning': 'x', 'data-danger': '90' });
+    // zones as in <meter>: adjacent to the optimum's zone is a warning, two away is danger, a boundary belongs to the optimum's side
+    const mNear = el('div', { role: 'meter', 'aria-valuenow': '70', 'data-low': '30', 'data-high': '70', 'data-optimum': '10' });
+    const mFar = el('div', { role: 'meter', 'aria-valuenow': '71', 'data-low': '30', 'data-high': '70', 'data-optimum': '10' });
+    const mEdge = el('div', { role: 'meter', 'aria-valuenow': '30', 'data-low': '30', 'data-high': '70', 'data-optimum': '10' });
+    const mHigh = el('div', { role: 'meter', 'aria-valuenow': '29', 'data-low': '30', 'data-high': '70', 'data-optimum': '90' });
+    const mMid = el('div', { role: 'meter', 'aria-valuenow': '85', 'data-high': '80' });
+    // a reached stop outranks zones
+    const mBoth = el('div', { role: 'meter', 'aria-valuenow': '80', 'data-low': '30', 'data-high': '70', 'data-optimum': '10', 'data-info': '50' });
     const share1 = el('i', { 'data-value': '23' });
     const share2 = el('i', { 'data-value': 'x' });
     const share = el('div', { class: 'share' }, [share1, share2]);
@@ -1042,7 +1055,7 @@ test('Tabs, ResizeObserver, revealChosen, sparks, meters, ranges, dialogs', asyn
     document.body.append(
         tablist, panel1, panel2, emptyTablist, fallbackTablist,
         sLabeled, sRole, sUnlabeled, sHidden,
-        m1, m2, share, r1, r2, r3,
+        m1, m2, mStop, mTie, mPlain, mBelow, mNear, mFar, mEdge, mHigh, mMid, mBoth, share, r1, r2, r3,
         opener, noopBtn, badCmd, dlg
     );
 
@@ -1058,6 +1071,25 @@ test('Tabs, ResizeObserver, revealChosen, sparks, meters, ranges, dialogs', asyn
     assert.equal(share1.style.getPropertyValue('--value'), '23');
     assert.equal(share2.style.getPropertyValue('--value'), '0');
     assert.equal(m2.style.getPropertyValue('--value'), '0%');
+
+    const tone = meter => [meter.style.getPropertyValue('--tone-color'), meter.style.getPropertyValue('--tone-background')];
+    const toned = name => [`var(--color-${name}-highlight)`, `var(--color-${name})`];
+    assert.deepEqual(tone(m1), ['', '']);
+    assert.deepEqual(tone(mStop), toned('warning'));
+    assert.deepEqual(tone(mTie), toned('danger'));
+    assert.deepEqual(tone(mPlain), ['', '']);
+    assert.deepEqual(tone(mBelow), ['', '']);
+    assert.deepEqual(tone(mNear), toned('warning'));
+    assert.deepEqual(tone(mFar), toned('danger'));
+    assert.deepEqual(tone(mEdge), ['', '']);
+    assert.deepEqual(tone(mHigh), toned('danger'));
+    assert.deepEqual(tone(mMid), toned('warning'));
+    assert.deepEqual(tone(mBoth), toned('info'));
+
+    // a meter that drops back below its stops loses the tone on refresh
+    mStop.setAttribute('aria-valuenow', '20');
+    globalThis.mtt.refresh();
+    assert.deepEqual(tone(mStop), ['', '']);
     assert.equal(r1.style.getPropertyValue('--value'), '50%');
     assert.equal(r2.style.getPropertyValue('--value'), '50%');
     assert.equal(r3.style.getPropertyValue('--value'), '0%');

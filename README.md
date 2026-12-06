@@ -195,13 +195,19 @@ A `<menu>` is a toolbar. A `<menu popover>` is a dropdown that opens from whiche
 - **`.box`**: small square frame for a single icon or value (`<div class="box"><i class="icon i-user"></i></div>`). It looks like a resting `.alt` button; add `.active` to light it like a pressed one.
 - **`.swatch`**: color indicator using `--color` (`<span class="swatch" aria-hidden="true" style="--color: var(--color-category-7)"></span>`). Modifiers: `.small`, `.quiet`.
 - **`.hero`**, **`.label`**, **`.note`**: large KPI figure, accented small-caps label, and muted small-caps label.
-- **`.num`**: end-aligned tabular numbers for table cells.
+- **`.num`**: end-aligned tabular numbers for table cells, kept on one line. On inline text it only keeps a date or an ID whole: `<time class="num">2026-12-05</time>`.
+- **`a.quiet`**: a link that reads as the text around it (a brand name, a row title): no underline, inherited color, brighter on hover.
+- **`small` / `.small`**: caption text one step down; unbroken strings (addresses, hashes) wrap. `.small` also suits a block such as `<ul class="small">`. A `<small>` sub-line inside a heading or `summary` keeps normal weight.
 - **Sortable column heads**: a link directly in a `thead th` reads as the header (`<th><a href="?sort=size">Size</a></th>`). `aria-sort` on the `th` adds the mark: `ascending` / `descending` light the column and show an arrow, `none` shows a neutral pair. Set `none` on the other sortable columns so widths don't shift when the sorted column changes.
 - **`dl`**: key/value grid that stacks keys above values below `600px` and wraps unbroken strings (hashes, addresses).
 
 ### Data visualizations
 
 - **Meter**: `<div role="meter" aria-label="Storage" aria-valuenow="37" aria-valuemin="0" aria-valuemax="100"></div>` (`aria-valuemin` / `aria-valuemax` default to `0` and `100`). Browsers with typed CSS `attr()` update purely in CSS; others fall back to `general.js` (call `mtt.refresh()` after script updates).
+  - A value above the minimum always shows at least a sliver, so a small value is not mistaken for none.
+  - **Tone stops**: `data-<tone>="N"` gives the meter that tone from `N` up, for any tone name: `data-warning="75" data-danger="90"`. The highest stop reached wins; below the first stop the meter keeps its own tone, and `data-plain="N"` returns to it. A meter that empties toward danger starts from a stop at its minimum: `data-danger="0" data-warning="10" data-plain="25"`.
+  - **Zones**: `data-low`, `data-high`, and `data-optimum` work as `low`, `high`, and `optimum` do on `<meter>`. The meter keeps its own tone in the zone that holds the optimum, is `warning` in the adjacent zone and `danger` two zones away: `data-low="75" data-high="90" data-optimum="0"`. Without `data-optimum` the optimum is the midpoint. A reached tone stop outranks zones.
+  - Stops and zones use the units of `aria-valuenow`, within ±1 000 000 and about six significant digits.
 - **Sparkline**: `<div class="spark" aria-label="Delivered, rising" data-values="40,45,44,55"></div>` renders proportional bars scaled to the highest value. Without `aria-label` or `aria-labelledby`, it is marked `aria-hidden="true"` so adjacent text carries the meaning.
 - **Share bar**: `<div class="share"><i class="success" data-value="23"></i><i class="warning" data-value="37"></i></div>` splits a bar into proportional segments. Like meters, `data-value` is read in CSS where typed `attr()` is supported and by `general.js` elsewhere; `style="--value: 23"` works too.
 

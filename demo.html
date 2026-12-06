@@ -1270,6 +1270,9 @@
                 <dt><b>Paragraph</b><code class="small">p</code></dt>
                 <dd><p>Body text at the base size, with <b>bold</b> and <strong>strong</strong> words in it.</p></dd>
 
+                <dt><b>Link</b><code class="small">a · a.quiet</code></dt>
+                <dd><p>A <a href="#type">link</a> in text, and a <a class="quiet" href="#type">quiet link</a> that reads as the text around it.</p></dd>
+
                 <dt><b>Note</b><code class="small">.note</code></dt>
                 <dd class="note">Muted small label</dd>
 
@@ -1279,8 +1282,14 @@
                 <dt><b>Caption</b><code class="small">small · .small</code></dt>
                 <dd><small>Caption or hint text, one step down</small></dd>
 
+                <dt><b>Sub-line</b><code class="small">h4 &gt; small</code></dt>
+                <dd><h4>Minor title<br><small>A sub-line keeps body weight, in a <code>summary</code> too</small></h4></dd>
+
                 <dt><b>Mono</b><code class="small">code</code></dt>
                 <dd><code>A1001 · 198.51.100.23 · 12.5 ms</code></dd>
+
+                <dt><b>Unbroken</b><code class="small">.num</code></dt>
+                <dd><span><time class="num" datetime="2026-12-05">2026-12-05</time> · <code class="num">ORD-2026-0012</code></span></dd>
 
                 <dt><b>Lists</b><code class="small">ol · ul</code></dt>
                 <dd>
@@ -1297,7 +1306,7 @@
                 <dt><b>Long string</b><code class="small">dd</code></dt>
                 <dd><code>9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08</code></dd>
             </dl>
-            <small>This list is a <code>dl</code>: keys beside values, stacked above them below 600px; unbroken strings wrap. Tabular, end-aligned <code>.num</code> is in <a href="#table">Table</a>.</small>
+            <small>This list is a <code>dl</code>: keys beside values, stacked above them below 600px; unbroken strings wrap, and <code>.num</code> keeps a date or an ID on one line. Tabular, end-aligned <code>.num</code> is in <a href="#table">Table</a>.</small>
         </section>
 
         <section class="panel" id="data">
@@ -1315,6 +1324,14 @@
                         <div class="warning" role="meter" aria-label="Warning meter at 84" aria-valuenow="84" aria-valuemin="0" aria-valuemax="100"></div>
                         <div class="row between small"><span><code>.success</code> · of 8</span><code>aria-valuemax="8"</code></div>
                         <div class="success" role="meter" aria-label="Meter at 2 of 8" aria-valuenow="2" aria-valuemin="0" aria-valuemax="8"></div>
+                        <div class="row between small"><span>Tone stops</span><code>data-warning="75" data-danger="90"</code></div>
+                        <div role="meter" aria-label="Meter at 60, below its stops" aria-valuenow="60" data-warning="75" data-danger="90"></div>
+                        <div role="meter" aria-label="Meter at 80, past its warning stop" aria-valuenow="80" data-warning="75" data-danger="90"></div>
+                        <div role="meter" aria-label="Meter at 95, past its danger stop" aria-valuenow="95" data-warning="75" data-danger="90"></div>
+                        <div class="row between small"><span>Zones · optimum 0</span><code>data-low="30" data-high="70"</code></div>
+                        <div role="meter" aria-label="Meter at 50, one zone from its optimum" aria-valuenow="50" data-low="30" data-high="70" data-optimum="0"></div>
+                        <div class="row between small"><span>Sliver</span><code>1 of 500</code></div>
+                        <div role="meter" aria-label="Meter at 1 of 500" aria-valuenow="1" aria-valuemax="500"></div>
                     </div>
                     <div class="stack tight">
                         <span class="label">Sparkline · .spark</span>

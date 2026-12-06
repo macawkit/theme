@@ -116,13 +116,40 @@ function numericAttr (element, name, fallback) {
     return Number.isFinite(parsed) ? parsed : fallback;
 }
 
+// equal stops resolve in this order, as the color-mix chain in theme.css does
+const meterTones = ['danger', 'warning', 'priority', 'success', 'signature', 'info', 'plain'];
+
+// mirrors the typed attr() rules in theme.css: the highest data-<tone> stop reached, else the zone distance from data-optimum
+function meterTone (meter, value, min, max) {
+    let tone, top = -Infinity;
+    for (const name of meterTones) {
+        const stop = numericAttr(meter, `data-${name}`, Infinity);
+        if (value >= stop && stop > top)
+            [tone, top] = [name, stop];
+    }
+
+    if (tone)
+        return tone;
+
+    const low = numericAttr(meter, 'data-low', -Infinity);
+    const high = numericAttr(meter, 'data-high', Infinity);
+    const optimum = numericAttr(meter, 'data-optimum', (min + max) / 2);
+    const side = (optimum > high) - (optimum < low);
+    const zone = (side > 0 ? value >= high : value > high) - (side < 0 ? value <= low : value < low) - side;
+
+    return ['plain', 'warning', 'danger'][Math.abs(zone)];
+}
+
 function fillMeter (meter) {
     const value = numericAttr(meter, 'aria-valuenow', 0);
     const min = numericAttr(meter, 'aria-valuemin', 0);
     const max = numericAttr(meter, 'aria-valuemax', 100);
     const share = max > min ? (value - min) / (max - min) : 0;
+    const tone = meterTone(meter, value, min, max);
 
     meter.style.setProperty('--value', `${Math.min(Math.max(share, 0), 1) * 100}%`);
+    meter.style.setProperty('--tone-color', tone === 'plain' ? '' : `var(--color-${tone}-highlight)`);
+    meter.style.setProperty('--tone-background', tone === 'plain' ? '' : `var(--color-${tone})`);
 }
 
 function fillRange (range) {
