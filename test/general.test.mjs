@@ -1170,6 +1170,35 @@ test('Tabs, ResizeObserver, revealChosen, sparks, meters, ranges, dialogs', asyn
     fbDlg.close();
     assert.equal(document.activeElement, fallbackTrigger);
 
+    // Safari leaves the focus on body after a click: the control pressed last is the opener
+    const pressedIcon = el('i');
+    const pressed = el('button', { type: 'button' }, [pressedIcon]);
+    const pressedDlg = el('dialog', { 'data-open': '' });
+    document.body.append(pressed, pressedDlg);
+    document.activeElement = document.body;
+    pressedIcon.dispatchEvent(new FakeEvent('click', { bubbles: true }));
+    globalThis.mtt.refresh(pressedDlg);
+    pressedDlg.close();
+    assert.equal(document.activeElement, pressed);
+
+    // A press on nothing forgets it
+    document.body.dispatchEvent(new FakeEvent('click', { bubbles: true }));
+    pressedDlg.setAttribute('data-open', '');
+    document.activeElement = document.body;
+    globalThis.mtt.refresh(pressedDlg);
+    pressedDlg.close();
+    assert.equal(document.activeElement, document.body);
+
+    // A control pressed inside the dialog is not its opener
+    const ownBtn = el('button', { type: 'button' });
+    pressedDlg.append(ownBtn);
+    ownBtn.dispatchEvent(new FakeEvent('click', { bubbles: true }));
+    pressedDlg.setAttribute('data-open', '');
+    document.activeElement = document.body;
+    globalThis.mtt.refresh(pressedDlg);
+    pressedDlg.close();
+    assert.equal(document.activeElement, document.body);
+
     // Opening a data-open dialog when focus is already inside it does not record an internal opener
     const innerBtn = el('button', { type: 'button' });
     const innerDlg = el('dialog', { 'data-open': '' }, [innerBtn]);

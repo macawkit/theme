@@ -170,6 +170,7 @@ function within (root, selector) {
 }
 
 const dialogOpeners = new WeakMap();
+let lastPressed = null;
 const dropdowns = new WeakMap();
 let dropdownCount = 0;
 // letters typed into a dropdown, held until a pause or the list closes
@@ -256,8 +257,10 @@ function refresh (root = document) {
     for (const dialog of within(root, 'dialog[data-open]')) {
         dialog.removeAttribute('data-open');
         if (!dialog.open) {
-            const opener = document.activeElement;
-            if (opener instanceof Element && opener !== document.body && !dialog.contains(opener))
+            // Safari doesn't focus a clicked button or link, so the focus is on body; take the control pressed last
+            const focused = document.activeElement;
+            const opener = focused && focused !== document.body ? focused : lastPressed;
+            if (opener instanceof Element && opener.isConnected && !dialog.contains(opener))
                 dialogOpeners.set(dialog, opener);
             dialog.showModal();
         }
@@ -862,6 +865,11 @@ document.addEventListener('mousedown', event => {
 
     event.preventDefault();
 });
+
+// note the control pressed last, as the opener of a data-open dialog where a click doesn't move the focus
+document.addEventListener('click', event => {
+    lastPressed = event.target instanceof Element ? event.target.closest('a[href], button, input, select, summary, [tabindex]') : null;
+}, true);
 
 const needsCommandFor = !('commandForElement' in HTMLButtonElement.prototype);
 

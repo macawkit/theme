@@ -88,6 +88,9 @@ Adding `class="page"` to the main area locks `.app` to the viewport height so th
 | `.cols` | Non-wrapping equal-column grid for aligned figures; set `--rows` to stack into multiple rows |
 | `.tight` | Uses `--margin-tight` gap on `.stack`, `.tiles`, a `fieldset`, or an open `details` (`.row` has it already) |
 | `.scroll` | Horizontal scroll container for wide content, especially tables |
+| `.unseen` | Text a screen reader reads and the page doesn't show: a field's label under a shared heading, the name behind an icon, "(opens in a new tab)". A focusable one shows while it has the focus, for a skip link: `<a class="unseen" href="#content">Skip to content</a>` |
+
+Sizing tokens (`--tile-width`, `--tiles-max`, `--key-width`, `--rows`, `--card-row-width`) are plain custom properties: the `style="…"` in the examples is one way to set them, and a rule in your own stylesheet is another, at any scope (`:root`, a class, one element). On a page whose Content Security Policy forbids inline styles, use the stylesheet: `.settings { --tile-width: 320px; }`.
 
 Gap-spaced containers (`.stack`, `.row`, `.tiles`, `.card`, `.alert`, `.empty`, `footer`, and `.app` panes) strip vertical margins from direct children; padded containers (`.panel`, `.well`, `dt`, `dd`) strip outer margins from first/last children. All resets use `:where()`, so custom margins always win.
 
@@ -215,7 +218,7 @@ A `<menu>` is a toolbar. A `<menu popover>` is a dropdown that opens from whiche
 - **`small` / `.small`**: caption text one step down; unbroken strings (addresses, hashes) wrap. `.small` also suits a block such as `<ul class="small">`. A `<small>` sub-line inside a heading or `summary` keeps normal weight.
 - **Sortable column heads**: a link directly in a `thead th` reads as the header (`<th><a href="?sort=size">Size</a></th>`). `aria-sort` on the `th` adds the mark: `ascending` / `descending` light the column and show an arrow, `none` shows a neutral pair. Set `none` on the other sortable columns so widths don't shift when the sorted column changes.
 - **`table.grid`**: a table that is a grid of cells, not a list of rows (a month calendar, a timetable, a seat map). Every cell is ruled, no row lights up under the pointer, and `aria-current` on a `td` or `th` marks the current cell or column head with a dimmed ground, lit along its bottom edge in Shell and a rounded tile in Candy: `<th aria-current="date">Fri</th>`, `<td aria-current="date">…</td>`. Links and cards inside cells keep their own hover and focus.
-- **`dl`**: key/value grid that stacks keys above values below `600px` and wraps unbroken strings (hashes, addresses). `--key-width` (`120px`) sets the key column.
+- **`dl`**: key/value grid that stacks keys above values below `600px` and wraps unbroken strings (hashes, addresses). `--key-width` (`120px`) sets the key column and takes any grid track size: `dl { --key-width: fit-content(40%); }` sizes it to the longest key, up to 40% of the list.
 
 ### Data visualizations
 
@@ -309,7 +312,7 @@ Use `.swatches` with native `<input type="radio">` elements to pick from CSS pal
 
 Use `<button commandfor="edit" command="show-modal">` and `command="close"` to control `<dialog id="edit">` without custom JS (`general.js` polyfills browsers without `commandfor`). Wrap dialog contents in `<form method="dialog">` with a `<footer>` for actions; on tall dialogs, the body scrolls while the footer stays pinned.
 
-Add `data-open` to open a dialog as a modal on page load or after dynamic insertion (for example, server-rendered form errors or htmx-fetched dialogs). On close, focus returns to whatever element had focus when the dialog opened, falling back to an external button targeting that dialog via `commandfor`.
+Add `data-open` to open a dialog as a modal on page load or after dynamic insertion (for example, server-rendered form errors or htmx-fetched dialogs). On close, focus returns to whatever element had focus when the dialog opened, or, where nothing had it (Safari doesn't focus a clicked button or link), to the control pressed last; failing both, to an external button targeting that dialog via `commandfor`.
 
 ### Tabs
 
