@@ -54,7 +54,7 @@ nav.pages a,
         color: var(--mtt-color-text-brightest);
     }
 
-    &:is([aria-pressed], :has(> input)):not([aria-pressed=true], :has(> input:checked), .alt, .ghost, .danger, :disabled, [aria-disabled=true]):is(.hover, :hover) {
+    &:is([aria-pressed], :has(> input)):not([aria-pressed=true], :has(> input:checked), .alt, .ghost, :disabled, [aria-disabled=true]):is(.hover, :hover) {
         --background-color: color-mix(in srgb, var(--mtt-color-button), var(--mtt-color-main-highlight));
     }
 
@@ -72,17 +72,21 @@ nav.pages a,
         transition-duration: 0s;
     }
 
-    &.danger {
-        --background-color: var(--color-danger);
-        color: var(--color-danger-text);
-
-        &:is([aria-pressed=true], :has(> input:checked)),
-        &:is(.hover, :hover):not(:disabled, [aria-disabled=true]) {
-            --background-color: var(--color-danger-highlight);
-            --focus-gap: 2px;
-            color: var(--mtt-color-text-brightest);
-        }
+    /* a tone class paints the button in its tone; .alt and .ghost show theirs in their own way */
+    &:is(.info, .signature, .success, .priority, .warning, .danger):not(.alt, .ghost, :where(nav.pages a)) {
+        --background-color: var(--background);
+        color: var(--shine-color);
     }
+
+    &:is(.info, .signature, .success, .priority, .warning, .danger):not(.ghost):is([aria-pressed=true], :has(> input:checked)),
+    &:is(.info, .signature, .success, .priority, .warning, .danger):not(.alt, .ghost, :where(nav.pages a)):is(.hover, :hover):not(:disabled, [aria-disabled=true]) {
+        --background-color: var(--color);
+        --focus-gap: 2px;
+        color: var(--mtt-color-text-brightest);
+        /* dark text where the tone's highlight is too light to carry white */
+        color: oklch(from var(--color) clamp(0.2, (0.68 - l) * 999, 1) calc(0.05 * clamp(0, (l - 0.68) * 999, 1)) h);
+    }
+
 
     &:is(.alt, :where(nav.pages a)) {
         --background-color: var(--mtt-color-main-dimmed);
@@ -110,6 +114,11 @@ nav.pages a,
             &:is(.hover, :hover):not(:disabled, [aria-disabled=true]) {
                 --background-color: var(--mtt-color-main-highlight);
             }
+        }
+
+        /* a toned .alt keeps its plain outlined face and fills with its tone when pressed */
+        &:is(.info, .signature, .success, .priority, .warning, .danger):is([aria-pressed=true], :has(> input:checked)):is(.hover, :hover):not(:disabled, [aria-disabled=true]) {
+            --background-color: var(--color);
         }
     }
 

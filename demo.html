@@ -921,6 +921,24 @@
                         <small>Live: a few lines of this page's script flip <code>aria-pressed</code></small>
                     </div>
                     <div class="stack tight">
+                        <span class="label">Tones</span>
+                        <div class="row">
+                            <button type="button" class="success"><i class="icon i-check"></i>.success</button>
+                            <button type="button" class="warning">.warning</button>
+                            <button type="button" class="ghost info">.ghost.info</button>
+                        </div>
+                        <small>Any tone class paints a button; <code>.ghost</code> shows it on hover</small>
+                    </div>
+                    <div class="stack tight">
+                        <span class="label">Toned toggles · label.button.alt</span>
+                        <div class="row" role="radiogroup" aria-label="Toned radio buttons">
+                            <label class="button alt success"><input type="radio" name="button-tone" checked>Done</label>
+                            <label class="button alt warning"><input type="radio" name="button-tone">Late</label>
+                            <label class="button alt danger"><input type="radio" name="button-tone">Missed</label>
+                        </div>
+                        <small>A pressed <code>.alt</code> toggle lights in its tone</small>
+                    </div>
+                    <div class="stack tight">
                         <span class="label">Radio group · label.button</span>
                         <div class="row" role="radiogroup" aria-label="Radio buttons">
                             <label class="button alt"><input type="radio" name="button-radio" value="1" checked>One</label>

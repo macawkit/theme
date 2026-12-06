@@ -298,7 +298,8 @@ footer {
     margin-top: var(--margin);
 }
 
-/* sticky footer over scrolling dialog content; negative margin absorbs dialog padding, shadow masks the gap above */
+/* sticky footer over scrolling dialog content; negative margin absorbs dialog padding, shadow masks the gap above
+   but for its top, where the focus halo of the last field lands */
 dialog > form > footer {
     position: sticky;
     z-index: 2;
@@ -306,7 +307,7 @@ dialog > form > footer {
     margin-bottom: calc(-1 * var(--margin));
     padding-bottom: var(--margin);
     background-color: var(--mtt-color-panel);
-    box-shadow: 0 calc(-1 * var(--margin)) var(--mtt-color-panel);
+    box-shadow: 0 calc(var(--margin-tight) - var(--margin)) var(--mtt-color-panel);
 }
 
 /* UA stylesheet sets CanvasText on dialog, overriding inherited body color */

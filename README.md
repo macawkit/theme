@@ -120,6 +120,7 @@ Gap-spaced containers (`.stack`, `.row`, `.tiles`, `.card`, `.alert`, `.empty`, 
 
 - `button`, `<input type="submit|reset|button">`, or `.button` on `<a>` or `<label>`.
 - Variants: `.alt` (secondary), `.ghost` (transparent until hovered), `.danger` (destructive), `.small` (compact height).
+- **Tones**: any tone class paints a button in that tone, `.danger` for a destructive action or `.success` for a confirming one. A toned `.alt` keeps its plain outlined face and fills with the tone when pressed, so a row of toggles can show each state in its own colour: `<button class="alt success" aria-pressed="true">Done</button>`. A toned `.ghost` marks its hover and pressed states in the tone. A button takes a tone only from its own class, not from a toned ancestor, except `.ghost`.
 - **Busy**: `aria-busy="true"` on a `<button>` or `.button` swaps its label for three pulsing marks (a still ellipsis under reduced motion), keeping its width, and ignores pointer clicks while it stays focusable; keyboard Enter/Space still fire, so guard re-submits in script.
 - **Toggles**: use `aria-pressed` on a `<button>`, or wrap a checkbox/radio in `<label class="button">` so it stays natively focusable and submits with forms.
 - **Icon buttons**: icons receive equal horizontal and vertical inset, making icon-only buttons square: `<button class="alt" title="Retry"><i class="icon i-refresh"></i></button>`. Always provide `title` or `aria-label`.
@@ -214,7 +215,7 @@ A `<menu>` is a toolbar. A `<menu popover>` is a dropdown that opens from whiche
 
 ### Tones and category colors
 
-`.info`, `.signature`, `.success`, `.priority`, `.warning`, and `.danger` apply a semantic tone to text and nested badges, tags, alerts, meters, sparks, and ghost buttons.
+`.info`, `.signature`, `.success`, `.priority`, `.warning`, and `.danger` apply a semantic tone to text and nested badges, tags, alerts, meters, sparks, and ghost buttons. On a button the class tones the button itself (see Buttons).
 
 Each palette also defines 16 non-semantic category colors (`--color-category-1` through `--color-category-16`) for distinguishing items. Every palette color has a matching human-readable `-name` string token (e.g. `--color-category-3-name: "Hot pink"` in Hyacinth, `"Peony"` in Cream), usable via `content: var(--color-category-3-name)` in CSS or inside `.swatches` pickers without JS resolution.
 
