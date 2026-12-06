@@ -639,6 +639,28 @@
                         </div>
                     </a>
                 </div>
+                <span class="label">.card.row · a list of records</span>
+                <ul class="stack tight">
+                    <li class="card row">
+                        <div class="row"><strong>Ida Lind</strong><small>ida@example.com</small></div>
+                        <menu class="small">
+                            <li><button type="button" class="alt"><i class="icon i-edit"></i>Edit</button></li>
+                            <li><button type="button" class="ghost danger" title="Delete"><i class="icon i-trash"></i></button></li>
+                        </menu>
+                    </li>
+                    <li class="card row">
+                        <div class="row"><strong>Report for the third quarter, final revision</strong><small>PDF, 2.4 MB, added on Monday by a colleague from the finance team</small></div>
+                        <menu class="small">
+                            <li><button type="button" class="alt"><i class="icon i-download"></i>Download</button></li>
+                            <li><button type="button" class="ghost danger" title="Delete"><i class="icon i-trash"></i></button></li>
+                        </menu>
+                    </li>
+                    <li class="card row">
+                        <div class="row"><strong>Invoice 1042</strong><small>Paid on 3 December</small></div>
+                        <span class="badge success">€120.00</span>
+                    </li>
+                </ul>
+                <small>The first child takes the room and wraps; the last sits at the end and drops under it where the card is narrow.</small>
                 <span class="label">.card.compact · tinted by --color</span>
                 <div class="tiles" style="--tile-width: 110px">
                     <a class="card compact" href="#surfaces" style="--color: var(--color-category-5)"><b>Rest</b><small>category 5</small></a>
@@ -1259,6 +1281,8 @@
                     <span class="row"><span class="box"><i class="icon i-calendar"></i></span><code class="small">i-calendar</code></span>
                     <span class="row"><span class="box"><i class="icon i-clock"></i></span><code class="small">i-clock</code></span>
                     <span class="row"><span class="box"><i class="icon i-upload"></i></span><code class="small">i-upload</code></span>
+                    <span class="row"><span class="box"><i class="icon i-download"></i></span><code class="small">i-download</code></span>
+                    <span class="row"><span class="box"><i class="icon i-edit"></i></span><code class="small">i-edit</code></span>
                     <span class="row"><span class="box"><i class="icon i-menu"></i></span><code class="small">i-menu</code></span>
                 </div>
                 <small><code>&lt;i class="icon i-mail"&gt;&lt;/i&gt;</code>. An icon takes the text color and size around it, here <span class="success"><i class="icon i-success"></i> in <code>.success</code></span>.</small>
@@ -1507,6 +1531,14 @@
                 <label><input type="search" class="small" placeholder="input.small" aria-label="Small search input"></label>
             </header>
             <form class="stack" action="#forms" onsubmit="event.preventDefault()">
+                <span class="label">Field widths · fieldset.tiles &gt; label, label.double, label.wide</span>
+                <fieldset class="tiles" style="--tile-width: 190px">
+                    <label class="double">Email <input type="email" value="ida.lind@example.com"><small><code>.double</code> takes two columns where two fit</small></label>
+                    <label>Postcode <input value="10115"></label>
+                    <label>Country <input value="Germany"></label>
+                    <label class="double">Phone <input type="tel" value="+49 30 1234"></label>
+                    <label class="wide">Note <textarea placeholder="label.wide takes the row"></textarea></label>
+                </fieldset>
                 <span class="label">Fields · label &gt; text, control, small</span>
                 <fieldset class="tiles" style="--tile-width: 240px">
                     <label>

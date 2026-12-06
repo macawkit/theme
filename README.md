@@ -37,7 +37,7 @@ Or link the built files directly without a bundler:
 - **`theme.css`** — shared structure and behavior across all geometries.
 - **Geometry** — shape, typography, and motion: `shell` (sharp, chipped, console-lit) or `candy` (rounded, glossy, soft).
 - **Palette** — colors: `hyacinth`, `mulberry` and `tempest` (dark), `cream` and `glacier` (light), and `sunset` (warm orange). Any geometry pairs with any palette.
-- **`icon.css`** — required even if you don't use `<i class="icon i-…"></i>`; it also supplies checkbox ticks, option checkmarks, date/time/file pickers, and search icons. Icons use `data:` URIs, so a strict CSP needs `img-src data:`.
+- **`icon.css`** — required even if you don't use `<i class="icon i-…"></i>`; it also supplies checkbox ticks, option checkmarks, date/time/file pickers, search icons, and the clear button of search fields, comboboxes and pickers. Icons use `data:` URIs, so a strict CSP needs `img-src data:`.
 - **`general.js`** — powers tabs, comboboxes, swatch pickers, sparklines, range fills, fallback meters and share bars, `data-open` dialogs, menu and drawer auto-close, and a `commandfor` polyfill. See [Script](#script).
 
 ## Layout
@@ -69,7 +69,7 @@ Or link the built files directly without a bundler:
 
 ### `.page`: independent pane scrolling
 
-Adding `class="page"` to the main area locks `.app` to the viewport height so the sidebar and page scroll independently. The geometry's top backdrop (Shell's lit grid, Candy's sky) renders on `.page` and scrolls with its content. Without `.page`, the whole window scrolls and the backdrop renders on `body` (or on the main pane under an `.app > header` in Candy).
+Adding `class="page"` to the main area locks `.app` to the viewport height so the sidebar and page scroll independently (from `600px` up; below that the whole window scrolls). The geometry's top backdrop (Shell's lit grid, Candy's sky) renders on `.page` and scrolls with its content. Without `.page`, the whole window scrolls and the backdrop renders on `body` (or on the main pane under an `.app > header` in Candy).
 
 ### `.center`: single-panel page
 
@@ -82,10 +82,11 @@ Adding `class="page"` to the main area locks `.app` to the viewport height so th
 | `.stack` | Vertical flex column, gap `--margin` |
 | `.row` | Wrapping flex row, gap `--margin-tight` (`.row.between` pushes ends apart) |
 | `.tiles` | Responsive equal-width grid, at least `--tile-width` per column and at most `--tiles-max` columns; `.wide` spans a full row |
+| `.double` | In `.tiles`, a tile that takes two columns where two fit and one otherwise. The tiles then need a width set from outside (a block, a grid cell, a flex item with a basis), not from their content. Not available in `.tiles.packed` |
 | `.tiles.even` | Stretches the tiles of each row to the tallest one, for cards of nearly equal height |
 | `.tiles.packed` | Same columns, filled top to bottom so tiles of uneven height leave no holes; order runs down each column, and a column left unused stays empty (cap with `--tiles-max`) |
 | `.cols` | Non-wrapping equal-column grid for aligned figures; set `--rows` to stack into multiple rows |
-| `.tight` | Uses `--margin-tight` gap on `.stack`, `.row`, or `.tiles` |
+| `.tight` | Uses `--margin-tight` gap on `.stack`, `.tiles`, a `fieldset`, or an open `details` (`.row` has it already) |
 | `.scroll` | Horizontal scroll container for wide content, especially tables |
 
 Gap-spaced containers (`.stack`, `.row`, `.tiles`, `.card`, `.alert`, `.empty`, `footer`, and `.app` panes) strip vertical margins from direct children; padded containers (`.panel`, `.well`, `dt`, `dd`) strip outer margins from first/last children. All resets use `:where()`, so custom margins always win.
@@ -95,7 +96,7 @@ Gap-spaced containers (`.stack`, `.row`, `.tiles`, `.card`, `.alert`, `.empty`, 
 ### Surfaces
 
 - **`.panel`** — primary surface. A `<header>` inside holds a title and actions, wrapping when tight. Headers reserve `--element-height-small` so title-only and `.small`-button heads align across side-by-side panels.
-- **Sticky page head (`header.sticky`)** — pins a page `<header>` to the top of `.page` (or the viewport) and reveals a solid theme-native band once scrolled (full-bleed console band on Shell, floating rounded bar on Candy), automatically matching each geometry's `--page-inset-top` / `--page-inset-start` offsets with no JS. Below `600px` inside an `.app` with a sticky `<header>` and popover drawer, it flows normally so two sticky bars never stack.
+- **Sticky page head (`header.sticky`)** — pins a page `<header>` to the top of `.page` (or the viewport) and reveals a solid theme-native band once scrolled (full-bleed console band on Shell, floating rounded bar on Candy), automatically matching each geometry's `--page-inset-top` / `--page-inset-start` offsets with no JS. Below `600px` inside an `.app` with a sticky `<header>` and popover drawer, it flows normally so two sticky bars never stack. If you cap the content width of the page, set `--page-width` to that cap on the page so the bar stays aligned with the content.
 - **Folded surface (`<details>`)** — native `<details>` with `<summary>` styled like a header, a rotating chevron, and smooth pure-CSS open/close animation; composes with `.panel`, `.card`, `.well`, or bare `<details>` with no JS.
 - **Back link + heading (`.title`)** — wrap a back button and heading inside `.title` so the heading wraps beside the button while trailing header actions drop below:
 
@@ -110,6 +111,19 @@ Gap-spaced containers (`.stack`, `.row`, `.tiles`, `.card`, `.alert`, `.empty`, 
   ```
 
 - **`.card`** — nested surface inside a panel. `a.card` is interactive.
+- **`.card.row`** — a card laid out as a row, for lists of records. The first child takes the room and wraps; the last child (a value, a badge, a `menu` of buttons) sits at the end of the first line. Where the card is too narrow for both, the last child drops under the first, still at the end; that happens once the first child would get narrower than `--card-row-width` (default `--column-width`). A `ul` or `ol` of `li.card` drops its bullets and padding:
+
+  ```html
+  <ul class="stack tight">
+      <li class="card row">
+          <div class="row"><strong>Ida Lind</strong><small>ida@example.com</small></div>
+          <menu class="small">
+              <li><button class="alt">Edit</button></li>
+              <li><button class="ghost danger" title="Delete"><i class="icon i-trash"></i></button></li>
+          </menu>
+      </li>
+  </ul>
+  ```
 - **`.card.compact`** — dense, color-tinted card (e.g. calendar events) controlled by `--color`: `<a class="card compact" href="…" style="--color: var(--color-category-3)">`. Add `.quiet` to mute completed/past items.
 - **`.well`** — recessed container inside a panel.
 - **`.alert`** — toned banner: `<div class="alert warning" role="status"><i class="icon i-warn"></i><div class="stack">…</div><button class="ghost small">…</button></div>`.
@@ -123,7 +137,7 @@ Gap-spaced containers (`.stack`, `.row`, `.tiles`, `.card`, `.alert`, `.empty`, 
 - **Tones**: any tone class paints a button in that tone, `.danger` for a destructive action or `.success` for a confirming one. A toned `.alt` keeps its plain outlined face and fills with the tone when pressed, so a row of toggles can show each state in its own colour: `<button class="alt success" aria-pressed="true">Done</button>`. A toned `.ghost` marks its hover and pressed states in the tone. A button takes a tone only from its own class, not from a toned ancestor, except `.ghost`.
 - **Busy**: `aria-busy="true"` on a `<button>` or `.button` swaps its label for three pulsing marks (a still ellipsis under reduced motion), keeping its width, and ignores pointer clicks while it stays focusable; keyboard Enter/Space still fire, so guard re-submits in script.
 - **Toggles**: use `aria-pressed` on a `<button>`, or wrap a checkbox/radio in `<label class="button">` so it stays natively focusable and submits with forms.
-- **Icon buttons**: icons receive equal horizontal and vertical inset, making icon-only buttons square: `<button class="alt" title="Retry"><i class="icon i-refresh"></i></button>`. Always provide `title` or `aria-label`.
+- **Icon buttons**: icons receive equal horizontal and vertical inset, making icon-only buttons square: `<button class="alt" title="Retry"><i class="icon i-refresh"></i></button>`. Always provide `title` or `aria-label`. An `<svg>` or `<img>` directly inside a button, tab or page link is sized like an icon (`--icon-size`, `1.2em` by default).
 
 ### Toolbars, menus, and top navigation
 
@@ -201,7 +215,7 @@ A `<menu>` is a toolbar. A `<menu popover>` is a dropdown that opens from whiche
 - **`small` / `.small`**: caption text one step down; unbroken strings (addresses, hashes) wrap. `.small` also suits a block such as `<ul class="small">`. A `<small>` sub-line inside a heading or `summary` keeps normal weight.
 - **Sortable column heads**: a link directly in a `thead th` reads as the header (`<th><a href="?sort=size">Size</a></th>`). `aria-sort` on the `th` adds the mark: `ascending` / `descending` light the column and show an arrow, `none` shows a neutral pair. Set `none` on the other sortable columns so widths don't shift when the sorted column changes.
 - **`table.grid`**: a table that is a grid of cells, not a list of rows (a month calendar, a timetable, a seat map). Every cell is ruled, no row lights up under the pointer, and `aria-current` on a `td` or `th` marks the current cell or column head with a dimmed ground, lit along its bottom edge in Shell and a rounded tile in Candy: `<th aria-current="date">Fri</th>`, `<td aria-current="date">…</td>`. Links and cards inside cells keep their own hover and focus.
-- **`dl`**: key/value grid that stacks keys above values below `600px` and wraps unbroken strings (hashes, addresses).
+- **`dl`**: key/value grid that stacks keys above values below `600px` and wraps unbroken strings (hashes, addresses). `--key-width` (`120px`) sets the key column.
 
 ### Data visualizations
 
@@ -223,7 +237,7 @@ Each palette also defines 16 non-semantic category colors (`--color-category-1` 
 
 ## Forms
 
-Use plain `input`, `select`, and `textarea` elements inside `<label>`, with label text before the control and an optional `<small>` hint after it. A `<fieldset>` lays out its labels in a vertical grid with `<legend>` as the heading. `:user-invalid` or `aria-invalid="true"` styles the field as invalid and turns its `<small>` hint to the danger tone. `<input type="checkbox" class="switch">` renders a toggle switch; `<input type="color">`, `<input type="range">`, and `<input type="file">` are styled natively (standalone `<input type="color">` collapses to a compact square/circle swatch). `.small` on an `input` or `select` matches small button height, e.g. a search field in a panel `<header>`: `<label><input type="search" class="small" aria-label="Filter"></label>`.
+Use plain `input`, `select`, and `textarea` elements inside `<label>`, with label text before the control and an optional `<small>` hint after it. A `<fieldset>` lays out its labels in a vertical grid with `<legend>` as the heading. Add `.tiles` to set fields side by side where there is room, each at least `--tile-width` wide, with `.double` on a label that should take two columns and `.wide` on one that should span the row: `<fieldset class="tiles" style="--tile-width: 190px">`. `:user-invalid` or `aria-invalid="true"` styles the field as invalid and turns its `<small>` hint to the danger tone. `<input type="checkbox" class="switch">` renders a toggle switch, and a checkbox with its `indeterminate` property set gets its own mixed-state mark. A checkbox or radio takes a two-line label when the text is wrapped in a `<span>`: `<label><input type="checkbox"><span><b>Title</b><small>Note</small></span></label>`. `aria-disabled="true"` dims any element like `:disabled`, for things that cannot be disabled natively, such as `a.button`. `<input type="color">`, `<input type="range">`, and `<input type="file">` are styled natively (standalone `<input type="color">` collapses to a compact square/circle swatch). `.small` on an `input` or `select` matches small button height, e.g. a search field in a panel `<header>`: `<label><input type="search" class="small" aria-label="Filter"></label>`.
 
 A `<textarea>` without `rows` grows with its text from `--textarea-min` (`64px`) to `--textarea-max` (`16lh`), then scrolls; set either token on the field or an ancestor, e.g. `--textarea-min: 6lh`. Both heights include the field's padding. With `rows` it keeps that fixed size. Growing relies on `field-sizing: content`; browsers without it show the minimum height, and `resize: vertical` works everywhere.
 
@@ -289,7 +303,7 @@ Use `.swatches` with native `<input type="radio">` elements to pick from CSS pal
 - **Clear button**: add `data-clear` (or `data-clear="Clear color"`) on `button.picker` inside `<label>` to show an inline `×` button whenever a color is selected, so the popover stays a clean 2×8 grid of 16 colors without needing a "None" swatch.
 - **Native form control**: preselection (`checked`), `required` validation, `disabled`, form submission, `form.reset()`, and arrow-key navigation work natively on the radio inputs.
 - **Standalone trigger**: outside `<label>`, `button.picker` collapses to a compact square/circle swatch trigger (supports `.small`).
-- **Grid sizing**: `.swatches` wraps at `--swatch-columns` (`8` by default) in popovers; add `.small` for compact swatches.
+- **Grid sizing**: `.swatches` wraps at `--swatch-columns` (`8` by default) in popovers; add `.small` for compact swatches, or set `--swatch-size` (`24px`) and `--swatch-gap`. `data-placeholder` on `button.picker` sets the label shown while nothing is chosen (the button's own text by default).
 
 ### Dialogs
 
@@ -308,7 +322,7 @@ Add `data-open` to open a dialog as a modal on page load or after dynamic insert
 <div id="p-hold" role="tabpanel" aria-labelledby="t-hold" hidden>…</div>
 ```
 
-Clicking or using Arrow keys, Home, and End switches tabs (skipping disabled tabs) and toggles their linked panels. Overflowing tab rows scroll horizontally and keep the active tab in view. Add `.small` to shorten the bar.
+Clicking or using Arrow keys, Home, and End switches tabs (skipping disabled tabs) and toggles their linked panels. Overflowing tab rows scroll horizontally and keep the active tab in view. Add `.small` to shorten the bar; `nav.tabs.small` does the same for link tabs.
 
 ## Responsive behavior
 
