@@ -1,13 +1,15 @@
 .spark {
     --width: var(--highlight-thickness);
-    gap: var(--highlight-thickness)
+    gap: var(--highlight-thickness);
 }
 
 .spark > i {
     background: color-mix(in srgb, var(--fill-color) var(--glow-strength), #0000);
 }
 
-.spark > i:last-child {
+/* the last bar is lit, or the one the value tip shows */
+.spark:not(:has(> [data-mtt-shown])) > i:last-child,
+.spark > i[data-mtt-shown] {
     --glow-source: var(--color);
     background: var(--fill-color);
     box-shadow:

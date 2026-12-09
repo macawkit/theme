@@ -2,7 +2,7 @@
 
 A small CSS kit for interface chrome: panels, controls, status markers, and page layout. Write semantic HTML and the kit styles it.
 
-See every component in the [live demo](https://macawkit.github.io/theme/) ([`demo.html`](demo.html)). The kit is still early; details may change between minor versions.
+See every component in the [live demo](https://macawkit.github.io/theme/) ([`src/demo.html`](src/demo.html)). The kit is still early; details may change between minor versions.
 
 ## Install
 
@@ -14,14 +14,14 @@ bun add @macawkit/theme
 
 ## Use
 
-Load `theme.css`, one **geometry**, one **palette**, `icon.css`, and `general.js`:
+Load `theme.css`, one **geometry**, one **palette**, `icon.css`, and the script:
 
 ```js
 import '@macawkit/theme/theme.css';
 import '@macawkit/theme/geometry/shell.css';
 import '@macawkit/theme/palette/hyacinth.css';
 import '@macawkit/theme/icon.css';
-import '@macawkit/theme/general';
+import '@macawkit/theme';
 ```
 
 Or link the built files directly without a bundler:
@@ -31,14 +31,14 @@ Or link the built files directly without a bundler:
 <link rel="stylesheet" href="node_modules/@macawkit/theme/dist/geometry/shell.css">
 <link rel="stylesheet" href="node_modules/@macawkit/theme/dist/palette/hyacinth.css">
 <link rel="stylesheet" href="node_modules/@macawkit/theme/dist/icon.css">
-<script src="node_modules/@macawkit/theme/dist/general.js" defer></script>
+<script src="node_modules/@macawkit/theme/dist/index.js" defer></script>
 ```
 
 - **`theme.css`** — shared structure and behavior across all geometries.
 - **Geometry** — shape, typography, and motion: `shell` (sharp, chipped, console-lit) or `candy` (rounded, glossy, soft).
 - **Palette** — colors: `hyacinth`, `mulberry` and `tempest` (dark), `cream` and `glacier` (light), and `sunset` (warm orange). Any geometry pairs with any palette.
 - **`icon.css`** — required even if you don't use `<i class="icon i-…"></i>`; it also supplies checkbox ticks, option checkmarks, date/time/file pickers, search icons, and the clear button of search fields, comboboxes and pickers. Icons use `data:` URIs, so a strict CSP needs `img-src data:`.
-- **`general.js`** — powers tabs, comboboxes, swatch pickers, sparklines, range fills, fallback meters and share bars, `data-open` dialogs, menu and drawer auto-close, and a `commandfor` polyfill. See [Script](#script).
+- **The script** (`dist/index.js`) — powers tabs, comboboxes, swatch pickers, sparklines, value tips on charts, range fills, fallback meters and share bars, `data-open` dialogs, menu and drawer auto-close, and a `commandfor` polyfill. See [Script](#script).
 
 ## Layout
 
@@ -65,7 +65,7 @@ Or link the built files directly without a bundler:
 - The sibling after `aside` is the main content area.
 - A `<header>` before `aside` spans across both the sidebar and the main area as a top bar. Add `.mobile` to hide it on desktop (`>= 600px`) when you only want a slim mobile drawer bar—or keep a permanent `<header>` and put `.mobile` on just the `<button popovertarget="nav">` trigger inside it.
 - A `<footer>` direct child of `.app` sits at the bottom of the sidebar column on desktop and moves below the main content at the bottom of the page on mobile.
-- Adding native `popover` to `aside` (paired with a `<button popovertarget="…">` trigger and optional `popovertargetaction="hide"` close button) turns it into a pure-CSS slide-out drawer below `600px` with native backdrop, click-outside light-dismiss, `Escape`, and focus restoration (`general.js` only adds auto-close on in-page nav link clicks and desktop resize). Without `popover` on `aside`, it renders inline as a compact horizontal strip above the content on mobile.
+- Adding native `popover` to `aside` (paired with a `<button popovertarget="…">` trigger and optional `popovertargetaction="hide"` close button) turns it into a pure-CSS slide-out drawer below `600px` with native backdrop, click-outside light-dismiss, `Escape`, and focus restoration (the script only adds auto-close on in-page nav link clicks, desktop resize, and its trigger going). Without `popover` on `aside`, it renders inline as a compact horizontal strip above the content on mobile.
 
 ### `.page`: independent pane scrolling
 
@@ -183,7 +183,7 @@ A `<menu>` is a toolbar. A `<menu popover>` is a dropdown that opens from whiche
 - **Headings and dividers:** `<li role="presentation">` is a sticky category heading. `<li role="separator">` is a divider, vertical in a toolbar and horizontal in a dropdown. A trailing `<small>` hint aligns to the end.
 - **Dropdowns** anchor to their trigger and flip at the viewport edge. Light-dismiss, `Escape`, and focus return are native. Popover triggers don't hop or squeeze when pressed, so the open menu stays put.
 - **Submenus** open on hover or keyboard focus, as many levels deep as you need. A chevron marks the item. They open a beat late and close a beat late, so the pointer can cut across sibling items on its way in. Each level flips against the viewport edge on its own. Below `600px`, or without `anchor-scope`, they show inline, indented.
-- **Closing:** with `general.js`, a link or action closes its dropdown, while toggles, submenu triggers, and disabled items keep it open. Without the script, add `commandfor="…" command="hide-popover"` to an item.
+- **Closing:** with the script, a link or action closes its dropdown, while toggles, submenu triggers, and disabled items keep it open. Without the script, add `commandfor="…" command="hide-popover"` to an item.
 - **Accessibility:** give icon-only items `title` or `aria-label`. Don't add `role="menu"`: it promises arrow-key navigation, while `<menu>` is announced as a plain list that Tab moves through.
 
 ### Navigation
@@ -222,13 +222,19 @@ A `<menu>` is a toolbar. A `<menu popover>` is a dropdown that opens from whiche
 
 ### Data visualizations
 
-- **Meter**: `<div role="meter" aria-label="Storage" aria-valuenow="37" aria-valuemin="0" aria-valuemax="100"></div>` (`aria-valuemin` / `aria-valuemax` default to `0` and `100`). Browsers with typed CSS `attr()` update purely in CSS; others fall back to `general.js` (call `mtt.refresh()` after script updates).
+- **Meter**: `<div role="meter" aria-label="Storage" aria-valuenow="37" aria-valuemin="0" aria-valuemax="100"></div>` (`aria-valuemin` / `aria-valuemax` default to `0` and `100`). Browsers with typed CSS `attr()` update purely in CSS; others fall back to the script (call `mtt.refresh()` after script updates).
   - A value above the minimum always shows at least a sliver, so a small value is not mistaken for none.
   - **Tone stops**: `data-<tone>="N"` gives the meter that tone from `N` up, for any tone name: `data-warning="75" data-danger="90"`. The highest stop reached wins; below the first stop the meter keeps its own tone, and `data-plain="N"` returns to it. A meter that empties toward danger starts from a stop at its minimum: `data-danger="0" data-warning="10" data-plain="25"`.
   - **Zones**: `data-low`, `data-high`, and `data-optimum` work as `low`, `high`, and `optimum` do on `<meter>`. The meter keeps its own tone in the zone that holds the optimum, is `warning` in the adjacent zone and `danger` two zones away: `data-low="75" data-high="90" data-optimum="0"`. Without `data-optimum` the optimum is the midpoint. A reached tone stop outranks zones.
   - Stops and zones use the units of `aria-valuenow`, within ±1 000 000 and about six significant digits.
-- **Sparkline**: `<div class="spark" aria-label="Delivered, rising" data-values="40,45,44,55"></div>` renders proportional bars scaled to the highest value. Without `aria-label` or `aria-labelledby`, it is marked `aria-hidden="true"` so adjacent text carries the meaning.
-- **Share bar**: `<div class="share"><i class="success" data-value="23"></i><i class="warning" data-value="37"></i></div>` splits a bar into proportional segments. Like meters, `data-value` is read in CSS where typed `attr()` is supported and by `general.js` elsewhere; `style="--value: 23"` works too.
+- **Sparkline**: `<div class="spark" aria-label="Delivered, rising" data-values="40,45,44,55"></div>` renders proportional bars scaled to the highest value. It sizes to `width: fit-content`; set a `width` to stretch it. Without `aria-label` or `aria-labelledby`, it is marked `aria-hidden="true"` so adjacent text carries the meaning.
+- **Share bar**: `<div class="share"><i class="success" data-value="23"></i><i class="warning" data-value="37"></i></div>` splits a bar into proportional segments. Like meters, `data-value` is read in CSS where typed `attr()` is supported and by the script elsewhere; `style="--value: 23"` works too.
+- **Value tip**: with the script, pointing at a spark bar, a share segment or a meter shows its value in a hint over it, and marks the mark `data-mtt-shown`. `data-label` names the value (a spark takes `data-labels="Jan,Feb,…"`); the value is the bar's entry in `data-values`, the segment's `data-value`, or the meter's `aria-valuetext`, else `now / max`.
+  - A mouse or pen shows the nearest mark, a tap toggles it, and keyboard focus shows a focused mark. `Escape`, a press, a scroll or the mark going (see Script) closes it.
+  - `data-no-tip` on a chart or any ancestor turns it off.
+  - **Custom charts**: `mtt.tips(selector, { marks, label, value })`. Without `marks` the matched element is the mark; `marks(chart)` returns the chart's marks. `label` and `value` default to `data-label` and `data-value`. A later registration wins. For a `<table>`: `mtt.tips('table.chart tbody tr', { label: row => row.cells[0].textContent, value: row => row.cells[1].textContent })`.
+  - Needs CSS anchor positioning and `showPopover({ source })`; elsewhere there is no tip.
+- **Hints**: any `[popover=hint]` gets the tip's look and sits over its invoker: `<button interestfor="tip-1">…</button><div popover="hint" id="tip-1"><span>Apr</span>59</div>`. A leading `<span>` is the muted caption.
 
 ### Tones and category colors
 
@@ -248,7 +254,7 @@ A `<textarea>` without `rows` grows with its text from `--textarea-min` (`64px`)
 
 ### Combobox
 
-Pair an `<input role="combobox">` with a `[role="listbox"][popover]` linked by `aria-controls`. Give every `[role="option"]` an `id` so assistive tech can follow the active option. An open list is at least as wide as its field and grows to its longest option.
+Pair an `<input role="combobox">` with a `[role="listbox"][popover]` linked by `aria-controls`. Give every `[role="option"]` an `id` so assistive tech can follow the active option. The list opens below its field, at least as wide as it, and closes when the field goes (see Script).
 
 ```html
 <label>
@@ -310,7 +316,7 @@ Use `.swatches` with native `<input type="radio">` elements to pick from CSS pal
 
 ### Dialogs
 
-Use `<button commandfor="edit" command="show-modal">` and `command="close"` to control `<dialog id="edit">` without custom JS (`general.js` polyfills browsers without `commandfor`). Wrap dialog contents in `<form method="dialog">` with a `<footer>` for actions; on tall dialogs, the body scrolls while the footer stays pinned.
+Use `<button commandfor="edit" command="show-modal">` and `command="close"` to control `<dialog id="edit">` without custom JS (the script polyfills browsers without `commandfor`). Wrap dialog contents in `<form method="dialog">` with a `<footer>` for actions; on tall dialogs, the body scrolls while the footer stays pinned.
 
 Add `data-open` to open a dialog as a modal on page load or after dynamic insertion (for example, server-rendered form errors or htmx-fetched dialogs). On close, focus returns to whatever element had focus when the dialog opened, or, where nothing had it (Safari doesn't focus a clicked button or link), to the control pressed last; failing both, to an external button targeting that dialog via `commandfor`.
 
@@ -338,7 +344,9 @@ Clicking or using Arrow keys, Home, and End switches tabs (skipping disabled tab
 
 ## Script
 
-`general.js` uses document-level event delegation, so dynamically added tabs, comboboxes, and dialog triggers work automatically. A link or action in an open `<menu popover>` closes it, and a link in the drawer closes the drawer. Elements that require initialization—sparks, fallback meters and share bars, range fills, `data-open` dialogs, new tablists, scripted combobox changes, and `select[data-dropdown]`—are initialized on load. After inserting or updating those dynamically, call `mtt.refresh()` (or `mtt.refresh(element)` to scope it to a subtree).
+The script uses document-level event delegation, so dynamically added tabs, comboboxes, and dialog triggers work automatically. A link or action in an open `<menu popover>` closes it, and a link in the drawer closes the drawer. Elements that require initialization—sparks, fallback meters and share bars, range fills, `data-open` dialogs, new tablists, scripted combobox changes, and `select[data-dropdown]`—are initialized on load. After inserting or updating those dynamically, call `mtt.refresh()` (or `mtt.refresh(element)` to scope it to a subtree).
+
+An open combobox list, menu, swatch picker, drawer or hint closes when the trigger that opened it is removed, hidden, disabled, made `inert` or scrolled out of sight; a faded or click-through trigger keeps it. Lists, menus and pickers also close when the window loses focus. The trigger is the `popovertarget`, `commandfor` or `interestfor` button, or the `source` of `showPopover({ source })`; a popover opened without one is not guarded. `mtt.anchors(selector, closed)` guards your own popovers the same way, calling `closed(popover, trigger)` when one closes.
 
 ## Licenses
 
@@ -346,9 +354,11 @@ Code is MIT. Bundled fonts (Space Grotesk, Nunito, JetBrains Mono) are licensed 
 
 ## Develop
 
-Sources live in `src/`. `demo.html` links them directly for live editing without a build step.
+Sources are in `src/` (the script in `src/script/`, the demo in `src/demo.html`); the build writes `dist/`, with the demo as `dist/index.html`.
 
 ```sh
-npm run build          # dist/, unminified
-npm run build:release  # dist/, minified
+npm run build          # dist/ (build:release minifies)
+npm run watch          # rebuild on change
+npm test               # tsc and unit tests
+npm run test:browser   # build, then test in the Chromium and Firefox on PATH (or CHROMIUM, FIREFOX)
 ```

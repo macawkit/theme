@@ -1,6 +1,7 @@
 [role=listbox],
 menu[popover],
-.swatches[popover] {
+.swatches[popover],
+[popover=hint] {
     background-color: var(--mtt-color-body);
     /* longhands keep the focus border-image */
     border-width: 1px;
@@ -42,4 +43,8 @@ menu[popover],
             border: 1px solid var(--mtt-color-line);
         }
     }
+}
+
+[popover=hint] {
+    font-family: var(--mono);
 }

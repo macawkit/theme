@@ -864,7 +864,7 @@ details > :where(summary + :not(dialog, [popover])) {
     flex: none;
 }
 
-/* offsetParent for active tab measurements in general.js */
+/* offsetParent for active tab measurements in src/script/tabs.ts */
 [role=tablist] {
     position: relative;
 }
@@ -1599,10 +1599,6 @@ input[type=color] {
             padding-inline-start: calc(var(--element-height-tiny) + var(--margin-tight) * 2);
         }
 
-        > input[role=combobox][aria-expanded=true] {
-            anchor-name: --mtt-field-control, --mtt-combobox;
-        }
-
         > [data-mtt-lead] {
             position: absolute;
             position-anchor: --mtt-field-control;
@@ -1628,10 +1624,6 @@ input[type=color] {
         > :is(input[role=combobox], button.picker) {
             anchor-name: --mtt-field-control;
             padding-inline-end: calc(var(--clear-end, 28px) + var(--element-height-tiny) + var(--margin-minimal));
-        }
-
-        > input[role=combobox][aria-expanded=true] {
-            anchor-name: --mtt-field-control, --mtt-combobox;
         }
 
         > button[data-mtt-clear] {
@@ -1790,28 +1782,6 @@ tr[role=option] {
     align-items: center;
     min-height: var(--element-height);
     padding: 0 var(--margin-tight);
-}
-
-/* anchor the popover to the open combobox; without anchor positioning it falls back to UA centering */
-@supports (anchor-name: --mtt-combobox) {
-    [role=combobox][aria-expanded=true] {
-        anchor-name: --mtt-combobox;
-    }
-
-    [role=listbox][popover] {
-        position-anchor: --mtt-combobox;
-        position-area: block-end span-inline-end;
-        position-try: most-block-size flip-block, flip-inline, flip-block flip-inline;
-        inset: auto;
-        /* at least as wide as the field, growing to the longest option, as menus do */
-        inline-size: max-content;
-        min-inline-size: anchor-size(width);
-        max-inline-size: min(max(anchor-size(width), var(--column-width) * 3), 100vw - var(--margin) * 2);
-        max-height: min(calc(var(--element-height) * 8), 100% - 2 * var(--margin-minimal));
-        margin: var(--margin-minimal) 0;
-        /* enforce at least 3 rows so flip-block triggers instead of collapsing the list */
-        min-height: calc-size(max-content, min(size, var(--element-height) * 3));
-    }
 }
 
 button.picker {
@@ -1987,10 +1957,13 @@ menu[popover] {
     }
 }
 
-/* the popovertarget invoker is the implicit anchor, so every trigger anchors its own menu or swatches */
+/* the invoker is the implicit anchor: every trigger anchors its own menu or swatches, and a combobox its list;
+   without anchor positioning they fall back to UA centering */
 @supports (position-anchor: auto) {
     menu[popover],
-    .swatches[popover] {
+    .swatches[popover],
+    [role=listbox][popover],
+    [popover=hint] {
         position-anchor: auto;
         position-area: block-end span-inline-end;
         position-try: flip-block, flip-inline, flip-block flip-inline;
@@ -1998,10 +1971,28 @@ menu[popover] {
         margin: var(--margin-minimal) 0;
     }
 
+    [popover=hint] {
+        position-area: block-start;
+        position-try: flip-block;
+        /* and hides while its anchor is scrolled out of sight */
+        position-visibility: anchors-visible;
+    }
+
     menu[popover] {
         /* natural width: a menu near the edge flips rather than squeezing its items onto two lines */
         inline-size: max-content;
         min-inline-size: max(var(--column-width), anchor-size(width));
+    }
+
+    [role=listbox][popover] {
+        position-try: most-block-size flip-block, flip-inline, flip-block flip-inline;
+        /* at least as wide as the field, growing to the longest option, as menus do */
+        inline-size: max-content;
+        min-inline-size: anchor-size(width);
+        max-inline-size: min(max(anchor-size(width), var(--column-width) * 3), 100vw - var(--margin) * 2);
+        max-height: min(calc(var(--element-height) * 8), 100% - 2 * var(--margin-minimal));
+        /* enforce at least 3 rows so flip-block triggers instead of collapsing the list */
+        min-height: calc-size(max-content, min(size, var(--element-height) * 3));
     }
 }
 
@@ -2060,11 +2051,16 @@ menu[popover] {
     }
 }
 
-.spark {
+.spark,
+.share {
     display: flex;
+}
+
+.spark {
     align-items: flex-end;
+    /* hugs its fixed-width bars so the value tip anchors over them even in a block or table cell */
+    width: fit-content;
     height: var(--element-height-small);
-    width: auto;
 }
 
 .spark > i {
@@ -2074,7 +2070,6 @@ menu[popover] {
 }
 
 .share {
-    display: flex;
     height: var(--bar-thickness);
 }
 
@@ -2082,6 +2077,45 @@ menu[popover] {
     --glow-source: var(--color);
     flex: var(--value);
     height: 100%;
+}
+
+/* the mark the value tip shows is lit and the rest of its share bar dims: the script marks it [data-mtt-shown], as
+   the tip may show the mark nearest the pointer, a tapped one or a focused one */
+.share:has(> [data-mtt-shown]) > i:not([data-mtt-shown]) {
+    --glow-source: #0000;
+    background-color: color-mix(in srgb, var(--fill-color) var(--glow-strength), #0000);
+}
+
+.spark > i,
+.share > i {
+    transition:
+        background-color var(--transition),
+        box-shadow var(--transition);
+}
+
+/* a hint popover is a tooltip over its implicit anchor: an interestfor or popovertarget invoker, or the source it was shown from */
+[popover=hint] {
+    max-inline-size: min(var(--column-width) * 2, 100vw - var(--margin) * 2);
+    min-block-size: var(--element-height-small);
+    padding: var(--margin-minimal) var(--margin-tight);
+    font-size: var(--decrease-font-size);
+    font-variant-numeric: tabular-nums;
+    color: var(--mtt-color-text);
+
+    &:popover-open {
+        display: flex;
+        align-items: center;
+        gap: var(--margin-tight);
+    }
+
+    > span {
+        color: var(--mtt-color-text-muted);
+    }
+
+    /* the script's value tip never takes the pointer from the chart under it; your own hints keep theirs */
+    &[data-mtt-tip] {
+        pointer-events: none;
+    }
 }
 
 [role=meter] {
@@ -2106,7 +2140,7 @@ menu[popover] {
     height: 100%;
 }
 
-/* browsers without typed attr() fall back to general.js */
+/* browsers without typed attr() fall back to src/script/charts.ts */
 @supports (width: calc(attr(data-mtt type(<number>), 0) * 1%)) {
     [role=meter] {
         --now: attr(aria-valuenow type(<number>), 0);
@@ -2187,7 +2221,7 @@ input[type=range] {
     }
 }
 
-.spark > i:last-child,
+.spark > i,
 .share > i,
 [role=meter]::before,
 input[type=range],

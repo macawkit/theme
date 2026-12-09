@@ -22,18 +22,11 @@ jobs:
       - run: npm ci
       - run: npm run build:release
 
-      # The demo links the sources, point it at the built files instead
-      - name: Assemble site
-        run: |
-          mkdir _site
-          cp -r dist/. _site/
-          sed -E \
-            -e 's#"src/geometry/([^/"]+)/index\.css"#"geometry/\1.css"#g' \
-            -e 's#(["`])src/#\1#g' \
-            demo.html > _site/index.html
-
       - uses: actions/configure-pages@v5
+      # the build copies the demo to dist/index.html, beside the stylesheets and script it links
       - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
 
   deploy:
     needs: build

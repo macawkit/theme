@@ -1,0 +1,175 @@
+// The value tip: one shared hint popover that shows what a chart mark says (README, Value tip).
+import { kinds } from './core.ts';
+import { guard, unguard } from './guard.ts';
+
+type Say = (mark: Element, chart: Element) => string | number | null | undefined;
+type Kind = {
+    marks?: (chart: Element) => Iterable<Element>,
+    label: Say,
+    value: Say,
+    anchor: (mark: Element, chart: Element) => Element,
+    axis: 'x' | 'xy'
+};
+type Found = { chart: Element, kind: Kind, mark: Element };
+type How = 'hover' | 'tap' | 'focus';
+
+const charts = kinds<Kind>();
+
+// a later kind wins; without marks, the matched element is the one mark
+export function tips (selector: string, {
+    marks,
+    label = mark => mark.getAttribute('data-label'),
+    value = mark => mark.getAttribute('data-value'),
+    anchor = mark => mark,
+    axis = 'xy'
+}: Partial<Kind> = {}) {
+    charts.add(selector, { marks, label, value, anchor, axis });
+}
+
+const tip = document.createElement('div');
+const caption = document.createElement('span');
+let shown: (Found & { how: How, over: HTMLElement }) | null = null;
+let dismissed: Element | null = null;
+
+// the mark at an element, else, given a point, the nearest one: only then are marks measured
+function find (element: EventTarget | null, x?: number, y?: number): Found | null {
+    if (!(element instanceof Element))
+        return null;
+    const chart = element.closest(charts.selector);
+    const kind = chart && charts.of(chart);
+    if (!chart || !kind || chart.closest('[data-no-tip]'))
+        return null;
+    if (!kind.marks)
+        return { chart, kind, mark: chart };
+
+    const marks = [...kind.marks(chart)];
+    const hit = marks.find(mark => mark.contains(element));
+    if (hit || x === undefined || y === undefined)
+        return hit ? { chart, kind, mark: hit } : null;
+
+    let nearest = null, least = Infinity;
+    for (const mark of marks) {
+        const box = mark.getBoundingClientRect();
+        const dx = Math.max(box.left - x, x - box.right, 0);
+        const dy = kind.axis === 'x' ? 0 : Math.max(box.top - y, y - box.bottom, 0);
+        // a mark with no size can't be pointed at
+        if (box.width && (kind.axis === 'x' || box.height) && dx * dx + dy * dy < least)
+            [nearest, least] = [mark, dx * dx + dy * dy];
+    }
+    return nearest && { chart, kind, mark: nearest };
+}
+
+const changes = new MutationObserver(() => shown && show(shown, shown.how));
+
+function forget () {
+    changes.disconnect();
+    unguard(tip);
+    shown?.mark.removeAttribute('data-mtt-shown');
+    shown = null;
+}
+
+function hide () {
+    forget();
+    if (tip.matches(':popover-open'))
+        tip.hidePopover();
+}
+
+function dismiss () {
+    if (shown) {
+        dismissed = shown.mark;
+        hide();
+    }
+}
+
+function show (found: Found | null, how: How) {
+    if (found && found.mark === dismissed)
+        return;
+    dismissed = null;
+    if (!found)
+        return hide();
+
+    const { chart, kind, mark } = found;
+    const label = String(kind.label(mark, chart) ?? '').trim();
+    const value = String(kind.value(mark, chart) ?? '');
+    const over = kind.anchor(mark, chart);
+    if (!(over instanceof HTMLElement) || (!label && !value))
+        return hide();
+
+    if (caption.textContent !== label || tip.lastChild?.textContent !== value) {
+        caption.textContent = label;
+        tip.replaceChildren(...label ? [caption] : [], value);
+    }
+    // a new source needs the tip shown again; in the same task, so no frame renders it closed
+    if (over !== shown?.over || !tip.matches(':popover-open')) {
+        if (!tip.isConnected)
+            document.body.append(tip);
+        if (tip.matches(':popover-open'))
+            tip.hidePopover();
+        tip.showPopover({ source: over });
+    }
+    if (mark !== shown?.mark) {
+        shown?.mark.removeAttribute('data-mtt-shown');
+        mark.setAttribute('data-mtt-shown', '');
+        guard(tip, mark);
+        changes.disconnect();
+        changes.observe(chart, { subtree: true, childList: true, attributes: true, characterData: true });
+    }
+    shown = { ...found, how, over };
+}
+
+// with showPopover({ source }), the mark is the tip's implicit anchor
+let sourced = false;
+try {
+    document.createElement('div').showPopover({ get source () { sourced = true; return undefined; } });
+} catch {}
+
+if (CSS.supports('position-anchor', 'auto') && sourced) {
+    tip.popover = 'hint';
+    tip.dataset.mttTip = '';
+    tip.setAttribute('aria-hidden', 'true');
+    // closed from outside, as by light dismiss or the guard; reopened for a new source, it is open again by now
+    tip.addEventListener('toggle', () => tip.matches(':popover-open') || forget());
+
+    const pointed = (event: PointerEvent, over: EventTarget | null) => {
+        if (event.pointerType === 'touch')
+            return;
+        const found = find(over, event.clientX, event.clientY);
+        if (found || dismissed || shown?.how === 'hover')
+            show(found, 'hover');
+    };
+    document.addEventListener('pointermove', event => pointed(event, event.target), true);
+    document.addEventListener('pointerout', event => pointed(event, event.relatedTarget), true);
+    // a tap on the shown mark hides it, any other tap shows what it hit
+    document.addEventListener('click', event => {
+        if (event.pointerType !== 'touch')
+            return;
+        const found = find(event.target, event.clientX, event.clientY);
+        dismissed = null;
+        if (found && found.mark === shown?.mark)
+            hide();
+        else
+            show(found, 'tap');
+    }, true);
+    document.addEventListener('focusin', event => {
+        const found = event.target instanceof Element && event.target.matches(':focus-visible') ? find(event.target) : null;
+        if (found) {
+            dismissed = null;
+            show(found, 'focus');
+        }
+    });
+    document.addEventListener('focusout', () => shown?.how === 'focus' && hide());
+    // a touch press toggles in the click handler instead
+    document.addEventListener('pointerdown', event => event.pointerType === 'touch' || dismiss(), true);
+    // the chart moved from under the pointer; focus may have scrolled its mark in, and the guard closes it once out of sight
+    document.addEventListener('scroll', ({ target }) => {
+        if (shown && shown.how !== 'focus' && target instanceof Node && target.contains(shown.chart))
+            hide();
+    }, { capture: true, passive: true });
+    // the tip is the topmost layer, so an Escape closes it alone
+    addEventListener('keydown', event => {
+        if (event.key === 'Escape' && shown) {
+            event.preventDefault();
+            dismiss();
+        }
+    }, true);
+}

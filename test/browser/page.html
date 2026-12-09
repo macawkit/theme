@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Value tip</title>
+    <link rel="stylesheet" href="../../dist/theme.css">
+    <link rel="stylesheet" href="../../dist/icon.css">
+    <link rel="stylesheet" href="../../dist/geometry/shell.css">
+    <link rel="stylesheet" href="../../dist/palette/hyacinth.css">
+    <script src="../../dist/index.js" defer></script>
+    <style>
+        body { padding: 20px; }
+        .gap { height: 60px; }
+    </style>
+</head>
+<body>
+    <div class="gap"></div>
+    <div class="panel" id="panel" style="width: 500px">
+        <div role="meter" id="live" aria-label="CPU" aria-valuenow="10" aria-valuemax="100" data-label="CPU"></div>
+        <div class="gap"></div>
+        <div class="share" id="share">
+            <i class="signature" data-value="23" data-label="Queued"></i><i class="warning" data-value="37" data-label="Retrying"></i><i class="priority" data-value="4" data-label="Held"></i><i class="info" data-value="64" data-label="Sent"></i>
+        </div>
+        <div class="gap"></div>
+        <div class="spark" id="spark" aria-label="Rising" data-values="45,50,43,59,69,65,79,75,84,90,81,100" data-labels="Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec"></div>
+    </div>
+    <div style="display: flex; margin-top: 20px; align-items: start">
+        <div role="meter" id="beside" aria-label="Beside" aria-valuenow="37" style="width: 200px; height: 40px"></div><iframe id="frame" srcdoc="<body style='background: #234'>frame" style="width: 200px; height: 100px; border: 0"></iframe>
+    </div>
+    <div id="pane" style="height: 120px; overflow: auto; width: 300px; margin-top: 20px">
+        <div style="height: 60px"></div>
+        <div role="meter" id="upper" aria-label="Upper" aria-valuenow="55" style="height: 30px"></div>
+        <div style="height: 30px"></div>
+        <div role="meter" id="lower" aria-label="Lower" aria-valuenow="66" style="height: 30px"></div>
+        <div style="height: 400px"></div>
+    </div>
+    <button id="trigger" popovertarget="menu">Menu</button>
+    <menu popover id="menu"><li><button>One</button></li><li><div role="meter" id="inmenu" aria-label="In menu" aria-valuenow="77" style="width: 150px; height: 20px"></div></li></menu>
+    <dialog id="dialog"><div class="stack"><p>Dialog</p><div role="meter" id="indialog" aria-label="In dialog" aria-valuenow="88" style="width: 200px; height: 20px"></div><button commandfor="dialog" command="close">Close</button></div></dialog>
+    <div role="meter" id="focusable" tabindex="0" aria-label="Focusable" aria-valuenow="12" style="width: 200px; height: 20px; margin-top: 20px"></div>
+    <input id="text" value="text">
+    <button id="hinter">Hint</button>
+    <div popover="hint" id="hint"><a href="#clicked" id="link">a link</a></div>
+    <div style="height: 3000px"></div>
+</body>
+</html>

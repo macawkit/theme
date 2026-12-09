@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { load } from './scripts.mjs';
 
-// Minimal zero-dependency DOM implementation sufficient to exercise all of src/general.js.
+// Minimal zero-dependency DOM implementation sufficient to exercise all of src/script/.
 class StyleMap {
     constructor () {
         this._map = new Map();
@@ -70,6 +71,7 @@ class FakeEvent {
         this.clientX = init.clientX ?? 0;
         this.clientY = init.clientY ?? 0;
         this.submitter = init.submitter ?? null;
+        this.source = init.source ?? null;
         this.defaultPrevented = false;
         this._stoppedImmediate = false;
         this.target = null;
@@ -249,6 +251,8 @@ function matchCompound (el, compound, scope) {
             } else {
                 return false;
             }
+        } else if (ch === '*') {
+            i++;
         } else {
             let tag = '';
             while (i < compound.length && /[\w-]/.test(compound[i])) tag += compound[i++];
@@ -300,7 +304,6 @@ class FakeElement {
         this.offsetHeight = 40;
         this._rect = { left: 0, right: 100, top: 0, bottom: 40 };
         this._popoverOpen = false;
-        this._popoverToggleCalls = [];
         this.scrolledIntoView = null;
         this.dataset = new Proxy({}, {
             get: (_, prop) => {
@@ -323,6 +326,9 @@ class FakeElement {
                 const set = new Set(this.className.split(/\s+/).filter(Boolean));
                 set.add(name);
                 this.className = [...set].join(' ');
+            },
+            remove: name => {
+                this.className = this.className.split(/\s+/).filter(c => c && c !== name).join(' ');
             }
         };
     }
@@ -497,19 +503,24 @@ class FakeElement {
     }
     querySelectorAll (selector) { return queryAll(this, selector); }
     querySelector (selector) { return queryAll(this, selector)[0] ?? null; }
-    getBoundingClientRect () { return this._rect; }
+    getBoundingClientRect () {
+        const { left = 0, right = 0, top = 0, bottom = 0 } = this._rect;
+        return { left, right, top, bottom, width: right - left, height: bottom - top };
+    }
+    // on the page and displayed: no layout, so no boxes
+    checkVisibility () {
+        if (!this.isConnected) return false;
+        for (let el = this; el instanceof FakeElement; el = el.parentNode)
+            if (el.hidden || el.style.getPropertyValue('display') === 'none') return false;
+        return true;
+    }
     scrollIntoView (opts) { this.scrolledIntoView = opts; }
     focus () { document.activeElement = this; }
 
-    togglePopover (force) {
-        const next = force === undefined ? !this._popoverOpen : Boolean(force);
-        this._popoverOpen = next;
-        this._popoverToggleCalls.push(next);
-        return next;
-    }
-    showPopover () {
+    showPopover (options) {
+        this._source = options?.source;
         if (!this._popoverOpen) {
-            document.dispatchOn(this, new FakeEvent('beforetoggle', { newState: 'open' }));
+            document.dispatchOn(this, new FakeEvent('beforetoggle', { newState: 'open', source: this._source }));
             this._popoverOpen = true;
             document.dispatchOn(this, new FakeEvent('toggle', { newState: 'open' }));
         }
@@ -523,6 +534,10 @@ class FakeElement {
     }
     dispatchEvent (event) {
         return document.dispatchOn(this, event);
+    }
+    addEventListener (type, fn) {
+        this._own ??= new Map();
+        this._own.set(type, [...this._own.get(type) ?? [], fn]);
     }
 }
 
@@ -582,6 +597,10 @@ class FakeOptionElement extends FakeElement {
     get label () { return this.getAttribute('label') ?? this.textContent.trim(); }
 }
 
+class FakeOptGroupElement extends FakeElement {
+    get label () { return this.getAttribute('label') ?? ''; }
+}
+
 class FakeSelectElement extends FakeElement {
     constructor () {
         super('select');
@@ -629,7 +648,8 @@ class FakeDocument extends FakeElement {
         if (t === 'dialog') return new FakeDialogElement();
         if (t === 'form') return new FakeFormElement();
         if (t === 'select') return new FakeSelectElement();
-        if (t === 'option' || t === 'optgroup') return new FakeOptionElement(t);
+        if (t === 'option') return new FakeOptionElement(t);
+        if (t === 'optgroup') return new FakeOptGroupElement(t);
         if (t === 'label') return new FakeLabelElement();
         return new FakeElement(t);
     }
@@ -667,6 +687,8 @@ class FakeDocument extends FakeElement {
         event.target = target;
         const list = [...(this._listeners.get(event.type) ?? [])];
         for (const phase of [true, false]) {
+            if (!phase)
+                for (const fn of target._own?.get(event.type) ?? []) fn(event);
             for (const entry of list) {
                 if (entry.capture !== phase) continue;
                 if (entry.once) {
@@ -691,19 +713,28 @@ const observed = new Set();
 const rafQueue = [];
 
 globalThis.Element = FakeElement;
+globalThis.HTMLElement = FakeElement;
 globalThis.HTMLInputElement = FakeInputElement;
 globalThis.HTMLButtonElement = FakeButtonElement;
 globalThis.HTMLDialogElement = FakeDialogElement;
 globalThis.HTMLFormElement = FakeFormElement;
+globalThis.HTMLSelectElement = FakeSelectElement;
+globalThis.HTMLOptionElement = FakeOptionElement;
+globalThis.HTMLLabelElement = FakeLabelElement;
+globalThis.HTMLAnchorElement = FakeElement;
+globalThis.Text = TextNode;
 globalThis.Event = FakeEvent;
 globalThis.NodeFilter = { SHOW_TEXT: 4 };
+// only anchor positioning is supported, so the value tip runs and meters are filled from script
 globalThis.CSS = {
-    supports: () => false,
+    supports: property => property === 'position-anchor',
     escape: s => String(s).replace(/([^\w-])/g, '\\$1')
 };
+// the tabs' observer is the one made as the script loads; the guard's, made as popovers open, are left to real browsers
 globalThis.ResizeObserver = class {
-    constructor (cb) { resizeCallback = cb; }
+    constructor (cb) { resizeCallback ??= cb; }
     observe (el) { observed.add(el); }
+    disconnect () {}
 };
 globalThis.matchMedia = query => ({
     media: query,
@@ -717,12 +748,19 @@ globalThis.getComputedStyle = el => ({
     paddingLeft: el._paddingLeft ?? '0px',
     paddingRight: el._paddingRight ?? '0px'
 });
-globalThis.requestAnimationFrame = fn => { rafQueue.push(fn); };
+globalThis.requestAnimationFrame = fn => { rafQueue.push(fn); return rafQueue.length; };
+// scrolling and the window are left to real browsers, in test/browser/
+globalThis.IntersectionObserver = globalThis.MutationObserver = class {
+    observe () {}
+    disconnect () {}
+};
+globalThis.addEventListener = () => {};
 
 globalThis.document = new FakeDocument();
 
+// one frame: what it requests runs in the next
 function flushRaf () {
-    while (rafQueue.length) rafQueue.shift()();
+    for (const fn of rafQueue.splice(0)) fn();
 }
 
 function el (tag, attrs = {}, children = []) {
@@ -742,7 +780,7 @@ function el (tag, attrs = {}, children = []) {
     return node;
 }
 
-await import('../src/general.js');
+load();
 
 test('DOMContentLoaded boot and readyState != loading', async () => {
     document.body.replaceChildren();
@@ -1015,7 +1053,7 @@ test('Tabs, ResizeObserver, revealChosen, sparks, meters, ranges, dialogs', asyn
     const fallbackTablist = el('div', { role: 'tablist' }, [el('button', { role: 'tab' })]);
 
     // Sparks
-    const sLabeled = el('div', { class: 'spark', 'aria-label': 'Trend', 'data-values': '10, 20, -5, foo' });
+    const sLabeled = el('div', { class: 'spark', 'aria-label': 'Trend', 'data-values': '10, 20, -5, foo', 'data-labels': 'Jan, ,Mar' });
     const sRole = el('div', { class: 'spark', 'aria-labelledby': 'x', role: 'img', 'data-values': '0, 0' });
     const sUnlabeled = el('div', { class: 'spark', 'data-values': '   ' });
     const sHidden = el('div', { class: 'spark', 'aria-hidden': 'true' });
@@ -1065,6 +1103,16 @@ test('Tabs, ResizeObserver, revealChosen, sparks, meters, ranges, dialogs', asyn
     assert.equal(tablist.style.getPropertyValue('--mtt-tab-left'), '10px');
     assert.equal(sLabeled.getAttribute('role'), 'img');
     assert.equal(sLabeled.children.length, 4);
+    // each bar keeps its value as written and its label, if any, for the value tip
+    assert.deepEqual(sLabeled.children.map(bar => bar.dataset.value), ['10', '20', '-5', 'foo']);
+    assert.deepEqual(sLabeled.children.map(bar => bar.dataset.label), ['Jan', undefined, 'Mar', undefined]);
+    // new values keep the bars that stay, so a tip over one follows it
+    const [first] = sLabeled.children;
+    sLabeled.dataset.values = '5, 10';
+    sLabeled.dataset.labels = 'A';
+    globalThis.mtt.refresh(sLabeled);
+    assert.equal(sLabeled.children[0], first);
+    assert.deepEqual(sLabeled.children.map(bar => [bar.dataset.value, bar.dataset.label, bar.style.height]), [['5', 'A', '50%'], ['10', undefined, '100%']]);
     assert.equal(sRole.children[0].style.height, '0%');
     assert.equal(sUnlabeled.getAttribute('aria-hidden'), 'true');
     assert.equal(m1.style.getPropertyValue('--value'), '50%');
@@ -1406,7 +1454,7 @@ test('Comboboxes: typed choice, free text, multiselect, filtering, marking, keyb
     form.dispatchEvent(subNoVal);
     assert.equal(subNoVal.defaultPrevented, false);
     form.noValidate = false;
-    const subBtnNoVal = new FakeEvent('submit', { bubbles: true, submitter: { formNoValidate: true } });
+    const subBtnNoVal = new FakeEvent('submit', { bubbles: true, submitter: Object.assign(document.createElement('button'), { formNoValidate: true }) });
     form.dispatchEvent(subBtnNoVal);
     assert.equal(subBtnNoVal.defaultPrevented, false);
 
@@ -1832,6 +1880,26 @@ test('Dropdown type-ahead and disabled options', () => {
     // type-ahead belongs to dropdowns; a typed combobox keeps its letters
     typed.dispatchEvent(new FakeEvent('keydown', { bubbles: true, key: 'q' }));
     assert.equal(typed.getAttribute('aria-expanded'), 'false');
+});
+
+test('refresh() syncs each dropdown field and picker once, scoped or not', () => {
+    document.body.replaceChildren();
+    const select = el('select', { 'data-dropdown': '' }, [el('option', { value: 'a' }, ['A']), el('option', { value: 'b' }, ['B'])]);
+    const swatches = el('div', { class: 'swatches', popover: '', id: 'once' }, [el('input', { type: 'radio', value: 'x', 'data-label': 'X', checked: true })]);
+    const button = el('button', { class: 'picker', popovertarget: 'once' });
+    document.body.append(el('label', {}, [select]), button, swatches);
+    globalThis.mtt.refresh();
+
+    const field = select.parentElement.querySelector('input');
+    const counts = { field: 0, button: 0 };
+    field.setCustomValidity = () => counts.field++;
+    const replace = button.replaceChildren.bind(button);
+    button.replaceChildren = (...nodes) => (counts.button++, replace(...nodes));
+    for (const root of [document, select, swatches]) {
+        counts.field = counts.button = 0;
+        globalThis.mtt.refresh(root);
+        assert.deepEqual(counts, { field: Number(root !== swatches), button: Number(root !== select) }, root.tagName);
+    }
 });
 
 test('select[data-dropdown] upgrades to a dropdown with the select as value carrier', () => {

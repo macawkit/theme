@@ -215,7 +215,7 @@ nav.tabs > a[aria-current=page],
     color: var(--mtt-color-text-bright);
 }
 
-/* sliding active-tab pill driven by --mtt-tab-left / --mtt-tab-width from general.js */
+/* sliding active-tab pill driven by --mtt-tab-left / --mtt-tab-width from src/script/tabs.ts */
 [role=tablist][data-mtt-tab] {
     &::before {
         content: "";

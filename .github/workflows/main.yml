@@ -11,9 +11,22 @@ jobs:
 
       - name: Use Node.js
         uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
 
       - name: Install Project
         run: npm ci
 
       - name: Build Release
         run: npm run build:release
+
+      - name: Test
+        run: npm test
+
+      # --ignore-scripts skips pretest:browser, so this tests the release build above; naming the browsers makes a
+      # missing one fail rather than skip
+      - name: Browser Test
+        run: npm run test:browser --ignore-scripts
+        env:
+          CHROMIUM: google-chrome
+          FIREFOX: firefox

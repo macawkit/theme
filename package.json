@@ -3,21 +3,27 @@
   "version": "0.5.6",
   "description": "A small CSS kit for MacawKit projects",
   "exports": {
-    "./general": "./dist/general.js",
+    ".": "./dist/index.js",
     "./package.json": "./package.json",
     "./*": "./dist/*"
   },
   "files": [
     "dist",
     "src",
-    "!src/font"
+    "!src/font",
+    "!src/demo.html",
+    "!dist/index.html"
   ],
   "scripts": {
     "clean": "rm -rf dist",
     "prebuild": "npm run clean",
     "build": "node build.mjs",
     "build:release": "npm run build release",
-    "prepack": "npm run build:release"
+    "watch": "node build.mjs watch",
+    "test": "tsc -p . && node --test test/",
+    "test:browser": "node --test 'test/browser/*.browser.mjs'",
+    "pretest:browser": "npm run build",
+    "prepack": "tsc -p . && npm run build:release"
   },
   "author": {
     "name": "Yury Gubich",
@@ -29,7 +35,9 @@
   },
   "license": "MIT",
   "devDependencies": {
-    "esbuild": "^0.28.2"
+    "esbuild": "^0.28.2",
+    "puppeteer-core": "^26.1.0",
+    "typescript": "^7.0.2"
   },
   "allowScripts": {
     "esbuild@0.28.2": true

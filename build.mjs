@@ -1,51 +1,53 @@
 import * as esbuild from 'esbuild';
 import process from 'node:process';
 import console from 'node:console';
-import { readdirSync, copyFileSync } from 'node:fs';
+import { readdirSync, copyFileSync, mkdirSync, rmSync } from 'node:fs';
 
-const BuildType = {
-    debug: 0,
-    release: 1
-};
+// no argument: unminified; release: minified; watch: rebuilt as sources change
+const mode = (process.argv[2] ?? '').toLocaleLowerCase();
 
-const requested = (process.argv[2] ?? '').toLocaleLowerCase();
-let type = BuildType.debug;
-if (requested === 'release')
-    type = BuildType.release;
-
-// Each geometry directory (index.css) and palette file builds to its own stylesheet
-// so consumers can combine them freely.
-const entryPoints = {
-    theme: './src/theme.css',
-    icon: './src/icon.css',
-    general: './src/general.js'
-};
+// the script, each geometry and palette as its own stylesheet, and the demo copied beside them
+const entryPoints = [
+    { in: './src/script/index.ts', out: 'index' },
+    { in: './src/demo.html', out: 'index' },
+    { in: './src/theme.css', out: 'theme' },
+    { in: './src/icon.css', out: 'icon' }
+];
 
 for (const entry of readdirSync('./src/geometry', { withFileTypes: true }))
     if (entry.isDirectory())
-        entryPoints[`geometry/${entry.name}`] = `./src/geometry/${entry.name}/index.css`;
+        entryPoints.push({ in: `./src/geometry/${entry.name}/index.css`, out: `geometry/${entry.name}` });
 
 for (const entry of readdirSync('./src/palette'))
     if (entry.endsWith('.css'))
-        entryPoints[`palette/${entry.slice(0, -4)}`] = `./src/palette/${entry}`;
+        entryPoints.push({ in: `./src/palette/${entry}`, out: `palette/${entry.slice(0, -4)}` });
 
-const result = await esbuild.build({
+const options = {
     entryPoints,
     bundle: true,
     outdir: './dist',
     platform: 'browser',
     format: 'iife',
-    loader: { '.woff2': 'file' },
-    assetNames: 'font/[name]',
     sourcemap: true,
     sourcesContent: false,
-    minify: type === BuildType.release,
-    metafile: true
-});
+    minify: mode === 'release',
+    loader: { '.woff2': 'file', '.html': 'copy' },
+    assetNames: 'font/[name]'
+};
 
-// Copy SIL OFL font licenses alongside the bundled fonts.
-for (const entry of readdirSync('./src/font'))
-    if (entry.endsWith('.OFL.txt'))
-        copyFileSync(`./src/font/${entry}`, `./dist/font/${entry}`);
+function licenses () {
+    mkdirSync('./dist/font', { recursive: true });
+    for (const entry of readdirSync('./src/font'))
+        if (entry.endsWith('.OFL.txt'))
+            copyFileSync(`./src/font/${entry}`, `./dist/font/${entry}`);
+}
 
-console.log(await esbuild.analyzeMetafile(result.metafile));
+if (mode === 'watch') {
+    rmSync('./dist', { recursive: true, force: true });
+    licenses();
+    await (await esbuild.context({ ...options, logLevel: 'info' })).watch();
+} else {
+    const { metafile } = await esbuild.build({ ...options, metafile: true });
+    licenses();
+    console.log(await esbuild.analyzeMetafile(metafile));
+}

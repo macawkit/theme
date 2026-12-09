@@ -185,11 +185,6 @@ input[type=range] {
             --field-corners: none;
         }
 
-        /* preserve the combobox popover anchor from theme.css */
-        > [role=combobox][aria-expanded=true] {
-            anchor-name: --mtt-field-control, --mtt-combobox;
-        }
-
         &::after {
             content: "";
             position: absolute;
