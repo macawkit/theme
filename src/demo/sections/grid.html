@@ -1,0 +1,34 @@
+<section class="panel" id="grid">
+    <header>
+        <h2>Grid table</h2>
+        <span class="note">table.grid</span>
+    </header>
+    <div class="scroll">
+        <table class="grid">
+            <thead>
+                <tr><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th aria-current="date">Fri</th><th>Sat</th><th>Sun</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>7</td>
+                    <td>8</td>
+                    <td>9<a class="card compact category-5" href="#grid"><b>Release</b></a><a class="card compact category-1" href="#grid"><b>Retro</b></a></td>
+                    <td>10</td>
+                    <td aria-current="date">11<a class="card compact category-3" href="#grid"><b>Review</b></a></td>
+                    <td>12</td>
+                    <td>13</td>
+                </tr>
+                <tr>
+                    <td>14</td>
+                    <td>15</td>
+                    <td>16</td>
+                    <td>17<a class="card compact category-7" href="#grid"><b>Offsite</b></a></td>
+                    <td>18</td>
+                    <td>19<a class="card compact category-3" href="#grid"><b>Planning</b></a></td>
+                    <td>20</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <small>A grid of cells, not a list of rows: every cell is ruled and no row lights up. <code>aria-current="date"</code> on a <code>td</code> or <code>th</code> marks today; the cards keep their own hover.</small>
+</section>

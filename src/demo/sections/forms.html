@@ -1,0 +1,199 @@
+<section class="panel" id="forms">
+    <header>
+        <h2>Forms</h2>
+        <span class="note">input.small in a header →</span>
+        <label><input type="search" class="small" placeholder="input.small" aria-label="Small search input"></label>
+    </header>
+    <form class="stack" action="#forms" onsubmit="event.preventDefault()">
+        <span class="label">Field widths · fieldset.tiles &gt; label, label.double, label.wide</span>
+        <fieldset class="tiles" style="--tile-width: 190px">
+            <label class="double">Email <input type="email" value="ida.lind@example.com"><small><code>.double</code> takes two columns where two fit</small></label>
+            <label>Postcode <input value="10115"></label>
+            <label>Country <input value="Germany"></label>
+            <label class="double">Phone <input type="tel" value="+49 30 1234"></label>
+            <label class="wide">Note <textarea placeholder="label.wide takes the row"></textarea></label>
+        </fieldset>
+        <span class="label">Fields · label &gt; text, control, small</span>
+        <fieldset class="tiles" style="--tile-width: 240px">
+            <label>
+                Text input
+                <input value="Some text">
+                <small>The hint is a <code>small</code> after the control</small>
+            </label>
+            <label>
+                Placeholder
+                <input placeholder="Placeholder text">
+                <small><code>input[placeholder]</code></small>
+            </label>
+            <label>
+                Password
+                <input type="password" value="password" autocomplete="off">
+                <small><code>input[type=password]</code></small>
+            </label>
+            <label>
+                Number
+                <input type="number" value="1024" min="0" step="8">
+                <small><code>input[type=number]</code> · tabular digits</small>
+            </label>
+            <label>
+                Search
+                <input type="search" placeholder="Type to see the clear icon">
+                <small><code>input[type=search]</code></small>
+            </label>
+            <label>
+                Date
+                <input type="date" value="2026-12-01">
+                <small><code>input[type=date]</code> · native picker, kit icon</small>
+            </label>
+            <label>
+                Time
+                <input type="time" value="03:30">
+                <small><code>input[type=time]</code></small>
+            </label>
+            <label>
+                Native select
+                <select>
+                    <option>Option one</option>
+                    <option>Option two</option>
+                    <option>Option three</option>
+                </select>
+                <small><code>select</code> · for a styled list see <a href="#combobox">Combobox</a></small>
+            </label>
+            <label>
+                Small input
+                <input class="small" value="Some text">
+                <small><code>input.small</code> · matches <code>button.small</code> height</small>
+            </label>
+            <label>
+                Small select
+                <select class="small"><option>Option one</option><option>Option two</option></select>
+                <small><code>select.small</code></small>
+            </label>
+            <label>
+                Color
+                <input type="color" value="#fb80ca">
+                <small><code>input[type=color]</code> in a label · native picker</small>
+            </label>
+            <label>
+                Range
+                <input type="range" min="1" max="32" value="12">
+                <small><code>input[type=range]</code> · the fill follows the thumb</small>
+            </label>
+            <label>
+                File
+                <input type="file">
+                <small><code>input[type=file]</code></small>
+            </label>
+            <label>
+                Textarea
+                <textarea rows="2">Several lines
+of text</textarea>
+                <small><code>textarea rows="2"</code> · fixed, resizes down</small>
+            </label>
+            <label>
+                Growing textarea
+                <textarea placeholder="Grows with its text"></textarea>
+                <small>No <code>rows</code>: from <code>--textarea-min</code> to <code>--textarea-max</code>, then scrolls</small>
+            </label>
+            <label>
+                .field container
+                <div class="field" contenteditable="true" role="textbox" aria-multiline="true"><b>Rich text</b> in a <code>contenteditable</code></div>
+                <small><code>div.field</code> · any container with the field look</small>
+            </label>
+        </fieldset>
+        <span class="label">Field states</span>
+        <fieldset class="tiles" style="--tile-width: 240px">
+            <label>
+                Focus
+                <input value="Focused" class="focus">
+                <small><span class="tag priority">forced</span> with <code>.focus</code></small>
+            </label>
+            <label>
+                Invalid
+                <input value="Not valid" aria-invalid="true">
+                <small><i class="icon i-error"></i><code>aria-invalid="true"</code> · the hint turns danger</small>
+            </label>
+            <label>
+                Required
+                <input name="required-demo" required placeholder="Leave empty and submit">
+                <small>Live: <code>required</code>, invalid by <code>:user-invalid</code> after Submit</small>
+            </label>
+            <label>
+                Disabled
+                <input value="Disabled" disabled>
+                <small><code>disabled</code> · dims its label too</small>
+            </label>
+            <label>
+                Disabled select
+                <select disabled><option>Option one</option></select>
+                <small><code>select[disabled]</code></small>
+            </label>
+            <label>
+                .field · focus
+                <div class="field focus" role="textbox">Focused container</div>
+                <small><span class="tag priority">forced</span> with <code>.focus</code>; live it follows <code>:focus-within</code></small>
+            </label>
+            <label>
+                .field · invalid
+                <div class="field" contenteditable="true" role="textbox" aria-invalid="true">Not valid</div>
+                <small><i class="icon i-error"></i><code>.field[aria-invalid=true]</code></small>
+            </label>
+            <label>
+                .field · disabled
+                <div class="field" role="textbox" aria-disabled="true">Disabled container</div>
+                <small><code>.field[aria-disabled=true]</code></small>
+            </label>
+        </fieldset>
+        <div class="tiles" style="--tile-width: 220px">
+            <div class="stack tight" role="group" aria-labelledby="checkbox-label">
+                <span class="label" id="checkbox-label">Checkbox · [type=checkbox]</span>
+                <label><input type="checkbox" checked>Checked</label>
+                <label><input type="checkbox">Unchecked</label>
+                <label><input type="checkbox" id="mixed">Indeterminate <small>· by script</small></label>
+                <label><input type="checkbox" class="focus" checked>Focus <small>· forced .focus</small></label>
+                <label><input type="checkbox" disabled>Disabled</label>
+                <label><input type="checkbox" checked disabled>Disabled, checked</label>
+            </div>
+            <div class="stack tight" role="radiogroup" aria-labelledby="radio-label">
+                <span class="label" id="radio-label">Radio · [type=radio]</span>
+                <label><input type="radio" name="radio" checked>Selected</label>
+                <label><input type="radio" name="radio">Unselected</label>
+                <label><input type="radio" name="radio" class="focus">Focus <small>· forced .focus</small></label>
+                <label><input type="radio" name="radio" disabled>Disabled</label>
+            </div>
+            <div class="stack tight">
+                <span class="label">Switch · input.switch</span>
+                <label><input type="checkbox" class="switch" checked>On</label>
+                <label><input type="checkbox" class="switch">Off</label>
+                <label>
+                    <input type="checkbox" class="switch" checked>
+                    <span><b>Two-line label</b><small>title and note in a <code>span</code></small></span>
+                </label>
+                <label>
+                    <input type="checkbox" class="switch" disabled>
+                    <span><b>Disabled</b><small><code>disabled</code></small></span>
+                </label>
+            </div>
+            <fieldset>
+                <legend>fieldset &gt; legend</legend>
+                <label>
+                    First field
+                    <input value="Value">
+                </label>
+                <label>
+                    Second field
+                    <input value="Value">
+                </label>
+            </fieldset>
+        </div>
+        <small>A <code>fieldset</code> stacks its labels in a grid under its <code>legend</code>; the field groups above are <code>fieldset.tiles</code>.</small>
+        <footer>
+            <small><code>input[type=reset].ghost</code> · <code>input[type=submit]</code></small>
+            <input type="reset" class="ghost" value="Reset">
+            <input type="submit" value="Submit">
+        </footer>
+    </form>
+</section>
+<script>
+    document.getElementById('mixed').indeterminate = true;
+</script>

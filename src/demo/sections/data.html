@@ -1,0 +1,84 @@
+<section class="panel" id="data">
+    <header>
+        <h2>Data</h2>
+        <span class="note">[role=meter] · .spark · .share · hover for values</span>
+    </header>
+    <div class="stack">
+        <div class="tiles" style="--tile-width: 300px">
+            <div class="stack tight">
+                <span class="label">Meter · [role=meter]</span>
+                <div class="row between small"><span>No tone</span><code>aria-valuenow="37"</code></div>
+                <div role="meter" aria-label="Meter at 37" aria-valuenow="37" aria-valuemin="0" aria-valuemax="100"></div>
+                <div class="row between small"><span><code>.warning</code></span><code>aria-valuenow="84"</code></div>
+                <div class="warning" role="meter" aria-label="Warning meter at 84" aria-valuenow="84" aria-valuemin="0" aria-valuemax="100"></div>
+                <div class="row between small"><span><code>.success</code> · of 8</span><code>aria-valuetext="2 of 8 seats"</code></div>
+                <div class="success" role="meter" aria-label="Meter at 2 of 8" aria-valuenow="2" aria-valuemin="0" aria-valuemax="8" aria-valuetext="2 of 8 seats" data-label="Seats"></div>
+                <div class="row between small"><span>Tone stops</span><code>data-warning="75" data-danger="90"</code></div>
+                <div role="meter" aria-label="Meter at 60, below its stops" aria-valuenow="60" data-warning="75" data-danger="90"></div>
+                <div role="meter" aria-label="Meter at 80, past its warning stop" aria-valuenow="80" data-warning="75" data-danger="90"></div>
+                <div role="meter" aria-label="Meter at 95, past its danger stop" aria-valuenow="95" data-warning="75" data-danger="90"></div>
+                <div class="row between small"><span>Zones · optimum 0</span><code>data-low="30" data-high="70"</code></div>
+                <div role="meter" aria-label="Meter at 50, one zone from its optimum" aria-valuenow="50" data-low="30" data-high="70" data-optimum="0"></div>
+                <div class="row between small"><span>Sliver</span><code>1 of 500</code></div>
+                <div role="meter" aria-label="Meter at 1 of 500" aria-valuenow="1" aria-valuemax="500"></div>
+            </div>
+            <div class="stack tight">
+                <span class="label">Sparkline · .spark</span>
+                <div class="row between"><small>No tone</small><div class="spark" aria-label="Rising" data-values="45,50,43,59,69,65,79,75,84,90,81,100" data-labels="Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec"></div></div>
+                <div class="row between"><small><code>.spark.success</code></small><div class="spark success" aria-label="Rising" data-values="40,45,44,55,62,70,66,77,85,81,91,100"></div></div>
+                <div class="row between"><small><code>.spark.danger</code></small><div class="spark danger" aria-label="Falling" data-values="96,93,100,88,80,83,75,70,74,64,67,59"></div></div>
+                <small>Bars from <code>data-values="45,50,43,…"</code>, scaled to the highest; <code>data-labels="Jan,Feb,…"</code> names them in the value tip</small>
+            </div>
+            <div class="stack tight">
+                <span class="label">Share bar · .share</span>
+                <div class="share">
+                    <i class="signature" data-value="23" data-label="Queued"></i>
+                    <i class="warning" data-value="37" data-label="Retrying"></i>
+                    <i class="priority" data-value="4" data-label="Held"></i>
+                    <i class="info" data-value="64" data-label="Sent"></i>
+                </div>
+                <div class="row small">
+                    <span class="row tight signature"><span class="swatch small" aria-hidden="true"></span>.signature 23</span>
+                    <span class="row tight warning"><span class="swatch small" aria-hidden="true"></span>.warning 37</span>
+                    <span class="row tight priority"><span class="swatch small" aria-hidden="true"></span>.priority 4</span>
+                    <span class="row tight info"><span class="swatch small" aria-hidden="true"></span>.info 64</span>
+                </div>
+                <small>One <code>&lt;i class="tone" data-value="23" data-label="Queued"&gt;</code> per segment; the legend is <code>.swatch.small</code> in a toned <code>.row</code></small>
+            </div>
+        </div>
+        <span class="label">Stat tiles · .well with .note, .spark, .hero</span>
+        <div class="stats">
+            <div class="well stat">
+                <span class="note">.signature</span>
+                <div class="spark signature" aria-label="Rising" data-values="45,50,43,59,69,65,79,75,84,90,81,100" data-labels="Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec"></div>
+                <strong class="hero">128</strong>
+                <div class="row small"><code class="info">+12</code>since yesterday</div>
+            </div>
+            <div class="well stat">
+                <span class="note">.success</span>
+                <div class="spark success" aria-label="Rising" data-values="40,45,44,55,62,70,66,77,85,81,91,100"></div>
+                <strong class="hero">48,213</strong>
+                <div class="row small"><code class="success">+6.2%</code>since yesterday</div>
+            </div>
+            <div class="well stat">
+                <span class="note">.priority</span>
+                <div class="spark priority" aria-label="Rising" data-values="60,66,63,75,72,84,78,81,90,87,93,100"></div>
+                <strong class="hero">2,941</strong>
+                <div class="row small"><code class="success">+14%</code>since yesterday</div>
+            </div>
+            <div class="well stat">
+                <span class="note">.warning</span>
+                <div class="spark warning" aria-label="Falling" data-values="96,93,100,88,80,83,75,70,74,64,67,59"></div>
+                <strong class="hero">37</strong>
+                <div class="row small"><code class="warning">−8</code>since yesterday</div>
+            </div>
+            <div class="well stat">
+                <span class="note">.danger</span>
+                <div class="spark danger" aria-label="Rising" data-values="52,48,60,57,66,63,75,70,82,79,90,100"></div>
+                <strong class="hero">112</strong>
+                <div class="row small"><code class="danger">+3</code>since yesterday</div>
+            </div>
+        </div>
+        <small>A composition, not a component: the grid is this page's own CSS. Each tile's note names the tone of its spark.</small>
+    </div>
+</section>

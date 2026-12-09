@@ -1,0 +1,88 @@
+<section class="panel" id="table">
+    <header>
+        <h2>Table</h2>
+        <span class="note">nav.tabs.small in a header →</span>
+        <nav class="tabs small" aria-label="Table filter">
+            <a href="#table">All</a>
+            <a href="#table" aria-current="page">Current</a>
+            <a href="#table">Other</a>
+        </nav>
+    </header>
+    <div class="scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th><input type="checkbox" aria-label="Select all rows"></th>
+                    <th aria-sort="ascending"><a href="#table"><code>code</code></a></th>
+                    <th aria-sort="none"><a href="#table">Text · <code>.swatch</code></a></th>
+                    <th class="num" aria-sort="none"><a href="#table"><code>.num</code></a></th>
+                    <th class="num" aria-sort="none"><a href="#table"><code>.num</code></a></th>
+                    <th><code>.badge</code></th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><input type="checkbox" aria-label="Select A1001"></td>
+                    <td><code>A1001</code></td>
+                    <td><span class="row tight" style="--color: var(--color-category-5)"><span class="swatch" aria-hidden="true"></span>Row one</span></td>
+                    <td class="num">47.1</td>
+                    <td class="num">1,203</td>
+                    <td><span class="badge warning">Warning</span></td>
+                    <td class="num"><button type="button" class="ghost small" title="Row action"><i class="icon i-refresh"></i></button></td>
+                </tr>
+                <tr>
+                    <td><input type="checkbox" aria-label="Select A1002"></td>
+                    <td><code>A1002</code></td>
+                    <td><span class="row tight" style="--color: var(--color-category-7)"><span class="swatch" aria-hidden="true"></span>Row two</span></td>
+                    <td class="num">12.8</td>
+                    <td class="num">260</td>
+                    <td><span class="badge signature">Signature</span></td>
+                    <td class="num"><button type="button" class="ghost small" title="Row action"><i class="icon i-refresh"></i></button></td>
+                </tr>
+                <tr>
+                    <td><input type="checkbox" aria-label="Select A1003"></td>
+                    <td><code>A1003</code></td>
+                    <td><span class="row tight" style="--color: var(--color-category-1)"><span class="swatch" aria-hidden="true"></span>Row three, with a longer text</span></td>
+                    <td class="num">3.2</td>
+                    <td class="num">18</td>
+                    <td><span class="badge success">Success</span></td>
+                    <td class="num"><button type="button" class="ghost small" title="Row action"><i class="icon i-refresh"></i></button></td>
+                </tr>
+                <tr>
+                    <td><input type="checkbox" aria-label="Select A1004"></td>
+                    <td><code>A1004</code></td>
+                    <td><span class="row tight" style="--color: var(--color-category-9)"><span class="swatch quiet" aria-hidden="true"></span>Row four · <code>.swatch.quiet</code></span></td>
+                    <td class="num">220.0</td>
+                    <td class="num">30,481</td>
+                    <td><span class="badge priority">Priority</span></td>
+                    <td class="num"><button type="button" class="ghost small" title="Row action"><i class="icon i-refresh"></i></button></td>
+                </tr>
+                <tr>
+                    <td><input type="checkbox" aria-label="Select A1005"></td>
+                    <td><code>A1005</code></td>
+                    <td><span class="row tight" style="--color: var(--color-category-5)"><span class="swatch" aria-hidden="true"></span>Row five</span></td>
+                    <td class="num">8.4</td>
+                    <td class="num">3</td>
+                    <td><span class="badge danger">Danger</span></td>
+                    <td class="num"><button type="button" class="ghost small" title="Row action"><i class="icon i-refresh"></i></button></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <footer class="row between">
+        <small>61–80 of 128 · <code>footer.row.between</code> with <code>nav.pages.small</code></small>
+        <nav class="pages small" aria-label="Table pages">
+            <a href="#table" rel="prev" title="Previous page"><i class="icon i-chevron-left"></i></a>
+            <a href="#table">1</a>
+            <span>…</span>
+            <a href="#table">3</a>
+            <a href="#table" aria-current="page">4</a>
+            <a href="#table">5</a>
+            <span>…</span>
+            <a href="#table">7</a>
+            <a href="#table" rel="next" title="Next page"><i class="icon i-chevron-right"></i></a>
+        </nav>
+    </footer>
+    <small>A plain <code>table</code> in <code>.scroll</code>, which keeps it at least <code>--table-min-width</code> wide and scrolls it sideways on a phone. Rows light up on hover and while a control inside has keyboard focus: tab to a checkbox.</small>
+</section>

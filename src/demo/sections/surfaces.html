@@ -1,0 +1,165 @@
+<section class="panel" id="surfaces">
+    <header>
+        <h2>Surfaces</h2>
+        <span class="note">.panel · .well · .card · details · header</span>
+    </header>
+    <div class="stack">
+        <div class="tiles" style="--tile-width: 220px">
+            <div class="stack tight">
+                <span class="label">.panel</span>
+                <div class="well demo">
+                    <section class="panel">
+                        <header>
+                            <h3>Panel title</h3>
+                            <button type="button" class="alt small">Action</button>
+                        </header>
+                        <p>Body.</p>
+                    </section>
+                </div>
+                <small>The primary surface, <b class="name" style="--name: var(--mtt-color-panel-name)"></b>. Each section of this page is one; its <code>header</code> holds a title and actions.</small>
+            </div>
+            <div class="stack tight">
+                <span class="label">.well</span>
+                <div class="well">Recessed content</div>
+                <small>Sunk into the panel, <b class="name" style="--name: var(--mtt-color-body-name)"></b>. Frames the specimens on this page.</small>
+            </div>
+            <div class="stack tight">
+                <span class="label">.card</span>
+                <div class="card">
+                    <header><h4>Card title</h4><span class="badge">Badge</span></header>
+                    <small>Nested surface, made to repeat.</small>
+                </div>
+                <small>Static: a <code>div.card</code></small>
+            </div>
+            <div class="stack tight">
+                <span class="label">a.card · interactive</span>
+                <a class="card" href="#surfaces">
+                    <header><h4>Linked card</h4><span class="badge signature">Badge</span></header>
+                    <small>Hover or tab to it.</small>
+                </a>
+                <small>The whole card is the link</small>
+            </div>
+        </div>
+        <span class="label">a.card · composed with .box, .cols, .hero, meter</span>
+        <div class="tiles">
+            <a class="card" href="#surfaces">
+                <header>
+                    <div class="box"><i class="icon i-globe"></i></div>
+                    <h3>Card one</h3>
+                    <span class="badge signature">Signature</span>
+                </header>
+                <div class="cols">
+                    <div class="stack tight"><span class="note">Figure A</span><strong class="hero">42</strong></div>
+                    <div class="stack tight"><span class="note">Figure B</span><strong class="hero">17</strong></div>
+                </div>
+                <div class="stack tight">
+                    <div class="row between small"><span>Meter</span><span>37 of 100</span></div>
+                    <div role="meter" aria-label="Meter of card one" aria-valuenow="37" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+            </a>
+            <a class="card" href="#surfaces">
+                <header>
+                    <div class="box"><i class="icon i-globe"></i></div>
+                    <h3>Card two</h3>
+                    <span class="badge signature">Signature</span>
+                </header>
+                <div class="cols">
+                    <div class="stack tight"><span class="note">Figure A</span><strong class="hero">9</strong></div>
+                    <div class="stack tight"><span class="note">Figure B</span><strong class="hero">4</strong></div>
+                </div>
+                <div class="stack tight">
+                    <div class="row between small"><span>Meter <code>.warning</code></span><span>84 of 100</span></div>
+                    <div class="warning" role="meter" aria-label="Meter of card two" aria-valuenow="84" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+            </a>
+            <a class="card" href="#surfaces">
+                <header>
+                    <div class="box"><i class="icon i-globe"></i></div>
+                    <h3>A long card title wraps</h3>
+                    <span class="badge priority">Priority</span>
+                </header>
+                <div class="cols">
+                    <div class="stack tight"><span class="note">Figure A</span><strong class="hero">0</strong></div>
+                    <div class="stack tight"><span class="note">Figure B</span><strong class="hero">0</strong></div>
+                </div>
+                <div class="row">
+                    <span class="tag">Tag</span>
+                    <span class="tag danger">Tag .danger</span>
+                </div>
+            </a>
+        </div>
+        <span class="label">.card.row · a list of records</span>
+        <ul class="stack tight">
+            <li class="card row">
+                <div class="row"><strong>Ida Lind</strong><small>ida@example.com</small></div>
+                <menu class="small">
+                    <li><button type="button" class="alt"><i class="icon i-edit"></i>Edit</button></li>
+                    <li><button type="button" class="ghost danger" title="Delete"><i class="icon i-trash"></i></button></li>
+                </menu>
+            </li>
+            <li class="card row">
+                <div class="row"><strong>Report for the third quarter, final revision</strong><small>PDF, 2.4 MB, added on Monday by a colleague from the finance team</small></div>
+                <menu class="small">
+                    <li><button type="button" class="alt"><i class="icon i-download"></i>Download</button></li>
+                    <li><button type="button" class="ghost danger" title="Delete"><i class="icon i-trash"></i></button></li>
+                </menu>
+            </li>
+            <li class="card row">
+                <div class="row"><strong>Invoice 1042</strong><small>Paid on 3 December</small></div>
+                <span class="badge success">€120.00</span>
+            </li>
+        </ul>
+        <small>The first child takes the room and wraps; the last sits at the end and drops under it where the card is narrow.</small>
+        <span class="label">.card.compact · tinted by --color</span>
+        <div class="tiles" style="--tile-width: 110px">
+            <a class="card compact" href="#surfaces" style="--color: var(--color-category-5)"><b>Rest</b><small>category 5</small></a>
+            <a class="card compact" href="#surfaces" style="--color: var(--color-category-3)"><b>Rest</b><small>category 3</small></a>
+            <a class="card compact" href="#surfaces" style="--color: var(--color-category-1)"><b>Rest</b><small>category 1</small></a>
+            <a class="card compact" href="#surfaces" style="--color: var(--color-category-7)"><b>Rest</b><small>category 7</small></a>
+            <a class="card compact hover" href="#surfaces" style="--color: var(--color-category-2)"><b>Hover</b><small>forced .hover</small></a>
+            <a class="card compact focus" href="#surfaces" style="--color: var(--color-category-8)"><b>Focus</b><small>forced .focus</small></a>
+            <a class="card compact quiet" href="#surfaces" style="--color: var(--color-category-12)"><b>Quiet</b><small>.quiet</small></a>
+            <a class="card compact quiet" href="#surfaces" style="--color: var(--color-category-15)"><b>Quiet</b><small>.quiet</small></a>
+        </div>
+        <small><code>a.card.compact</code> for dense spots such as calendar events; <code>.quiet</code> mutes past items.</small>
+        <span class="label">details · folded surface</span>
+        <div class="tiles" style="--tile-width: 220px">
+            <details>
+                <summary><h4>Bare details</h4></summary>
+                <small>A native <code>&lt;details&gt;</code>, no class.</small>
+            </details>
+            <details class="card" open>
+                <summary>
+                    <h4>details.card</h4>
+                    <span class="note">open</span>
+                </summary>
+                <small><code>summary</code> is laid out like a <code>header</code>; the chevron and the open and close motion are CSS only.</small>
+            </details>
+            <details class="well">
+                <summary><h4>details.well</h4></summary>
+                <small>Folded content in a well.</small>
+            </details>
+        </div>
+        <span class="label">header · title and actions</span>
+        <div class="tiles" style="--tile-width: 320px">
+            <div class="stack tight">
+                <header>
+                    <h3>Heading</h3>
+                    <span class="note">a note</span>
+                    <button type="button" class="alt small">Action</button>
+                </header>
+                <small><code>header</code>: heading first, the rest pushed to the end, wrapping when tight</small>
+            </div>
+            <div class="stack tight">
+                <header>
+                    <div class="title">
+                        <a class="button ghost" href="#surfaces" aria-label="Back"><i class="icon i-chevron-left"></i></a>
+                        <h3>Heading beside a back link</h3>
+                    </div>
+                    <button type="button" class="alt small">Action</button>
+                </header>
+                <small><code>header &gt; .title</code>: back button and heading stay together, actions drop below</small>
+            </div>
+        </div>
+    </div>
+</section>

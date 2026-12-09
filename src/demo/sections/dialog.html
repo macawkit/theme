@@ -1,0 +1,125 @@
+<section class="panel" id="dialog">
+    <header>
+        <h2>Dialog</h2>
+        <span class="note">dialog · form[method=dialog] · footer</span>
+    </header>
+    <div class="tiles" style="--tile-width: 420px">
+        <div class="stack tight">
+            <span class="label">dialog · pinned open inline</span>
+            <div class="well demo">
+                <dialog open aria-labelledby="dialog-inline-title">
+                    <form method="dialog">
+                        <header>
+                            <h3 id="dialog-inline-title">Dialog title</h3>
+                            <span class="badge warning">Badge</span>
+                        </header>
+                        <dl>
+                            <dt class="note">Key</dt>
+                            <dd>A value in a <code>dl</code></dd>
+
+                            <dt class="note">Long value</dt>
+                            <dd>a-very-long-unbroken-value.that-wraps-inside-the-dialog@subdomain.example.com</dd>
+
+                            <dt class="note">Tags</dt>
+                            <dd>
+                                <div class="row">
+                                    <span class="tag">Tag</span>
+                                    <span class="tag danger">Tag .danger</span>
+                                </div>
+                            </dd>
+                        </dl>
+                        <footer>
+                            <button type="button" class="ghost">Cancel</button>
+                            <button type="button" class="alt"><i class="icon i-check"></i>Confirm</button>
+                        </footer>
+                    </form>
+                </dialog>
+            </div>
+            <small><code>dialog[open]</code>, not modal, so it can sit in the page. Looks like a panel; its <code>footer</code> aligns actions to the end.</small>
+        </div>
+        <div class="stack tight">
+            <span class="label">Modal · commandfor</span>
+            <div class="row">
+                <button type="button" class="alt" commandfor="dialog-modal" command="show-modal">Open a modal</button>
+                <button type="button" class="alt" commandfor="dialog-tall" command="show-modal">Open a tall modal</button>
+                <button type="button" class="danger" commandfor="dialog-confirm" command="show-modal"><i class="icon i-trash"></i>Open a confirmation</button>
+            </div>
+            <small>Live: <code>button[commandfor][command=show-modal]</code> opens and <code>command=close</code> closes, no script of your own. On a tall dialog the body scrolls and the footer stays. <code>dialog[data-open]</code> opens as a modal on load (not shown, it would cover this page).</small>
+        </div>
+    </div>
+    <dialog id="dialog-modal" aria-labelledby="dialog-modal-title">
+        <form method="dialog">
+            <header><h3 id="dialog-modal-title">Modal dialog</h3></header>
+            <fieldset>
+                <label>
+                    Text input
+                    <input name="modal-text" value="Fields work as anywhere else">
+                </label>
+            </fieldset>
+            <footer>
+                <button type="button" class="ghost" commandfor="dialog-modal" command="close">Cancel</button>
+                <button>Submit closes it</button>
+            </footer>
+        </form>
+    </dialog>
+    <dialog id="dialog-tall" aria-labelledby="dialog-tall-title">
+        <form method="dialog">
+            <header><h3 id="dialog-tall-title">Tall modal dialog</h3></header>
+            <ol>
+                <li>Line 1 of a long body that scrolls while the footer stays pinned.</li>
+                <li>Line 2 of a long body that scrolls while the footer stays pinned.</li>
+                <li>Line 3 of a long body that scrolls while the footer stays pinned.</li>
+                <li>Line 4 of a long body that scrolls while the footer stays pinned.</li>
+                <li>Line 5 of a long body that scrolls while the footer stays pinned.</li>
+                <li>Line 6 of a long body that scrolls while the footer stays pinned.</li>
+                <li>Line 7 of a long body that scrolls while the footer stays pinned.</li>
+                <li>Line 8 of a long body that scrolls while the footer stays pinned.</li>
+                <li>Line 9 of a long body that scrolls while the footer stays pinned.</li>
+                <li>Line 10 of a long body that scrolls while the footer stays pinned.</li>
+                <li>Line 11 of a long body that scrolls while the footer stays pinned.</li>
+                <li>Line 12 of a long body that scrolls while the footer stays pinned.</li>
+                <li>Line 13 of a long body that scrolls while the footer stays pinned.</li>
+                <li>Line 14 of a long body that scrolls while the footer stays pinned.</li>
+                <li>Line 15 of a long body that scrolls while the footer stays pinned.</li>
+                <li>Line 16 of a long body that scrolls while the footer stays pinned.</li>
+                <li>Line 17 of a long body that scrolls while the footer stays pinned.</li>
+                <li>Line 18 of a long body that scrolls while the footer stays pinned.</li>
+                <li>Line 19 of a long body that scrolls while the footer stays pinned.</li>
+                <li>Line 20 of a long body that scrolls while the footer stays pinned.</li>
+                <li>Line 21 of a long body that scrolls while the footer stays pinned.</li>
+                <li>Line 22 of a long body that scrolls while the footer stays pinned.</li>
+                <li>Line 23 of a long body that scrolls while the footer stays pinned.</li>
+                <li>Line 24 of a long body that scrolls while the footer stays pinned.</li>
+                <li>Line 25 of a long body that scrolls while the footer stays pinned.</li>
+                <li>Line 26 of a long body that scrolls while the footer stays pinned.</li>
+                <li>Line 27 of a long body that scrolls while the footer stays pinned.</li>
+                <li>Line 28 of a long body that scrolls while the footer stays pinned.</li>
+                <li>Line 29 of a long body that scrolls while the footer stays pinned.</li>
+                <li>Line 30 of a long body that scrolls while the footer stays pinned.</li>
+                <li>Line 31 of a long body that scrolls while the footer stays pinned.</li>
+                <li>Line 32 of a long body that scrolls while the footer stays pinned.</li>
+                <li>Line 33 of a long body that scrolls while the footer stays pinned.</li>
+                <li>Line 34 of a long body that scrolls while the footer stays pinned.</li>
+                <li>Line 35 of a long body that scrolls while the footer stays pinned.</li>
+                <li>Line 36 of a long body that scrolls while the footer stays pinned.</li>
+                <li>Line 37 of a long body that scrolls while the footer stays pinned.</li>
+                <li>Line 38 of a long body that scrolls while the footer stays pinned.</li>
+                <li>Line 39 of a long body that scrolls while the footer stays pinned.</li>
+                <li>Line 40 of a long body that scrolls while the footer stays pinned.</li>
+            </ol>
+            <footer>
+                <button type="button" class="ghost" commandfor="dialog-tall" command="close">Close</button>
+            </footer>
+        </form>
+    </dialog>
+    <dialog id="dialog-confirm" aria-labelledby="dialog-confirm-title">
+        <form method="dialog">
+            <header><h3 id="dialog-confirm-title">Confirmation</h3></header>
+            <p>A short message and two actions, the destructive one <code>.danger</code>.</p>
+            <footer>
+                <button type="button" class="ghost" commandfor="dialog-confirm" command="close">Cancel</button>
+                <button class="danger">Delete</button>
+            </footer>
+        </form>
+    </dialog>
+</section>

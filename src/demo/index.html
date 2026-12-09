@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@macawkit/theme</title>
+    <link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="geometry/shell.css">
+    <link rel="stylesheet" href="palette/hyacinth.css">
+    <script src="demo/look.js"></script>
+    <link rel="stylesheet" href="icon.css">
+    <link rel="stylesheet" href="demo/demo.css">
+    <!-- built into dist/ as index.html, next to what it links, with a section from sections/ at each include and the sidebar links made from them (npm run build, or npm run watch while you work) -->
+    <script src="index.js" defer></script>
+</head>
+<body>
+<div class="app numbered">
+    <header class="mobile">
+        <button type="button" class="ghost small" popovertarget="nav" aria-label="Menu"><i class="icon i-menu" aria-hidden="true"></i></button>
+        <strong>@macawkit/theme</strong>
+    </header>
+    <aside id="nav" popover>
+        <button type="button" class="ghost small" popovertarget="nav" popovertargetaction="hide" aria-label="Close menu"><i class="icon i-x" aria-hidden="true"></i></button>
+        <strong>@macawkit/theme</strong>
+        <form id="look">
+            <fieldset>
+                <label>
+                    Geometry
+                    <input role="combobox" aria-controls="geometries" aria-expanded="false" inputmode="none" value="Shell">
+                </label>
+                <ul role="listbox" id="geometries" aria-label="Geometry" popover="manual">
+                    <li role="option" id="geometry-shell" data-geometry="shell" data-value="Shell" aria-current="true"><span>Shell</span><small>sharp</small></li>
+                    <li role="option" id="geometry-candy" data-geometry="candy" data-value="Candy"><span>Candy</span><small>round</small></li>
+                </ul>
+                <label>
+                    Palette
+                    <input role="combobox" aria-controls="palettes" aria-expanded="false" inputmode="none" value="Hyacinth">
+                </label>
+                <!-- by kind, then by name -->
+                <ul role="listbox" id="palettes" aria-label="Palette" popover="manual">
+                    <li role="presentation">Dark</li>
+                    <li role="option" id="palette-hyacinth" data-palette="hyacinth" aria-current="true">Hyacinth</li>
+                    <li role="option" id="palette-mulberry" data-palette="mulberry">Mulberry</li>
+                    <li role="option" id="palette-tempest" data-palette="tempest">Tempest</li>
+                    <li role="presentation">Light</li>
+                    <li role="option" id="palette-cream" data-palette="cream">Cream</li>
+                    <li role="option" id="palette-glacier" data-palette="glacier">Glacier</li>
+                    <li role="option" id="palette-sunset" data-palette="sunset">Sunset</li>
+                </ul>
+            </fieldset>
+        </form>
+        <nav aria-label="Sections">
+            <ol>
+                <!-- include nav -->
+            </ol>
+        </nav>
+    </aside>
+
+    <main class="page">
+        <header class="sticky">
+            <h1 id="look-name">Shell on Hyacinth</h1>
+            <div class="row">
+                <code>npm install @macawkit/theme</code>
+                <a class="button alt small" href="https://github.com/macawkit/theme">GitHub</a>
+            </div>
+        </header>
+        <p>A small CSS kit for interface chrome. Every specimen below is captioned with the component it shows and the class or attribute that makes it. <span class="tag priority">forced</span> marks a state pinned for display with <code>.hover</code>, <code>.focus</code> or <code>.active</code>; everything else is live, so hover it, tab to it, click it.</p>
+
+        <!-- include sections/palette.html -->
+
+        <!-- include sections/layout.html -->
+
+        <!-- include sections/surfaces.html -->
+
+        <div class="tiles" style="--tile-width: 480px">
+            <!-- include sections/alerts.html -->
+
+            <!-- include sections/empty.html -->
+        </div>
+
+        <!-- include sections/buttons.html -->
+
+        <!-- include sections/menus.html -->
+
+        <div class="tiles" style="--tile-width: 480px">
+            <!-- include sections/navigation.html -->
+
+            <div class="stack">
+                <!-- include sections/tabs.html -->
+
+                <!-- include sections/markers.html -->
+            </div>
+        </div>
+
+        <!-- include sections/icons.html -->
+
+        <!-- include sections/type.html -->
+
+        <!-- include sections/data.html -->
+
+        <!-- include sections/tones.html -->
+
+        <!-- include sections/forms.html -->
+
+        <!-- include sections/combobox.html -->
+
+        <div class="tiles" style="--tile-width: 480px">
+            <!-- include sections/listbox.html -->
+
+            <!-- include sections/swatches.html -->
+        </div>
+
+        <!-- include sections/table.html -->
+
+        <!-- include sections/grid.html -->
+
+        <!-- include sections/dialog.html -->
+    </main>
+    <footer>
+        <small>0.5.6 · MIT · <a href="https://github.com/macawkit/theme">Source</a><br><code>.app &gt; footer</code></small>
+    </footer>
+</div>
+<script>
+    // Sidebar geometry/palette pickers: apply immediately and sync to query params
+    const form = document.getElementById('look');
+    const kinds = {
+        geometry: [...document.querySelectorAll('#geometries [role=option]')],
+        palette: [...document.querySelectorAll('#palettes [role=option]')]
+    };
+    const field = kind => form.querySelector(`[aria-controls=${kinds[kind][0].parentElement.id}]`);
+    const title = option => option.dataset.value ?? option.textContent.trim();
+    const current = kind => kinds[kind].find(option => title(option) === field(kind).value) ?? kinds[kind][0];
+
+    for (const kind of Object.keys(kinds)) {
+        const picked = kinds[kind].find(option => option.dataset[kind] === look.get(kind));
+        if (picked)
+            field(kind).value = title(picked);
+    }
+
+    // Update page headings and document title for the active geometry/palette pair
+    function name () {
+        const geometry = title(current('geometry'));
+        const palette = title(current('palette'));
+        document.getElementById('look-name').textContent = `${geometry} on ${palette}`;
+        document.getElementById('palette-name').textContent = palette;
+        document.title = `${geometry} on ${palette} · @macawkit/theme`;
+    }
+
+    function apply () {
+        const query = new URLSearchParams();
+        for (const kind of Object.keys(kinds)) {
+            const value = current(kind).dataset[kind];
+            wear(kind, value);
+            query.set(kind, value);
+        }
+        history.replaceState(null, '', `?${query}${location.hash}`);
+        name();
+    }
+
+    // Fall back to defaults when query params name an unknown geometry or palette
+    if (look.has('geometry') || look.has('palette'))
+        apply();
+    else
+        name();
+
+    form.addEventListener('change', apply);
+
+    // Scrollspy: mark the sidebar link for whichever section has the most visible height
+    const links = new Map([...document.querySelector('.app').querySelectorAll(':scope > aside nav a')].map(link => [link.hash.slice(1), link]));
+    const seen = new Map();
+    const spy = new IntersectionObserver(entries => {
+        for (const entry of entries)
+            seen.set(entry.target.id, entry.intersectionRatio * entry.target.offsetHeight);
+
+        let best = null;
+        for (const [id, amount] of seen)
+            if (amount > 0 && (!best || amount > seen.get(best)))
+                best = id;
+
+        if (best)
+            for (const [id, link] of links)
+                if (id === best)
+                    link.setAttribute('aria-current', 'true');
+                else
+                    link.removeAttribute('aria-current');
+    }, { threshold: [0, 0.1, 0.25, 0.5, 0.75, 1] });
+
+    for (const id of links.keys()) {
+        const section = document.getElementById(id);
+        if (section)
+            spy.observe(section);
+    }
+</script>
+</body>
+</html>

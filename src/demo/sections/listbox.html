@@ -1,0 +1,74 @@
+<section class="panel" id="listbox">
+    <header>
+        <h2>Listbox</h2>
+        <span class="note">[role=listbox] · [role=option]</span>
+    </header>
+    <div class="stack">
+        <div class="stack tight">
+            <span class="label">Option states · pinned open</span>
+            <ul role="listbox" class="focus" aria-label="Option states">
+                <li role="presentation">Heading · role=presentation</li>
+                <li role="option"><span>Rest</span><small>hover me</small></li>
+                <li role="option" class="hover"><span>Hover</span><small>forced .hover</small></li>
+                <li role="option" aria-selected="true"><span>Selected</span><small>aria-selected</small></li>
+                <li role="option" aria-current="true"><span>Current</span><small>aria-current</small></li>
+                <li role="option" class="focus"><span>Cursor</span><small>forced .focus</small></li>
+                <li role="option"><span>A <mark>match</mark> while filtering</span><small>mark</small></li>
+                <li role="option" aria-disabled="true"><span>Disabled option</span><small>aria-disabled</small></li>
+            </ul>
+            <small>The same list a combobox opens, minus <code>popover</code>. The listbox wears <code>.focus</code> too, since the cursor only shows while its listbox has keyboard focus.</small>
+        </div>
+        <div class="stack tight">
+            <span class="label">Listbox · ul, live</span>
+            <ul role="listbox" id="list-live" tabindex="0" aria-label="Live listbox" aria-activedescendant="list-live-2">
+                <li role="option" id="list-live-1" aria-selected="true"><span>Option one</span></li>
+                <li role="option" id="list-live-2" class="focus"><span>Option two</span></li>
+                <li role="option" id="list-live-3"><span>Option three</span></li>
+                <li role="option" id="list-live-4"><span>Option four</span></li>
+            </ul>
+            <small>Tab here, then ↑ ↓ and Enter; option one starts selected. Your script owns keys and selection (this page has a dozen lines for it): the cursor is <code>.focus</code> on the <code>aria-activedescendant</code> option.</small>
+        </div>
+        <div class="stack tight">
+            <span class="label">Listbox · table rows, live</span>
+            <div class="scroll">
+                <table role="listbox" id="rows-live" tabindex="0" aria-label="Live table listbox" aria-activedescendant="rows-live-1">
+                    <tbody>
+                        <tr role="option" id="rows-live-1" class="focus"><td>Row one</td><td><span class="badge success">Badge</span></td><td class="num">1,024</td></tr>
+                        <tr role="option" id="rows-live-2" aria-selected="true"><td>Row two</td><td><span class="badge">Badge</span></td><td class="num">512</td></tr>
+                        <tr role="option" id="rows-live-3"><td>Row three</td><td><span class="badge warning">Badge</span></td><td class="num">64</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <small><code>table[role=listbox]</code> with <code>tr[role=option]</code>: options that keep their columns</small>
+        </div>
+    </div>
+</section>
+<script>
+    // The live listboxes in the Listbox section: a consumer's script owns the keys and the selection
+    for (const list of document.querySelectorAll('#listbox [role=listbox][tabindex]')) {
+        const options = [...list.querySelectorAll('[role=option]')];
+        const select = option => options.forEach(other => other.setAttribute('aria-selected', String(other === option)));
+        const move = option => {
+            options.forEach(other => other.classList.toggle('focus', other === option));
+            list.setAttribute('aria-activedescendant', option.id);
+        };
+        list.addEventListener('click', event => {
+            const option = event.target.closest('[role=option]');
+            if (option) {
+                move(option);
+                select(option);
+            }
+        });
+        list.addEventListener('keydown', event => {
+            const at = options.findIndex(option => option.classList.contains('focus'));
+            const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+            if (step)
+                move(options[Math.max(0, Math.min(options.length - 1, at + step))]);
+            else if (event.key === 'Enter' || event.key === ' ')
+                select(options[at]);
+            else
+                return;
+            event.preventDefault();
+        });
+    }
+</script>

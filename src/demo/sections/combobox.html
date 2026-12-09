@@ -1,0 +1,175 @@
+<section class="panel" id="combobox">
+    <header>
+        <h2>Combobox</h2>
+        <span class="note">input[role=combobox] + [role=listbox][popover]</span>
+    </header>
+    <form class="stack" action="#combobox" onsubmit="event.preventDefault()">
+        <fieldset class="tiles" style="--tile-width: 240px">
+            <label>
+                Combobox · free text
+                <input role="combobox" aria-controls="cb-free" aria-expanded="false" aria-autocomplete="list" autocomplete="off" placeholder="Type to filter, or anything else">
+                <small>No hidden input: submits its own text, custom values allowed</small>
+            </label>
+            <ul role="listbox" id="cb-free" aria-label="Free text" popover="manual">
+                <li role="presentation">Citrus · role=presentation</li>
+                <li role="option" id="cb-free-lemon"><span>Lemon</span><small>trailing small</small></li>
+                <li role="option" id="cb-free-lime"><span>Lime</span></li>
+                <li role="option" id="cb-free-orange"><span>Orange</span></li>
+                <li role="presentation">Berries</li>
+                <li role="option" id="cb-free-blueberry"><span>Blueberry</span></li>
+                <li role="option" id="cb-free-raspberry"><span>Raspberry</span></li>
+                <li role="option" id="cb-free-strawberry"><span>Strawberry</span></li>
+            </ul>
+            <label>
+                Combobox · single choice
+                <input role="combobox" aria-controls="zones" aria-expanded="false" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="City or abbreviation…" value="Europe / Berlin">
+                <input type="hidden" name="zone" value="Europe/Berlin">
+                <small>Trailing <code>input[type=hidden]</code> posts <code>data-value</code>, only listed options · <code>data-find</code>: try cet</small>
+            </label>
+            <ul role="listbox" id="zones" aria-label="Time zone" popover="manual" data-empty="No matches">
+                <li role="presentation">Africa</li>
+                <li role="option" id="tz-africa-cairo" data-value="Africa/Cairo" data-label="Africa / Cairo" data-find="eet egypt"><span>Cairo</span><small>+02:00</small></li>
+                <li role="option" id="tz-africa-johannesburg" data-value="Africa/Johannesburg" data-label="Africa / Johannesburg" data-find="sast south africa"><span>Johannesburg</span><small>+02:00</small></li>
+                <li role="option" id="tz-africa-lagos" data-value="Africa/Lagos" data-label="Africa / Lagos" data-find="wat nigeria"><span>Lagos</span><small>+01:00</small></li>
+                <li role="option" id="tz-africa-nairobi" data-value="Africa/Nairobi" data-label="Africa / Nairobi" data-find="eat kenya"><span>Nairobi</span><small>+03:00</small></li>
+                <li role="presentation">America</li>
+                <li role="option" id="tz-america-anchorage" data-value="America/Anchorage" data-label="America / Anchorage" data-find="akst alaska"><span>Anchorage</span><small>−09:00</small></li>
+                <li role="option" id="tz-america-chicago" data-value="America/Chicago" data-label="America / Chicago" data-find="cst usa"><span>Chicago</span><small>−06:00</small></li>
+                <li role="option" id="tz-america-denver" data-value="America/Denver" data-label="America / Denver" data-find="mst usa"><span>Denver</span><small>−07:00</small></li>
+                <li role="option" id="tz-america-los-angeles" data-value="America/Los_Angeles" data-label="America / Los Angeles" data-find="pst usa"><span>Los Angeles</span><small>−08:00</small></li>
+                <li role="option" id="tz-america-mexico-city" data-value="America/Mexico_City" data-label="America / Mexico City" data-find="cst mexico"><span>Mexico City</span><small>−06:00</small></li>
+                <li role="option" id="tz-america-new-york" data-value="America/New_York" data-label="America / New York" data-find="est usa"><span>New York</span><small>−05:00</small></li>
+                <li role="option" id="tz-america-sao-paulo" data-value="America/Sao_Paulo" data-label="America / São Paulo" data-find="brt brazil sao paulo"><span>São Paulo</span><small>−03:00</small></li>
+                <li role="option" id="tz-america-toronto" data-value="America/Toronto" data-label="America / Toronto" data-find="est canada"><span>Toronto</span><small>−05:00</small></li>
+                <li role="presentation">Antarctica</li>
+                <li role="option" id="tz-antarctica-mcmurdo" data-value="Antarctica/McMurdo" data-label="Antarctica / McMurdo" data-find="nzdt"><span>McMurdo</span><small>+13:00</small></li>
+                <li role="option" id="tz-antarctica-troll" data-value="Antarctica/Troll" data-label="Antarctica / Troll" data-find="norway"><span>Troll</span><small>+00:00</small></li>
+                <li role="presentation">Asia</li>
+                <li role="option" id="tz-asia-bangkok" data-value="Asia/Bangkok" data-label="Asia / Bangkok" data-find="ict thailand"><span>Bangkok</span><small>+07:00</small></li>
+                <li role="option" id="tz-asia-dubai" data-value="Asia/Dubai" data-label="Asia / Dubai" data-find="gst emirates"><span>Dubai</span><small>+04:00</small></li>
+                <li role="option" id="tz-asia-hong-kong" data-value="Asia/Hong_Kong" data-label="Asia / Hong Kong" data-find="hkt"><span>Hong Kong</span><small>+08:00</small></li>
+                <li role="option" id="tz-asia-jakarta" data-value="Asia/Jakarta" data-label="Asia / Jakarta" data-find="wib indonesia"><span>Jakarta</span><small>+07:00</small></li>
+                <li role="option" id="tz-asia-kolkata" data-value="Asia/Kolkata" data-label="Asia / Kolkata" data-find="ist india"><span>Kolkata</span><small>+05:30</small></li>
+                <li role="option" id="tz-asia-seoul" data-value="Asia/Seoul" data-label="Asia / Seoul" data-find="kst korea"><span>Seoul</span><small>+09:00</small></li>
+                <li role="option" id="tz-asia-shanghai" data-value="Asia/Shanghai" data-label="Asia / Shanghai" data-find="cst china"><span>Shanghai</span><small>+08:00</small></li>
+                <li role="option" id="tz-asia-singapore" data-value="Asia/Singapore" data-label="Asia / Singapore" data-find="sgt"><span>Singapore</span><small>+08:00</small></li>
+                <li role="option" id="tz-asia-tokyo" data-value="Asia/Tokyo" data-label="Asia / Tokyo" data-find="jst japan"><span>Tokyo</span><small>+09:00</small></li>
+                <li role="presentation">Atlantic</li>
+                <li role="option" id="tz-atlantic-azores" data-value="Atlantic/Azores" data-label="Atlantic / Azores" data-find="azot portugal"><span>Azores</span><small>−01:00</small></li>
+                <li role="option" id="tz-atlantic-reykjavik" data-value="Atlantic/Reykjavik" data-label="Atlantic / Reykjavik" data-find="gmt iceland"><span>Reykjavik</span><small>+00:00</small></li>
+                <li role="presentation">Australia</li>
+                <li role="option" id="tz-australia-adelaide" data-value="Australia/Adelaide" data-label="Australia / Adelaide" data-find="acdt"><span>Adelaide</span><small>+10:30</small></li>
+                <li role="option" id="tz-australia-brisbane" data-value="Australia/Brisbane" data-label="Australia / Brisbane" data-find="aest"><span>Brisbane</span><small>+10:00</small></li>
+                <li role="option" id="tz-australia-perth" data-value="Australia/Perth" data-label="Australia / Perth" data-find="awst"><span>Perth</span><small>+08:00</small></li>
+                <li role="option" id="tz-australia-sydney" data-value="Australia/Sydney" data-label="Australia / Sydney" data-find="aedt"><span>Sydney</span><small>+11:00</small></li>
+                <li role="presentation">Europe</li>
+                <li role="option" id="tz-europe-athens" data-value="Europe/Athens" data-label="Europe / Athens" data-find="eet greece"><span>Athens</span><small>+02:00</small></li>
+                <li role="option" id="tz-europe-berlin" data-value="Europe/Berlin" data-label="Europe / Berlin" data-find="cet germany" aria-current="true"><span>Berlin</span><small>+01:00</small></li>
+                <li role="option" id="tz-europe-kyiv" data-value="Europe/Kyiv" data-label="Europe / Kyiv" data-find="eet ukraine kiev"><span>Kyiv</span><small>+02:00</small></li>
+                <li role="option" id="tz-europe-lisbon" data-value="Europe/Lisbon" data-label="Europe / Lisbon" data-find="wet portugal"><span>Lisbon</span><small>+00:00</small></li>
+                <li role="option" id="tz-europe-london" data-value="Europe/London" data-label="Europe / London" data-find="gmt uk britain"><span>London</span><small>+00:00</small></li>
+                <li role="option" id="tz-europe-madrid" data-value="Europe/Madrid" data-label="Europe / Madrid" data-find="cet spain"><span>Madrid</span><small>+01:00</small></li>
+                <li role="option" id="tz-europe-moscow" data-value="Europe/Moscow" data-label="Europe / Moscow" data-find="msk russia"><span>Moscow</span><small>+03:00</small></li>
+                <li role="option" id="tz-europe-paris" data-value="Europe/Paris" data-label="Europe / Paris" data-find="cet france"><span>Paris</span><small>+01:00</small></li>
+                <li role="option" id="tz-europe-rome" data-value="Europe/Rome" data-label="Europe / Rome" data-find="cet italy"><span>Rome</span><small>+01:00</small></li>
+                <li role="option" id="tz-europe-warsaw" data-value="Europe/Warsaw" data-label="Europe / Warsaw" data-find="cet poland"><span>Warsaw</span><small>+01:00</small></li>
+                <li role="presentation">Indian</li>
+                <li role="option" id="tz-indian-maldives" data-value="Indian/Maldives" data-label="Indian / Maldives" data-find="mvt"><span>Maldives</span><small>+05:00</small></li>
+                <li role="option" id="tz-indian-mauritius" data-value="Indian/Mauritius" data-label="Indian / Mauritius" data-find="mut"><span>Mauritius</span><small>+04:00</small></li>
+                <li role="presentation">Pacific</li>
+                <li role="option" id="tz-pacific-auckland" data-value="Pacific/Auckland" data-label="Pacific / Auckland" data-find="nzdt new zealand"><span>Auckland</span><small>+13:00</small></li>
+                <li role="option" id="tz-pacific-fiji" data-value="Pacific/Fiji" data-label="Pacific / Fiji" data-find="fjt"><span>Fiji</span><small>+12:00</small></li>
+                <li role="option" id="tz-pacific-honolulu" data-value="Pacific/Honolulu" data-label="Pacific / Honolulu" data-find="hst hawaii"><span>Honolulu</span><small>−10:00</small></li>
+                <li role="presentation">Universal</li>
+                <li role="option" id="tz-utc" data-value="UTC" data-label="UTC" data-find="gmt zulu"><span>UTC</span><small>+00:00</small></li>
+            </ul>
+            <label>
+                Combobox · dropdown
+                <input role="combobox" aria-controls="cb-dropdown" aria-expanded="false" value="Ascending" inputmode="none" required>
+                <small><code>inputmode="none"</code> · no typing, a letter jumps to its option</small>
+            </label>
+            <ul role="listbox" id="cb-dropdown" aria-label="Dropdown" popover="manual">
+                <li role="option" id="cb-dropdown-asc" aria-current="true">Ascending</li>
+                <li role="option" id="cb-dropdown-desc">Descending</li>
+                <li role="option" id="cb-dropdown-manual">Manual</li>
+                <li role="option" id="cb-dropdown-random" aria-disabled="true">Random · aria-disabled</li>
+            </ul>
+            <label>
+                select[data-dropdown]
+                <select name="from-select" data-dropdown required>
+                    <option value="">Choose…</option>
+                    <optgroup label="Group one · optgroup">
+                        <option value="1">Option one</option>
+                        <option value="2">Option two</option>
+                    </optgroup>
+                    <optgroup label="Group two">
+                        <option value="3">Third option</option>
+                        <option value="4" disabled>Disabled option</option>
+                    </optgroup>
+                </select>
+                <small>A native <code>select</code> turned into a dropdown; it stays, hidden, as the value</small>
+            </label>
+            <label>
+                Combobox · multi-select
+                <input role="combobox" aria-controls="cb-multi" aria-expanded="false" inputmode="none" placeholder="None" data-clear>
+                <small><code>aria-multiselectable="true"</code>, a checkbox per option · <code>data-clear</code></small>
+            </label>
+            <ul role="listbox" id="cb-multi" aria-label="Multi-select" aria-multiselectable="true" popover="manual">
+                <li role="option" id="cb-multi-mon"><input type="checkbox" name="day" value="mon" checked>Monday</li>
+                <li role="option" id="cb-multi-tue"><input type="checkbox" name="day" value="tue" checked>Tuesday</li>
+                <li role="option" id="cb-multi-wed"><input type="checkbox" name="day" value="wed">Wednesday</li>
+                <li role="option" id="cb-multi-thu"><input type="checkbox" name="day" value="thu">Thursday</li>
+                <li role="option" id="cb-multi-fri" aria-disabled="true"><input type="checkbox" name="day" value="fri" disabled>Friday · aria-disabled</li>
+            </ul>
+            <label>
+                Combobox · multi-select, filtered
+                <input role="combobox" aria-controls="cb-multi-find" aria-expanded="false" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Type to filter…">
+                <small>Typing filters and marks matches · <code>data-empty</code>: try zz</small>
+            </label>
+            <ul role="listbox" id="cb-multi-find" aria-label="Multi-select, filtered" aria-multiselectable="true" popover="manual" data-empty="No matches · data-empty">
+                <li role="presentation">Warm</li>
+                <li role="option" id="cb-find-red"><input type="checkbox" name="hue" value="red" checked>Red</li>
+                <li role="option" id="cb-find-orange"><input type="checkbox" name="hue" value="orange">Orange</li>
+                <li role="option" id="cb-find-yellow" data-label="Yellow"><input type="checkbox" name="hue" value="yellow"><span>Yellow</span><small>data-label</small></li>
+                <li role="presentation">Cool</li>
+                <li role="option" id="cb-find-green"><input type="checkbox" name="hue" value="green" checked>Green</li>
+                <li role="option" id="cb-find-blue"><input type="checkbox" name="hue" value="blue">Blue</li>
+                <li role="option" id="cb-find-violet" data-label="Violet"><input type="checkbox" name="hue" value="violet"><span>Violet</span><small>data-label</small></li>
+            </ul>
+            <label>
+                Combobox · .swatch options
+                <input role="combobox" inputmode="none" aria-controls="cb-swatch" aria-expanded="false" autocomplete="off" placeholder="None" data-clear>
+                <input type="hidden" name="swatch-option" value="3">
+                <small>The chosen option's leading <code>.swatch</code> is mirrored in the field · <code>data-clear</code></small>
+            </label>
+            <ul role="listbox" id="cb-swatch" aria-label="Swatch options" popover="manual">
+                <li role="option" id="cb-swatch-1" data-value="1"><span class="swatch" aria-hidden="true" style="--color: var(--color-category-1)"></span>Category one</li>
+                <li role="option" id="cb-swatch-3" data-value="3"><span class="swatch" aria-hidden="true" style="--color: var(--color-category-3)"></span>Category three</li>
+                <li role="option" id="cb-swatch-5" data-value="5"><span class="swatch" aria-hidden="true" style="--color: var(--color-category-5)"></span>Category five</li>
+                <li role="option" id="cb-swatch-7" data-value="7"><span class="swatch" aria-hidden="true" style="--color: var(--color-category-7)"></span>Category seven</li>
+                <li role="option" id="cb-swatch-8" data-value="8"><span class="swatch" aria-hidden="true" style="--color: var(--color-category-8)"></span>Category eight</li>
+            </ul>
+            <label>
+                Combobox · icon options
+                <input role="combobox" inputmode="none" aria-controls="cb-icon" aria-expanded="false" autocomplete="off" placeholder="Choose…">
+                <input type="hidden" name="icon-option" value="mail">
+                <small>A leading <code>i.icon</code> is mirrored the same way · <code>data-value=""</code> resets</small>
+            </label>
+            <ul role="listbox" id="cb-icon" aria-label="Icon options" popover="manual">
+                <li role="option" id="cb-icon-none" data-value="">No icon · data-value=""</li>
+                <li role="option" id="cb-icon-mail" data-value="mail"><i class="icon i-mail"></i>Mail</li>
+                <li role="option" id="cb-icon-phone" data-value="phone"><i class="icon i-phone"></i>Phone</li>
+                <li role="option" id="cb-icon-globe" data-value="globe"><i class="icon i-globe"></i>Globe</li>
+            </ul>
+            <label>
+                Combobox · disabled
+                <input role="combobox" aria-controls="cb-disabled" aria-expanded="false" inputmode="none" value="Option one" disabled>
+                <small><code>disabled</code></small>
+            </label>
+            <ul role="listbox" id="cb-disabled" aria-label="Disabled" popover="manual">
+                <li role="option" id="cb-disabled-1">Option one</li>
+            </ul>
+        </fieldset>
+        <small>All live: click a field or press ↓. The Geometry and Palette pickers in the sidebar are dropdown comboboxes too. Option states are pinned open in <a href="#listbox">Listbox</a>.</small>
+    </form>
+</section>

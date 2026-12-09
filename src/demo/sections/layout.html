@@ -1,0 +1,149 @@
+<section class="panel" id="layout">
+    <header>
+        <h2>Layout</h2>
+        <span class="note">.app · .page · .center · utilities</span>
+    </header>
+    <div class="stack">
+        <small>This page is an <code>.app.numbered</code>: <code>header.mobile</code> (phone only), <code>aside[popover]</code> (sidebar, a drawer below 600px), <code>main.page</code> (scrolls on its own) and <code>footer</code>. Its heading is a <code>header.sticky</code>.</small>
+        <div class="tiles" style="--tile-width: 480px">
+            <div class="stack tight">
+                <span class="label">.app · top bar, sidebar, main, footer</span>
+                <div class="well demo" style="padding: 0; overflow: hidden">
+                    <div class="app">
+                        <header>
+                            <strong>App name</strong>
+                            <nav aria-label="Site bar">
+                                <menu>
+                                    <li><a href="#layout" aria-current="page">Current</a></li>
+                                    <li>
+                                        <button type="button" popovertarget="bar-one">Dropdown</button>
+                                        <menu popover id="bar-one" aria-label="Dropdown">
+                                            <li role="presentation">Group heading</li>
+                                            <li><a href="#layout">Link item</a></li>
+                                            <li>
+                                                <button type="button">Submenu</button>
+                                                <menu>
+                                                    <li><a href="#layout">Link item</a></li>
+                                                    <li>
+                                                        <button type="button">Deeper submenu</button>
+                                                        <menu>
+                                                            <li><a href="#layout">Link one</a></li>
+                                                            <li><a href="#layout">Link two</a></li>
+                                                        </menu>
+                                                    </li>
+                                                </menu>
+                                            </li>
+                                            <li role="separator"></li>
+                                            <li><a href="#layout">After a separator</a></li>
+                                        </menu>
+                                    </li>
+                                    <li>
+                                        <button type="button" popovertarget="bar-two">Dropdown two</button>
+                                        <menu popover id="bar-two" aria-label="Dropdown two">
+                                            <li><a href="#layout">Link one</a></li>
+                                            <li><a href="#layout">Link two</a></li>
+                                        </menu>
+                                    </li>
+                                </menu>
+                            </nav>
+                            <button class="alt" title="Icon button in the bar"><i class="icon i-user"></i></button>
+                        </header>
+                        <aside>
+                            <nav class="numbered" aria-label="Sidebar specimen">
+                                <ul>
+                                    <li><a href="#layout" aria-current="true">Current<small>12</small></a></li>
+                                    <li><a href="#layout">Link</a></li>
+                                    <li><a href="#layout" title="A long label that truncates"><span>A long label that truncates</span><small>3</small></a></li>
+                                </ul>
+                            </nav>
+                            <small>Last child, pinned low</small>
+                        </aside>
+                        <main>
+                            <header><h3>Main area</h3></header>
+                            <p>The sibling after <code>aside</code>.</p>
+                        </main>
+                        <footer><small><code>.app &gt; footer</code></small></footer>
+                    </div>
+                </div>
+                <small><code>.app &gt; header</code> spans both columns; <code>nav &gt; menu</code> in it is a site bar with dropdowns. <code>aside</code> without <code>popover</code> stays inline (a strip on phones). <code>nav.numbered</code> counts links on Shell; a link's trailing <code>small</code> is a count, a <code>span</code> label truncates.</small>
+            </div>
+            <div class="stack tight">
+                <span class="label">.center · single-panel page</span>
+                <div class="well demo">
+                    <div class="center">
+                        <form class="panel" onsubmit="event.preventDefault()">
+                            <header><h3>Sign in</h3></header>
+                            <fieldset>
+                                <label>
+                                    Email
+                                    <input type="email" value="name@example.com" autocomplete="off">
+                                </label>
+                                <label>
+                                    Password
+                                    <input type="password" value="password" autocomplete="off">
+                                </label>
+                            </fieldset>
+                            <footer>
+                                <button type="button"><i class="icon i-lock"></i>Sign in</button>
+                            </footer>
+                        </form>
+                    </div>
+                </div>
+                <small><code>main.center &gt; .panel</code> centers one dialog-width panel in the viewport: a sign-in, a confirmation, an error.</small>
+            </div>
+        </div>
+        <span class="label">Layout utilities</span>
+        <div class="tiles" style="--tile-width: 220px">
+            <div class="stack tight">
+                <code>.stack</code>
+                <div class="well stack"><div class="box">1</div><div class="box">2</div><div class="box">3</div></div>
+                <small>Column, gap <code>--margin</code></small>
+            </div>
+            <div class="stack tight">
+                <code>.stack.tight</code>
+                <div class="well stack tight"><div class="box">1</div><div class="box">2</div><div class="box">3</div></div>
+                <small>Gap <code>--margin-tight</code>, also on <code>.row</code> and <code>.tiles</code></small>
+            </div>
+            <div class="stack tight">
+                <code>.row</code>
+                <div class="well row"><div class="box">1</div><div class="box">2</div><div class="box">3</div><div class="box">4</div><div class="box">5</div><div class="box">6</div><div class="box">7</div></div>
+                <small>Wrapping row</small>
+            </div>
+            <div class="stack tight">
+                <code>.row.between</code>
+                <div class="well row between"><div class="box">1</div><div class="box">2</div></div>
+                <small>Ends pushed apart</small>
+            </div>
+            <div class="stack tight">
+                <code>.tiles</code>
+                <div class="well tiles" style="--tile-width: 48px"><div class="box">1</div><div class="box">2</div><div class="box">3</div><div class="box wide">.wide</div></div>
+                <small>Equal columns of at least <code>--tile-width</code>; <code>.wide</code> takes a row</small>
+            </div>
+            <div class="stack tight">
+                <code>.tiles.even</code>
+                <div class="tiles even tight" style="--tile-width: 48px"><div class="well">1</div><div class="well">2<br>2<br>2</div><div class="well">3</div></div>
+                <small>Each row as tall as its tallest tile</small>
+            </div>
+            <div class="stack tight">
+                <code>.tiles.packed</code>
+                <div class="well tiles packed" style="--tile-width: 48px; --tiles-max: 3"><div class="box">1</div><div class="box">2</div><div class="box" style="block-size: 96px">3</div><div class="box">4</div><div class="box">5</div><div class="box wide">.wide</div></div>
+                <small>Uneven heights packed down each column, no holes</small>
+            </div>
+            <div class="stack tight">
+                <code>.cols</code>
+                <div class="well cols"><div class="box">1</div><div class="box">2</div><div class="box">3</div></div>
+                <small>Equal columns that never wrap</small>
+            </div>
+            <div class="stack tight">
+                <code>.cols · --rows: 2</code>
+                <div class="well cols" style="--rows: 2"><div class="box">1</div><div class="box">2</div><div class="box">3</div><div class="box">4</div><div class="box">5</div><div class="box">6</div></div>
+                <small>Fills down, then across</small>
+            </div>
+            <div class="stack tight">
+                <code>.scroll</code>
+                <div class="well scroll"><div class="row" style="flex-wrap: nowrap"><div class="box">1</div><div class="box">2</div><div class="box">3</div><div class="box">4</div><div class="box">5</div><div class="box">6</div><div class="box">7</div><div class="box">8</div><div class="box">9</div><div class="box">10</div><div class="box">11</div><div class="box">12</div></div></div>
+                <small>Sideways scroll for wide content, see <a href="#table">Table</a></small>
+            </div>
+        </div>
+    </div>
+</section>

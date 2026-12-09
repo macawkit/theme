@@ -1,0 +1,83 @@
+<section class="panel" id="navigation">
+    <header>
+        <h2>Navigation</h2>
+        <span class="note">nav · nav.tabs · nav.crumbs · nav.pages · a</span>
+    </header>
+    <div class="stack">
+        <div class="stack tight">
+            <span class="label">Breadcrumbs · nav.crumbs</span>
+            <nav class="crumbs" aria-label="Breadcrumb">
+                <a href="#navigation">Level one</a>
+                <a href="#navigation" class="hover">Level two</a>
+                <span aria-current="page">Current page</span>
+            </nav>
+            <small>Level two is <span class="tag priority">forced</span> <code>.hover</code>; the current page comes last</small>
+        </div>
+        <div class="stack tight">
+            <span class="label">Link tabs · nav.tabs</span>
+            <nav class="tabs" aria-label="Link tabs">
+                <a href="#navigation">Link</a>
+                <a href="#navigation" aria-current="page">Current</a>
+                <a href="#navigation">Link</a>
+            </nav>
+            <nav class="tabs small" aria-label="Small link tabs">
+                <a href="#navigation">Link</a>
+                <a href="#navigation" aria-current="page">Current</a>
+                <a href="#navigation">Link</a>
+            </nav>
+            <small>Links, <code>aria-current="page"</code> on the active one; the second is <code>nav.tabs.small</code>. For switching panels in place see <a href="#tabs">Tabs</a>.</small>
+        </div>
+        <div class="stack tight">
+            <span class="label">Pagination · nav.pages</span>
+            <nav class="pages" aria-label="Pages, first page">
+                <ul>
+                    <li><a rel="prev" role="link" aria-disabled="true"><i class="icon i-chevron-left"></i>Previous</a></li>
+                    <li><a href="#navigation" aria-current="page">1</a></li>
+                    <li><a href="#navigation">2</a></li>
+                    <li><a href="#navigation">3</a></li>
+                    <li>…</li>
+                    <li><a href="#navigation">12</a></li>
+                    <li><a href="#navigation" rel="next">Next<i class="icon i-chevron-right"></i></a></li>
+                </ul>
+            </nav>
+            <small>In a <code>ul</code>, on the first page: <code>rel="prev"</code> has no <code>href</code> and is <code>aria-disabled</code>. A non-link item is the gap.</small>
+            <nav class="pages small" aria-label="Pages, last page">
+                <a href="#navigation" rel="prev"><i class="icon i-chevron-left"></i>Previous</a>
+                <a href="#navigation">1</a>
+                <span>…</span>
+                <a href="#navigation">10</a>
+                <a href="#navigation">11</a>
+                <a href="#navigation" aria-current="page">12</a>
+                <a rel="next" role="link" aria-disabled="true">Next<i class="icon i-chevron-right"></i></a>
+            </nav>
+            <small><code>nav.pages.small</code>, links straight inside, on the last page</small>
+            <nav class="pages small" aria-label="Pages, icon-only">
+                <a href="#navigation" rel="prev" title="Previous page"><i class="icon i-chevron-left"></i></a>
+                <a href="#navigation">3</a>
+                <a href="#navigation" aria-current="page">4</a>
+                <a href="#navigation" class="hover">5</a>
+                <a href="#navigation" rel="next" title="Next page"><i class="icon i-chevron-right"></i></a>
+            </nav>
+            <small>Icon-only <code>rel="prev"</code> and <code>rel="next"</code> are square; page 5 is <span class="tag priority">forced</span> <code>.hover</code></small>
+        </div>
+        <div class="stack tight">
+            <span class="label">Link list · nav</span>
+            <div class="well">
+                <nav class="numbered" aria-label="Link list">
+                    <ul>
+                        <li><a href="#navigation" aria-current="true">Current · aria-current<small>12</small></a></li>
+                        <li><a href="#navigation">Link</a></li>
+                        <li><a href="#navigation" class="hover">Hover, forced .hover</a></li>
+                        <li><a href="#navigation" class="focus">Focus, forced .focus</a></li>
+                        <li><a href="#navigation" title="A span label truncates instead of wrapping when the list is narrow"><span>A span label truncates instead of wrapping when the list is narrow</span><small>3</small></a></li>
+                    </ul>
+                </nav>
+            </div>
+            <small>A plain <code>nav</code> is a vertical link list, as in the sidebar. <code>.numbered</code> counts the links on Shell.</small>
+        </div>
+        <div class="stack tight">
+            <span class="label">Text links · a</span>
+            <p>A paragraph with a <a href="#navigation">link at rest</a>, a link with <a href="#navigation" class="hover">forced .hover</a>, one with <a href="#navigation" class="focus">forced .focus</a> and one <a href="">already visited</a>, which looks the same.</p>
+        </div>
+    </div>
+</section>

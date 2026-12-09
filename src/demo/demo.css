@@ -1,0 +1,191 @@
+/* a section alone on its page, alone.html */
+body > main {
+    max-width: 1400px;
+    padding: var(--margin);
+}
+
+/* cap content width on ultrawide displays without breaking full-bleed sticky headers */
+.app > main {
+    --page-width: 1400px;
+}
+
+.app > main > :not(header.sticky) {
+    width: 100%;
+    max-width: var(--page-width);
+}
+
+/* packed tiles flow as blocks, and a .box is inline on its own */
+.tiles.packed > .box {
+    display: flex;
+}
+
+/* palette swatches: color chip, palette name, and token role */
+.chips {
+    display: grid;
+    grid-template-columns: repeat(var(--n, 8), minmax(0, 1fr));
+    gap: var(--margin-minimal);
+}
+
+.chips > div {
+    display: grid;
+    align-content: start;
+    gap: 2px;
+    min-width: 0;
+    line-height: var(--heading-line-height);
+}
+
+.chips i {
+    height: var(--element-height);
+    background: var(--swatch);
+    box-shadow: inset 0 0 0 1px var(--mtt-color-line-dimmed);
+    border-radius: var(--radius-tiny, 0);
+}
+
+.chips b,
+.chips code {
+    font-size: var(--decrease-font-size);
+}
+
+.chips code {
+    color: var(--mtt-color-text-muted);
+    overflow-wrap: anywhere;
+}
+
+/* 16 category colors: 8 primary hues on the top row, 8 intermediates below */
+.legend {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: var(--margin-tight) var(--margin-minimal);
+}
+
+.legend > span {
+    display: flex;
+    align-items: center;
+    gap: var(--margin-tight);
+    min-width: 0;
+}
+
+.legend b {
+    overflow: hidden;
+    font-size: var(--decrease-font-size);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.name::before {
+    content: var(--name, none);
+}
+
+/* two rows of three tones on desktop; stacked into a single column on narrow screens */
+.tones {
+    --rows: 2;
+}
+
+@media (width < 600px) {
+    .tones {
+        --rows: 6;
+    }
+
+    dd > :is(.chips, .legend) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: var(--margin-tight);
+    }
+
+    dd > .chips > div {
+        grid-template: "i b" "i code" / var(--element-height-small) minmax(0, 1fr);
+        column-gap: var(--margin-tight);
+    }
+
+    dd > .chips i {
+        grid-area: i;
+        height: var(--element-height-small);
+    }
+}
+
+/*
+    Responsive KPI grid sized to its panel container:
+    5-up wide -> 2 over 3 mid -> 1-up stacked on phones with the sparkline pinned to the end.
+*/
+#data > .stack {
+    container-type: inline-size;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--margin);
+}
+
+.stat {
+    display: grid;
+    grid-template: "note spark" "hero hero" "delta delta" / minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--margin-tight);
+}
+
+.stat > * {
+    margin: 0;
+}
+
+.stat > .note {
+    grid-area: note;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.stat > .spark { grid-area: spark; }
+.stat > .hero { grid-area: hero; }
+.stat > .row { grid-area: delta; }
+
+@container (width < 860px) {
+    .stats {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .stat {
+        grid-column: span 2;
+    }
+
+    .stat:nth-child(-n + 2) {
+        grid-column: span 3;
+    }
+}
+
+@container (width < 600px) {
+    .stats {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--margin-tight);
+    }
+
+    .stat,
+    .stat:nth-child(-n + 2) {
+        grid-column: auto;
+        grid-template: "note spark" "hero spark" "delta spark" / minmax(0, 1fr) auto;
+        row-gap: var(--margin-minimal);
+    }
+}
+
+/* grounded specimen container for inline dialogs and mini page previews */
+.demo {
+    display: grid;
+}
+
+.demo > dialog {
+    position: relative;
+    margin: var(--margin) auto;
+}
+
+/* constrain inline .center/.app specimens instead of letting them fill the viewport */
+.demo > :is(.center, .app) {
+    min-height: calc(var(--element-height) * 9);
+}
+
+/* keep state-matrix row labels on a single line */
+.matrix th:first-child {
+    white-space: nowrap;
+}
+
+/* a tight spot that makes badges and tags truncate */
+.squeeze {
+    max-width: 130px;
+}

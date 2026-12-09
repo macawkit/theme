@@ -2,7 +2,7 @@
 
 A small CSS kit for interface chrome: panels, controls, status markers, and page layout. Write semantic HTML and the kit styles it.
 
-See every component in the [live demo](https://macawkit.github.io/theme/) ([`src/demo.html`](src/demo.html)). The kit is still early; details may change between minor versions.
+See every component in the [live demo](https://macawkit.github.io/theme/) ([`src/demo/`](src/demo)). The kit is still early; details may change between minor versions.
 
 ## Install
 
@@ -354,7 +354,7 @@ Code is MIT. Bundled fonts (Space Grotesk, Nunito, JetBrains Mono) are licensed 
 
 ## Develop
 
-Sources are in `src/` (the script in `src/script/`, the demo in `src/demo.html`); the build writes `dist/`, with the demo as `dist/index.html`.
+Sources are in `src/` (the script in `src/script/`, the demo in `src/demo/`); the build writes `dist/`, with the demo as `dist/index.html`.
 
 ```sh
 npm run build          # dist/ (build:release minifies)

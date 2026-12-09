@@ -1,0 +1,67 @@
+<section class="panel" id="menus">
+    <header>
+        <h2>Menus</h2>
+        <span class="note">menu.small in a header →</span>
+        <menu class="small" aria-label="Small toolbar">
+            <li><label class="button ghost" title="Toggle: label.button.ghost with a checkbox"><input type="checkbox" checked><i class="icon i-filter"></i></label></li>
+            <li><button type="button" class="ghost" title="Button: button.ghost"><i class="icon i-refresh"></i></button></li>
+            <li role="separator"></li>
+            <li><button type="button" class="ghost" popovertarget="menu-header" title="Opens a dropdown"><i class="icon i-menu"></i></button></li>
+        </menu>
+    </header>
+    <div class="stack">
+        <div class="tiles" style="--tile-width: 320px">
+            <div class="stack tight">
+                <span class="label">Toolbar · menu</span>
+                <menu aria-label="Toolbar">
+                    <li><button type="button" class="alt" title="Button: button.alt"><i class="icon i-search"></i></button></li>
+                    <li><label class="button alt" title="Toggle: label.button.alt with a checkbox"><input type="checkbox"><i class="icon i-pause"></i></label></li>
+                    <li role="separator"></li>
+                    <li><button type="button" class="alt" popovertarget="menu-toolbar"><i class="icon i-menu"></i>Open dropdown</button></li>
+                    <li><button type="button" class="ghost danger" title="Toned: button.ghost.danger"><i class="icon i-trash"></i></button></li>
+                </menu>
+                <small>Items are buttons, <code>a.button</code> or <code>label.button</code> in any variant; <code>li[role=separator]</code> divides.</small>
+            </div>
+            <div class="stack tight">
+                <span class="label">Dropdown · menu[popover]</span>
+                <div class="row">
+                    <button type="button" class="alt" popovertarget="menu-toolbar">Headings, hints, radios</button>
+                    <button type="button" class="alt" popovertarget="menu-header">Checkbox, submenus, .danger</button>
+                </div>
+                <small>Opens from any <code>button[popovertarget]</code> and anchors to it. A <code>menu</code> nested in an item is a submenu. No script; with the script an action closes the menu, a toggle keeps it open.</small>
+            </div>
+        </div>
+        <menu popover id="menu-toolbar" aria-label="Dropdown with headings">
+            <li role="presentation">Heading · role=presentation</li>
+            <li><button type="button"><i class="icon i-send"></i>Action with a hint<small>Ctrl ↵</small></button></li>
+            <li><button type="button" disabled><i class="icon i-refresh"></i>Disabled action<small>R</small></button></li>
+            <li><a href="#menus">Link item</a></li>
+            <li><a href="#menus" aria-current="page">Current link · aria-current</a></li>
+            <li role="presentation">Radio items</li>
+            <li><label><input type="radio" name="menu-radio" checked>Radio one</label></li>
+            <li><label><input type="radio" name="menu-radio">Radio two</label></li>
+        </menu>
+        <menu popover id="menu-header" aria-label="Dropdown with submenus">
+            <li role="presentation">Heading</li>
+            <li><button type="button"><i class="icon i-send"></i>Action<small>Ctrl ↵</small></button></li>
+            <li><button type="button" disabled><i class="icon i-pause"></i>Disabled action<small>H</small></button></li>
+            <li><label><input type="checkbox" checked>Checkbox item</label></li>
+            <li>
+                <button type="button"><i class="icon i-arrow"></i>Submenu</button>
+                <menu>
+                    <li><button type="button">Action</button></li>
+                    <li>
+                        <button type="button">Deeper submenu</button>
+                        <menu>
+                            <li><button type="button">Action one</button></li>
+                            <li><button type="button">Action two</button></li>
+                        </menu>
+                    </li>
+                </menu>
+            </li>
+            <li role="separator"></li>
+            <li><button type="button" class="danger"><i class="icon i-trash"></i>Action .danger<small>Del</small></button></li>
+        </menu>
+        <small>Site bar, <code>nav &gt; menu</code> in an <code>.app &gt; header</code>: see the <a href="#layout">Layout</a> specimen.</small>
+    </div>
+</section>

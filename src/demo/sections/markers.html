@@ -1,0 +1,54 @@
+<section class="panel" id="markers">
+    <header>
+        <h2>Markers</h2>
+        <span class="note">.badge · .tag · .box · .swatch</span>
+    </header>
+    <div class="stack">
+        <div class="stack tight">
+            <span class="label">.badge · status with a dot</span>
+            <div class="row">
+                <span class="badge">.badge</span>
+                <span class="badge success">.badge.success</span>
+                <a class="badge info" href="#markers">a.badge.info</a>
+            </div>
+        </div>
+        <div class="stack tight">
+            <span class="label">.tag · plain label</span>
+            <div class="row">
+                <span class="tag">.tag</span>
+                <span class="tag danger">.tag.danger</span>
+                <span class="tag"><i class="icon i-lock"></i>Tag with an icon</span>
+                <a class="tag signature" href="#markers">a.tag.signature</a>
+            </div>
+            <small>An icon comes first. The label follows the opening tag or the icon directly: whitespace there widens the gap.</small>
+        </div>
+        <div class="stack tight">
+            <span class="label">Truncation in a tight spot</span>
+            <div class="stack tight squeeze">
+                <span class="badge warning" title="A badge with a long label">A badge with a long label</span>
+                <span class="tag" title="A tag with a long label"><i class="icon i-lock"></i>A tag with a long label</span>
+                <span class="tag" title="A tag with a long label">A tag with a long label</span>
+            </div>
+            <small>Three long labels in a narrow box: each ends in an ellipsis, after the dot or the icon if it has one. <code>title</code> carries the full label.</small>
+        </div>
+        <div class="stack tight">
+            <span class="label">.box · one icon or value</span>
+            <div class="row">
+                <div class="box"><b>42</b></div>
+                <div class="box"><i class="icon i-user"></i></div>
+                <div class="box active"><i class="icon i-user"></i></div>
+                <small>value · icon · <code>.box.active</code></small>
+            </div>
+        </div>
+        <div class="stack tight">
+            <span class="label">.swatch · color indicator</span>
+            <div class="row">
+                <span class="row tight" style="--color: var(--color-category-5)"><span class="swatch" aria-hidden="true"></span><code>.swatch</code></span>
+                <span class="row tight" style="--color: var(--color-category-5)"><span class="swatch quiet" aria-hidden="true"></span><code>.quiet</code></span>
+                <span class="row tight" style="--color: var(--color-category-5)"><span class="swatch small" aria-hidden="true"></span><code>.small</code></span>
+                <span class="row tight"><span class="swatch" aria-hidden="true"></span>no <code>--color</code></span>
+            </div>
+            <small>Painted by <code>--color</code>, here <code>--color-category-5</code>. Decoration only: the text beside it carries the meaning.</small>
+        </div>
+    </div>
+</section>

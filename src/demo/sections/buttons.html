@@ -1,0 +1,215 @@
+<section class="panel" id="buttons">
+    <header>
+        <h2>Buttons</h2>
+        <span class="note">button · .button · variants · states · toggles</span>
+    </header>
+    <div class="stack">
+        <div class="tiles" style="--tile-width: 560px">
+            <div class="stack tight">
+                <span class="label">Variants × states</span>
+                <div class="scroll">
+                    <table class="matrix">
+                        <thead>
+                            <tr>
+                                <th>State</th>
+                                <th>Primary</th>
+                                <th><code>.alt</code></th>
+                                <th><code>.ghost</code></th>
+                                <th><code>.danger</code></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <th>Rest · live</th>
+                                <td><button type="button">Button</button></td>
+                                <td><button type="button" class="alt">Button</button></td>
+                                <td><button type="button" class="ghost">Button</button></td>
+                                <td><button type="button" class="danger">Button</button></td>
+                            </tr>
+                            <tr>
+                                <th>Hover <span class="tag priority">forced</span></th>
+                                <td><button type="button" class="hover">Button</button></td>
+                                <td><button type="button" class="alt hover">Button</button></td>
+                                <td><button type="button" class="ghost hover">Button</button></td>
+                                <td><button type="button" class="danger hover">Button</button></td>
+                            </tr>
+                            <tr>
+                                <th>Pressed <span class="tag priority">forced</span></th>
+                                <td><button type="button" class="active hover">Button</button></td>
+                                <td><button type="button" class="alt active hover">Button</button></td>
+                                <td><button type="button" class="ghost active hover">Button</button></td>
+                                <td><button type="button" class="danger active hover">Button</button></td>
+                            </tr>
+                            <tr>
+                                <th>Focus <span class="tag priority">forced</span></th>
+                                <td><button type="button" class="focus">Button</button></td>
+                                <td><button type="button" class="alt focus">Button</button></td>
+                                <td><button type="button" class="ghost focus">Button</button></td>
+                                <td><button type="button" class="danger focus">Button</button></td>
+                            </tr>
+                            <tr>
+                                <th><code>disabled</code></th>
+                                <td><button type="button" disabled>Button</button></td>
+                                <td><button type="button" class="alt" disabled>Button</button></td>
+                                <td><button type="button" class="ghost" disabled>Button</button></td>
+                                <td><button type="button" class="danger" disabled>Button</button></td>
+                            </tr>
+                            <tr>
+                                <th><code>aria-busy</code></th>
+                                <td><button type="button" aria-busy="true">Button</button></td>
+                                <td><button type="button" class="alt" aria-busy="true">Button</button></td>
+                                <td><button type="button" class="ghost" aria-busy="true">Button</button></td>
+                                <td><button type="button" class="danger" aria-busy="true">Button</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <small>Forced rows wear <code>.hover</code>, <code>.active.hover</code> and <code>.focus</code>. <code>aria-busy="true"</code> swaps the label for three marks and keeps the width.</small>
+            </div>
+            <div class="stack tight">
+                <span class="label">Toggle · aria-pressed</span>
+                <div class="scroll">
+                    <table class="matrix">
+                        <thead>
+                            <tr>
+                                <th>State</th>
+                                <th>Primary</th>
+                                <th><code>.alt</code></th>
+                                <th><code>.ghost</code></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <th>Off</th>
+                                <td><button type="button" aria-pressed="false"><i class="icon i-check"></i>Toggle</button></td>
+                                <td><button type="button" class="alt" aria-pressed="false">Toggle</button></td>
+                                <td><button type="button" class="ghost" aria-pressed="false">Toggle</button></td>
+                            </tr>
+                            <tr>
+                                <th>Off · hover <span class="tag priority">forced</span></th>
+                                <td><button type="button" class="hover" aria-pressed="false"><i class="icon i-check"></i>Toggle</button></td>
+                                <td><button type="button" class="alt hover" aria-pressed="false">Toggle</button></td>
+                                <td><button type="button" class="ghost hover" aria-pressed="false">Toggle</button></td>
+                            </tr>
+                            <tr>
+                                <th>On</th>
+                                <td><button type="button" aria-pressed="true"><i class="icon i-check"></i>Toggle</button></td>
+                                <td><button type="button" class="alt" aria-pressed="true">Toggle</button></td>
+                                <td><button type="button" class="ghost" aria-pressed="true">Toggle</button></td>
+                            </tr>
+                            <tr>
+                                <th>On · hover <span class="tag priority">forced</span></th>
+                                <td><button type="button" class="hover" aria-pressed="true"><i class="icon i-check"></i>Toggle</button></td>
+                                <td><button type="button" class="alt hover" aria-pressed="true">Toggle</button></td>
+                                <td><button type="button" class="ghost hover" aria-pressed="true">Toggle</button></td>
+                            </tr>
+                            <tr>
+                                <th>On · <code>disabled</code></th>
+                                <td><button type="button" aria-pressed="true" disabled><i class="icon i-check"></i>Toggle</button></td>
+                                <td><button type="button" class="alt" aria-pressed="true" disabled>Toggle</button></td>
+                                <td><button type="button" class="ghost" aria-pressed="true" disabled>Toggle</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <small>Off is <code>aria-pressed="false"</code>, on is <code>"true"</code>. Static here: the attribute needs a script to flip it.</small>
+            </div>
+        </div>
+        <div class="tiles" style="--tile-width: 300px">
+            <div class="stack tight">
+                <span class="label">Size · .small</span>
+                <div class="row">
+                    <button type="button" class="small">.small</button>
+                    <button type="button" class="alt small"><i class="icon i-plus"></i>.alt.small</button>
+                    <button type="button" class="ghost small">.ghost.small</button>
+                    <button type="button" class="danger small">.danger.small</button>
+                </div>
+            </div>
+            <div class="stack tight">
+                <span class="label">Icon buttons</span>
+                <div class="row">
+                    <button type="button"><i class="icon i-plus"></i>Icon and label</button>
+                    <button type="button" title="Icon only, primary"><i class="icon i-refresh"></i></button>
+                    <button type="button" class="alt" title="Icon only, .alt"><i class="icon i-refresh"></i></button>
+                    <button type="button" class="ghost" title="Icon only, .ghost"><i class="icon i-refresh"></i></button>
+                    <button type="button" class="alt small" title="Icon only, .alt.small"><i class="icon i-refresh"></i></button>
+                </div>
+                <small>Icon-only buttons are square and carry a <code>title</code></small>
+            </div>
+            <div class="stack tight">
+                <span class="label">Other elements as buttons</span>
+                <div class="row">
+                    <a class="button alt" href="#buttons"><i class="icon i-arrow"></i>a.button</a>
+                    <a class="button ghost" aria-disabled="true">a.button[aria-disabled]</a>
+                    <input type="button" class="alt" value="input[type=button]">
+                </div>
+            </div>
+            <div class="stack tight">
+                <span class="label">Toggle group · aria-pressed</span>
+                <div class="row" role="group" aria-label="Toggle group">
+                    <button type="button" aria-pressed="true"><i class="icon i-mail"></i>One</button>
+                    <button type="button" aria-pressed="false"><i class="icon i-phone"></i>Two</button>
+                    <button type="button" aria-pressed="false"><i class="icon i-send"></i>Three</button>
+                </div>
+                <small>Live: a few lines of this page's script flip <code>aria-pressed</code></small>
+            </div>
+            <div class="stack tight">
+                <span class="label">Tones</span>
+                <div class="row">
+                    <button type="button" class="success"><i class="icon i-check"></i>.success</button>
+                    <button type="button" class="warning">.warning</button>
+                    <button type="button" class="ghost info">.ghost.info</button>
+                </div>
+                <small>Any tone class paints a button; <code>.ghost</code> shows it on hover</small>
+            </div>
+            <div class="stack tight">
+                <span class="label">Toned toggles · label.button.alt</span>
+                <div class="row" role="radiogroup" aria-label="Toned radio buttons">
+                    <label class="button alt success"><input type="radio" name="button-tone" checked>Done</label>
+                    <label class="button alt warning"><input type="radio" name="button-tone">Late</label>
+                    <label class="button alt danger"><input type="radio" name="button-tone">Missed</label>
+                </div>
+                <small>A pressed <code>.alt</code> toggle lights in its tone</small>
+            </div>
+            <div class="stack tight">
+                <span class="label">Radio group · label.button</span>
+                <div class="row" role="radiogroup" aria-label="Radio buttons">
+                    <label class="button alt"><input type="radio" name="button-radio" value="1" checked>One</label>
+                    <label class="button alt"><input type="radio" name="button-radio" value="2">Two</label>
+                    <label class="button alt"><input type="radio" name="button-radio" value="3">Three</label>
+                    <label class="button alt"><input type="radio" name="button-radio" value="4" disabled>Disabled</label>
+                </div>
+                <small><code>label.button.alt &gt; input[type=radio]</code>, no script</small>
+            </div>
+            <div class="stack tight">
+                <span class="label">Checkbox group · label.button</span>
+                <div class="row" role="group" aria-label="Checkbox buttons">
+                    <label class="button"><input type="checkbox" checked>One</label>
+                    <label class="button"><input type="checkbox">Two</label>
+                    <label class="button"><input type="checkbox">Three</label>
+                    <label class="button"><input type="checkbox" checked disabled>Disabled</label>
+                </div>
+                <small><code>label.button &gt; input[type=checkbox]</code>, no script</small>
+            </div>
+            <div class="stack tight">
+                <span class="label">Segmented · label.button.ghost.small</span>
+                <div class="row" role="radiogroup" aria-label="Segmented radio buttons">
+                    <label class="button ghost small"><input type="radio" name="segment" checked>Day</label>
+                    <label class="button ghost small"><input type="radio" name="segment">Week</label>
+                    <label class="button ghost small"><input type="radio" name="segment">Month</label>
+                </div>
+                <small>Fits a panel <code>header</code></small>
+            </div>
+        </div>
+    </div>
+</section>
+<script>
+    // Single-select behavior for the aria-pressed toggle groups in the Buttons section
+    for (const group of document.querySelectorAll('#buttons [role=group]:has(> [aria-pressed])'))
+        group.addEventListener('click', event => {
+            const pressed = event.target.closest('[aria-pressed]');
+            if (pressed)
+                for (const button of group.querySelectorAll('[aria-pressed]'))
+                    button.setAttribute('aria-pressed', String(button === pressed));
+        });
+</script>

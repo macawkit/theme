@@ -1,0 +1,101 @@
+<section class="panel" id="swatches">
+    <header>
+        <h2>Swatch picker</h2>
+        <span class="note">.swatches · button.picker</span>
+    </header>
+    <form class="stack" onsubmit="event.preventDefault()">
+        <div class="stack tight">
+            <span class="label">.swatches · inline</span>
+            <div class="swatches" role="radiogroup" aria-label="Inline swatches">
+                <input type="radio" name="inline-color" value="" aria-label="None">
+<input type="radio" name="inline-color" value="1" aria-label="Category 1" style="--color: var(--color-category-1)">
+<input type="radio" name="inline-color" value="2" aria-label="Category 2" style="--color: var(--color-category-2)">
+<input type="radio" name="inline-color" value="3" aria-label="Category 3" style="--color: var(--color-category-3)" checked>
+<input type="radio" name="inline-color" value="4" aria-label="Category 4" style="--color: var(--color-category-4)">
+<input type="radio" name="inline-color" value="5" aria-label="Category 5" style="--color: var(--color-category-5)">
+<input type="radio" name="inline-color" value="6" aria-label="Category 6" style="--color: var(--color-category-6)">
+<input type="radio" name="inline-color" value="7" aria-label="Category 7" style="--color: var(--color-category-7)">
+<input type="radio" name="inline-color" value="8" aria-label="Category 8" style="--color: var(--color-category-8)">
+            </div>
+            <small>Native radios painted by <code>--color</code>, zero JS. The first has no <code>--color</code>: a "None" swatch.</small>
+        </div>
+        <div class="stack tight">
+            <span class="label">.swatches.small · inline</span>
+            <div class="swatches small" role="radiogroup" aria-label="Small inline swatches">
+<input type="radio" name="small-color" value="1" aria-label="Category 1" style="--color: var(--color-category-1)">
+<input type="radio" name="small-color" value="2" aria-label="Category 2" style="--color: var(--color-category-2)">
+<input type="radio" name="small-color" value="3" aria-label="Category 3" style="--color: var(--color-category-3)">
+<input type="radio" name="small-color" value="4" aria-label="Category 4" style="--color: var(--color-category-4)">
+<input type="radio" name="small-color" value="5" aria-label="Category 5" style="--color: var(--color-category-5)" checked>
+<input type="radio" name="small-color" value="6" aria-label="Category 6" style="--color: var(--color-category-6)">
+<input type="radio" name="small-color" value="7" aria-label="Category 7" style="--color: var(--color-category-7)">
+<input type="radio" name="small-color" value="8" aria-label="Category 8" style="--color: var(--color-category-8)">
+            </div>
+        </div>
+        <fieldset>
+            <label>
+                Popover picker · button.picker
+                <button type="button" class="picker" popovertarget="picker-colors" data-clear>None</button>
+                <small><code>.swatches[popover]</code>, 16 colors in 2 × 8 · the name comes from <code>--name</code>, so it changes with the palette · <code>data-clear</code></small>
+            </label>
+        </fieldset>
+        <div class="swatches" id="picker-colors" role="radiogroup" aria-label="Popover picker" popover>
+<input type="radio" name="picker-color" value="1" style="--color: var(--color-category-1); --name: var(--color-category-1-name)">
+<input type="radio" name="picker-color" value="2" style="--color: var(--color-category-2); --name: var(--color-category-2-name)">
+<input type="radio" name="picker-color" value="3" style="--color: var(--color-category-3); --name: var(--color-category-3-name)" checked>
+<input type="radio" name="picker-color" value="4" style="--color: var(--color-category-4); --name: var(--color-category-4-name)">
+<input type="radio" name="picker-color" value="5" style="--color: var(--color-category-5); --name: var(--color-category-5-name)">
+<input type="radio" name="picker-color" value="6" style="--color: var(--color-category-6); --name: var(--color-category-6-name)">
+<input type="radio" name="picker-color" value="7" style="--color: var(--color-category-7); --name: var(--color-category-7-name)">
+<input type="radio" name="picker-color" value="8" style="--color: var(--color-category-8); --name: var(--color-category-8-name)">
+<input type="radio" name="picker-color" value="9" style="--color: var(--color-category-9); --name: var(--color-category-9-name)">
+<input type="radio" name="picker-color" value="10" style="--color: var(--color-category-10); --name: var(--color-category-10-name)">
+<input type="radio" name="picker-color" value="11" style="--color: var(--color-category-11); --name: var(--color-category-11-name)">
+<input type="radio" name="picker-color" value="12" style="--color: var(--color-category-12); --name: var(--color-category-12-name)">
+<input type="radio" name="picker-color" value="13" style="--color: var(--color-category-13); --name: var(--color-category-13-name)">
+<input type="radio" name="picker-color" value="14" style="--color: var(--color-category-14); --name: var(--color-category-14-name)">
+<input type="radio" name="picker-color" value="15" style="--color: var(--color-category-15); --name: var(--color-category-15-name)">
+<input type="radio" name="picker-color" value="16" style="--color: var(--color-category-16); --name: var(--color-category-16-name)">
+        </div>
+        <div class="stack tight">
+            <span class="label">Standalone trigger · outside a label</span>
+            <div class="row">
+                <button type="button" class="picker" popovertarget="picker-alone" aria-label="Standalone picker"></button>
+                <code class="small">button.picker</code>
+                <button type="button" class="picker small" popovertarget="picker-alone-small" aria-label="Small standalone picker"></button>
+                <code class="small">button.picker.small</code>
+                <input type="color" value="#4bb4ff" aria-label="Standalone color input">
+                <code class="small">input[type=color]</code>
+            </div>
+            <div class="swatches" id="picker-alone" role="radiogroup" aria-label="Standalone picker" popover>
+<input type="radio" name="alone-color" value="1" style="--color: var(--color-category-1); --name: var(--color-category-1-name)">
+<input type="radio" name="alone-color" value="2" style="--color: var(--color-category-2); --name: var(--color-category-2-name)">
+<input type="radio" name="alone-color" value="3" style="--color: var(--color-category-3); --name: var(--color-category-3-name)">
+<input type="radio" name="alone-color" value="4" style="--color: var(--color-category-4); --name: var(--color-category-4-name)">
+<input type="radio" name="alone-color" value="5" style="--color: var(--color-category-5); --name: var(--color-category-5-name)">
+<input type="radio" name="alone-color" value="6" style="--color: var(--color-category-6); --name: var(--color-category-6-name)">
+<input type="radio" name="alone-color" value="7" style="--color: var(--color-category-7); --name: var(--color-category-7-name)" checked>
+<input type="radio" name="alone-color" value="8" style="--color: var(--color-category-8); --name: var(--color-category-8-name)">
+<input type="radio" name="alone-color" value="9" style="--color: var(--color-category-9); --name: var(--color-category-9-name)">
+<input type="radio" name="alone-color" value="10" style="--color: var(--color-category-10); --name: var(--color-category-10-name)">
+<input type="radio" name="alone-color" value="11" style="--color: var(--color-category-11); --name: var(--color-category-11-name)">
+<input type="radio" name="alone-color" value="12" style="--color: var(--color-category-12); --name: var(--color-category-12-name)">
+<input type="radio" name="alone-color" value="13" style="--color: var(--color-category-13); --name: var(--color-category-13-name)">
+<input type="radio" name="alone-color" value="14" style="--color: var(--color-category-14); --name: var(--color-category-14-name)">
+<input type="radio" name="alone-color" value="15" style="--color: var(--color-category-15); --name: var(--color-category-15-name)">
+<input type="radio" name="alone-color" value="16" style="--color: var(--color-category-16); --name: var(--color-category-16-name)">
+            </div>
+            <div class="swatches small" id="picker-alone-small" role="radiogroup" aria-label="Small standalone picker" popover style="--swatch-columns: 4">
+<input type="radio" name="alone-small-color" value="1" style="--color: var(--color-category-1); --name: var(--color-category-1-name)">
+<input type="radio" name="alone-small-color" value="2" style="--color: var(--color-category-2); --name: var(--color-category-2-name)" checked>
+<input type="radio" name="alone-small-color" value="3" style="--color: var(--color-category-3); --name: var(--color-category-3-name)">
+<input type="radio" name="alone-small-color" value="4" style="--color: var(--color-category-4); --name: var(--color-category-4-name)">
+<input type="radio" name="alone-small-color" value="5" style="--color: var(--color-category-5); --name: var(--color-category-5-name)">
+<input type="radio" name="alone-small-color" value="6" style="--color: var(--color-category-6); --name: var(--color-category-6-name)">
+<input type="radio" name="alone-small-color" value="7" style="--color: var(--color-category-7); --name: var(--color-category-7-name)">
+<input type="radio" name="alone-small-color" value="8" style="--color: var(--color-category-8); --name: var(--color-category-8-name)">
+            </div>
+            <small>Collapses to a compact swatch. The small one opens <code>.swatches.small</code> with <code>--swatch-columns: 4</code>. A standalone native color input collapses the same way.</small>
+        </div>
+    </form>
+</section>

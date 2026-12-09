@@ -23,7 +23,7 @@ jobs:
       - run: npm run build:release
 
       - uses: actions/configure-pages@v5
-      # the build copies the demo to dist/index.html, beside the stylesheets and script it links
+      # the build writes the demo to dist/index.html, beside the stylesheets and script it links
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

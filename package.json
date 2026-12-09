@@ -11,8 +11,9 @@
     "dist",
     "src",
     "!src/font",
-    "!src/demo.html",
-    "!dist/index.html"
+    "!src/demo",
+    "!dist/index.html",
+    "!dist/demo"
   ],
   "scripts": {
     "clean": "rm -rf dist",
