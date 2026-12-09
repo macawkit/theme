@@ -257,7 +257,7 @@ nav.pages a[rel] {
 /* <input> is a void element without ::before/::after, so draw the chipped corner or ticks directly on it */
 input:is([type=submit], [type=reset], [type=button]) {
     &:not(.alt) {
-        background: linear-gradient(315deg, #0000 calc(var(--chip) * 0.7071), var(--background-color) calc(var(--chip) * 0.7071 + 0.5px));
+        background: linear-gradient(calc(var(--chip-turn) * -45deg), #0000 calc(var(--chip) * 0.7071), var(--background-color) calc(var(--chip) * 0.7071 + 0.5px));
     }
 
     &:not(.alt).small {
@@ -325,7 +325,7 @@ nav.tabs > a[aria-current=page],
         @media (width >= 600px) {
             &:not(menu *) {
                 --chip-fill: linear-gradient(
-                    315deg,
+                    calc(var(--chip-turn) * -45deg),
                     #0000 calc(var(--chip) * 0.7071),
                     var(--mtt-color-main-dimmed) calc(var(--chip) * 0.7071 + 0.5px)
                 );
@@ -342,7 +342,7 @@ nav.tabs > a[aria-current=page],
 @media (width < 600px) {
     .app > aside[popover] > nav:not(.tabs, .crumbs, .pages) a[aria-current] {
         --chip-fill: linear-gradient(
-            315deg,
+            calc(var(--chip-turn) * -45deg),
             #0000 calc(var(--chip) * 0.7071),
             var(--mtt-color-main-dimmed) calc(var(--chip) * 0.7071 + 0.5px)
         );

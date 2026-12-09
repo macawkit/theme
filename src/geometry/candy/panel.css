@@ -36,19 +36,27 @@ a.card.compact:is(.hover, :hover) {
     box-shadow: none;
 }
 
-.card.compact::after {
+/* the accent pill of an alert and of a compact card, which lends it its mark as --color */
+:is(.alert, .card.compact)::after {
+    --glow-source: var(--color);
     content: "";
     position: absolute;
+    pointer-events: none;
+    border-radius: var(--pill);
+    background: var(--gloss), var(--color);
+    box-shadow: 0 0 var(--glow-radius) var(--glow-color);
+}
+
+.card.compact::after {
+    --color: var(--card-mark);
     inset-block: var(--margin-minimal);
     inset-inline-start: 3px;
     width: var(--card-edge);
-    pointer-events: none;
-    border-radius: var(--pill);
-    background: var(--gloss), var(--card-mark);
 }
 
 .card.compact.quiet::after {
     background: var(--card-mark);
+    box-shadow: none;
 }
 
 dialog {
@@ -68,16 +76,9 @@ dialog::backdrop {
 }
 
 .alert::after {
-    --glow-source: var(--color);
-    content: "";
-    position: absolute;
     inset-block: var(--margin-tight);
     inset-inline-start: var(--margin-minimal);
     width: 4px;
-    pointer-events: none;
-    border-radius: var(--pill);
-    background: var(--gloss), var(--color);
-    box-shadow: 0 0 var(--glow-radius) var(--glow-color);
 }
 
 .app > aside {

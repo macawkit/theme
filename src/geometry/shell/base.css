@@ -44,19 +44,38 @@
     --unlit: drop-shadow(0 0 0 color(srgb 0 0 0 / 0));
     --focus-line: none;
     --focus-gap: 4px;
+    /* the chip sits at the end of the bottom edge: --chip-side is that edge's x, --chip-turn the way back in */
+    --chip-side: 100%;
+    --chip-turn: 1;
+}
+
+/* zero specificity, as the focus rule below redefines the corners */
+:where(:dir(rtl)) {
+    --chip-side: 0%;
+    --chip-turn: -1;
+}
+
+:where(:dir(rtl) :dir(ltr)) {
+    --chip-side: 100%;
+    --chip-turn: 1;
+}
+
+/* resolved again wherever the direction turns */
+:root,
+:where(:dir(rtl), :dir(rtl) :dir(ltr)) {
     --chipped-corner: polygon(
-        0 0,
-        100% 0,
-        100% calc(100% - var(--chip)),
-        calc(100% - var(--chip)) 100%,
-        0 100%
+        calc(100% - var(--chip-side)) 0,
+        var(--chip-side) 0,
+        var(--chip-side) calc(100% - var(--chip)),
+        calc(var(--chip-side) - var(--chip-turn) * var(--chip)) 100%,
+        calc(100% - var(--chip-side)) 100%
     );
     --chipped-corner-small: polygon(
-        0 0,
-        100% 0,
-        100% calc(100% - var(--chip-small)),
-        calc(100% - var(--chip-small)) 100%,
-        0 100%
+        calc(100% - var(--chip-side)) 0,
+        var(--chip-side) 0,
+        var(--chip-side) calc(100% - var(--chip-small)),
+        calc(var(--chip-side) - var(--chip-turn) * var(--chip-small)) 100%,
+        calc(100% - var(--chip-side)) 100%
     );
 }
 
@@ -79,10 +98,10 @@ input:is([type=checkbox], [type=radio], [type=range]) {
         calc(-1 * var(--reach)) calc(-1 * var(--reach)),
         calc(100% + var(--reach)) calc(-1 * var(--reach)),
         calc(100% + var(--reach)) calc(100% + var(--reach)),
-        100% 100%,
-        100% calc(100% - var(--chip)),
-        calc(100% - var(--chip)) 100%,
-        100% 100%,
+        var(--chip-side) 100%,
+        var(--chip-side) calc(100% - var(--chip)),
+        calc(var(--chip-side) - var(--chip-turn) * var(--chip)) 100%,
+        var(--chip-side) 100%,
         calc(100% + var(--reach)) calc(100% + var(--reach)),
         calc(-1 * var(--reach)) calc(100% + var(--reach))
     );
@@ -91,10 +110,10 @@ input:is([type=checkbox], [type=radio], [type=range]) {
         calc(-1 * var(--reach)) calc(-1 * var(--reach)),
         calc(100% + var(--reach)) calc(-1 * var(--reach)),
         calc(100% + var(--reach)) calc(100% + var(--reach)),
-        100% 100%,
-        100% calc(100% - var(--chip-small)),
-        calc(100% - var(--chip-small)) 100%,
-        100% 100%,
+        var(--chip-side) 100%,
+        var(--chip-side) calc(100% - var(--chip-small)),
+        calc(var(--chip-side) - var(--chip-turn) * var(--chip-small)) 100%,
+        var(--chip-side) 100%,
         calc(100% + var(--reach)) calc(100% + var(--reach)),
         calc(-1 * var(--reach)) calc(100% + var(--reach))
     );

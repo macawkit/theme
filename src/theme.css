@@ -2227,7 +2227,8 @@ input[type=range] {
 input[type=range],
 .badge::before,
 .swatch,
-.alert::after {
+.alert::after,
+.card.compact::after {
     --glow-color: color-mix(in srgb, var(--glow-source, #0000) var(--glow-strength), #0000);
 }
 
