@@ -91,10 +91,12 @@ on('keydown', '[role=tablist] > [role=tab]', HTMLElement, (current, event) => {
     if (index === -1)
         return;
 
+    // the arrow that points at the next tab: the left one where the tabs run right to left
+    const forward = getComputedStyle(list).direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
     let next;
-    if (event.key === 'ArrowRight')
+    if (event.key === forward)
         next = tabs[(index + 1) % tabs.length];
-    else if (event.key === 'ArrowLeft')
+    else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight')
         next = tabs[(index - 1 + tabs.length) % tabs.length];
     else if (event.key === 'Home')
         next = tabs[0];

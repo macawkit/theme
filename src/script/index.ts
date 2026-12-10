@@ -7,5 +7,5 @@ import './combobox.ts';
 import './picker.ts';
 import './minimal.ts';
 
-// declared in full.d.ts
+// declared in types/index.d.ts
 mtt.tips = tips;

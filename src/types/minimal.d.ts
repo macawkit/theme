@@ -1,5 +1,4 @@
-// What the script leaves on the page (README, Script), for a TypeScript project that loads it: built beside minimal.js,
-// and with full.d.ts, which adds what the extras leave, beside index.js.
+// What minimal.js leaves on the page (README, Script), for a TypeScript project that loads it: built beside it.
 declare global {
     interface Mtt {
         /** Draws what needs the script, in the document or under `root`: call it after adding or changing such elements. */

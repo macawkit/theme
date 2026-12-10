@@ -1,5 +1,5 @@
-/* The whole stylesheet: theme.css, which alone is built as minimal.css, and what that leaves out. */
-@import "theme.css";
+/* The whole stylesheet: minimal.css and what it leaves out. */
+@import "minimal.css";
 @import "picker.css";
 @import "tip.css";
 @import "chart.css";

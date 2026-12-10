@@ -8,5 +8,5 @@
         "allowImportingTsExtensions": true,
         "verbatimModuleSyntax": true
     },
-    "include": ["src/script"]
+    "include": ["src/script", "src/types"]
 }

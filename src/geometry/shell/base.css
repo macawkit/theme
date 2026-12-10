@@ -79,7 +79,7 @@
     );
 }
 
-/* overrides theme.css's 2px gap for small marks */
+/* overrides minimal.css's 2px gap for small marks */
 input:is([type=checkbox], [type=radio], [type=range]) {
     --focus-gap: 4px;
 }
@@ -120,7 +120,7 @@ input:is([type=checkbox], [type=radio], [type=range]) {
 }
 
 /* a border image can't inset, so flush items paint their brackets as backgrounds, clear of neighbours;
-   a cursor option (.focus) is bracketed only while its listbox has focus, like the ring in theme.css */
+   a cursor option (.focus) is bracketed only while its listbox has focus, like the ring in minimal.css */
 :is(nav.tabs > a, nav.pages a:not([rel]), :is(button, .button)[role=tab], :is(nav:not(.tabs, .crumbs, .pages), menu[popover]) :is(a, button, label)):is(:focus-visible, .focus, :has(> input:focus-visible)),
 [role=option]:focus-visible,
 [role=listbox]:is(:focus-visible, .focus) [role=option].focus {

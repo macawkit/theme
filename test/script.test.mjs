@@ -750,7 +750,8 @@ globalThis.matchMedia = query => ({
 });
 globalThis.getComputedStyle = el => ({
     paddingLeft: el._paddingLeft ?? '0px',
-    paddingRight: el._paddingRight ?? '0px'
+    paddingRight: el._paddingRight ?? '0px',
+    direction: el._direction ?? 'ltr'
 });
 globalThis.requestAnimationFrame = fn => { rafQueue.push(fn); return rafQueue.length; };
 // scrolling and the window are left to real browsers, in test/browser/
@@ -1165,6 +1166,13 @@ test('Tabs, ResizeObserver, revealChosen, sparks, meters, ranges, dialogs', asyn
     assert.equal(t1.getAttribute('aria-selected'), 'true');
     t1.dispatchEvent(new FakeEvent('keydown', { bubbles: true, key: 'End' }));
     assert.equal(t3.getAttribute('aria-selected'), 'true');
+    // right to left, the left arrow is the one that goes on
+    tablist._direction = 'rtl';
+    t3.dispatchEvent(new FakeEvent('keydown', { bubbles: true, key: 'ArrowRight' }));
+    assert.equal(t2.getAttribute('aria-selected'), 'true');
+    t2.dispatchEvent(new FakeEvent('keydown', { bubbles: true, key: 'ArrowLeft' }));
+    assert.equal(t3.getAttribute('aria-selected'), 'true');
+    delete tablist._direction;
     t3.dispatchEvent(new FakeEvent('keydown', { bubbles: true, key: 'a' }));
     tDis.dispatchEvent(new FakeEvent('keydown', { bubbles: true, key: 'ArrowRight' }));
 

@@ -11,7 +11,7 @@ const entryPoints = [
     { in: './src/script/index.ts', out: 'index' },
     { in: './src/script/minimal.ts', out: 'minimal' },
     { in: './src/index.css', out: 'index' },
-    { in: './src/theme.css', out: 'minimal' },
+    { in: './src/minimal.css', out: 'minimal' },
     { in: './src/icon.css', out: 'icon' }
 ];
 
@@ -45,20 +45,21 @@ function licenses () {
 
 // a TypeScript project that imports a script finds what it declares beside it; the whole script declares the extras too
 function types () {
-    copyFileSync('./src/script/mtt.d.ts', './dist/minimal.d.ts');
-    writeFileSync('./dist/index.d.ts', `/// <reference path="minimal.d.ts" />\n${readFileSync('./src/script/full.d.ts', 'utf8')}`);
+    for (const name of ['minimal', 'index'])
+        copyFileSync(`./src/types/${name}.d.ts`, `./dist/${name}.d.ts`);
 }
 
-// The demo, beside what it links: src/demo/index.html is the page, taking a section in at each <!-- include … --> and
-// the sidebar's links to them at <!-- include nav -->. It is built twice: as index.html on the whole build, and as
+// The demo, beside what it links: src/demo/index.html is the page, taking a section in at each <!-- include … -->,
+// the sidebar's links to them at <!-- include nav --> and the package's version at <!-- include version -->. It is built twice: as index.html on the whole build, and as
 // minimal.html on the minimal one, each leaving out what is fenced off for the other (<!-- full -->…<!-- /full -->,
 // <!-- minimal -->…<!-- /minimal -->). Each section is also built on a page of its own, alone.html, on the whole build.
 function demo () {
+    const { version } = JSON.parse(readFileSync('./package.json', 'utf8'));
     const fenced = { full: 'minimal', minimal: 'full' };
     const read = (name, build = 'full') => readFileSync(`./src/demo/${name}`, 'utf8')
         .replace(new RegExp(`<!-- ${fenced[build]} -->[^]*?<!-- /${fenced[build]} -->|<!-- /?${build} -->`, 'g'), '');
     const page = (name, part, build) => {
-        const html = read(name, build).replace(/<!-- include (\S+) -->/g, (_, what) => part(what));
+        const html = read(name, build).replace(/<!-- include (\S+) -->/g, (_, what) => what === 'version' ? version : part(what));
         if (/<!--\s*\/?(include|full|minimal)\b/i.test(html))
             throw new Error(`${name}: an include or a fence the build cannot read`);
         return html;

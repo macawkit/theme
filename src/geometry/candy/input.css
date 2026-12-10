@@ -46,7 +46,7 @@
     }
 }
 
-/* the field padding above would squeeze the color well; keep theme.css's even inset */
+/* the field padding above would squeeze the color well; keep minimal.css's even inset */
 input[type=color] {
     padding-inline: var(--margin-tight);
 

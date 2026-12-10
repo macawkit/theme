@@ -1,4 +1,5 @@
-// What index.js leaves on the page besides what mtt.d.ts declares: built as index.d.ts, which refers to minimal.d.ts.
+/// <reference path="minimal.d.ts" />
+// What index.js leaves on the page besides that: built beside it.
 type Say = (mark: Element, chart: Element) => string | number | null | undefined;
 
 declare global {

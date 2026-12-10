@@ -44,10 +44,10 @@ function drawSpark (spark: HTMLElement) {
     });
 }
 
-// equal stops resolve in this order, as the color-mix chain in theme.css does
+// equal stops resolve in this order, as the color-mix chain in minimal.css does
 const meterTones = ['danger', 'warning', 'priority', 'success', 'signature', 'info', 'plain'];
 
-// mirrors theme.css's typed attr() rules
+// mirrors minimal.css's typed attr() rules
 function meterTone (meter: Element, value: number, min: number, max: number) {
     let tone, top = -Infinity;
     for (const name of meterTones) {
@@ -81,7 +81,7 @@ function fillMeter (meter: HTMLElement) {
 
 upgrade('.spark', HTMLElement, drawSpark);
 
-// without typed attr(), the values theme.css reads from attributes are set as properties
+// without typed attr(), the values minimal.css reads from attributes are set as properties
 if (!CSS.supports('width', 'calc(attr(data-mtt type(<number>), 0) * 1%)')) {
     upgrade('[role=meter]', HTMLElement, fillMeter);
     upgrade('.share > i[data-value]', HTMLElement, part => part.style.setProperty('--value', String(numberAttr(part, 'data-value', 0))));
