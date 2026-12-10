@@ -181,7 +181,14 @@ table.grid :is(th, td)[aria-current] {
     }
 }
 
-table:not(.grid) tbody tr:not([role=option]):is(:hover, :has(:focus-visible)) > :is(td, th) {
+/* a cell looks for the focus of its row in itself and in the cells beside it: asked of the row, tr:has() > td, a browser
+   restyles every cell of the page at each small change (test/browser/restyle.browser.mjs) */
+table:not(.grid) tbody tr:not([role=option]) > :is(td, th):is(
+    :hover > *,
+    :focus-visible,
+    :has(:focus-visible, ~ :focus-visible, ~ * :focus-visible),
+    :is(:focus-visible, :has(:focus-visible)) ~ *
+) {
     background-color: color-mix(in srgb, var(--mtt-color-main-dimmed) var(--glow-strength), #0000);
 
     &:first-child {

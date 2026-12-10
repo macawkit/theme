@@ -28,6 +28,11 @@
         background: var(--mtt-color-line-highlight);
     }
 
+    /* the thumb keeps off the round corners of the sidebar */
+    .app > aside::-webkit-scrollbar-track {
+        margin-block: var(--radius);
+    }
+
     :is([role=tablist], nav.tabs, .app > aside > nav, .app > aside > nav > :is(ul, ol))::-webkit-scrollbar-thumb {
         background: var(--mtt-color-line);
     }

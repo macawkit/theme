@@ -1124,11 +1124,11 @@ a.card.compact {
             grid-column: 1;
             grid-row: 2;
         }
+    }
 
-        > aside + * {
-            grid-column: 2;
-            grid-row: 1 / -1;
-        }
+    .app > aside + :is(:has(~ footer), footer ~ *) {
+        grid-column: 2;
+        grid-row: 1 / -1;
     }
 
     .app:has(> header:not(.mobile)):has(> footer) {
@@ -1139,10 +1139,10 @@ a.card.compact {
         > footer {
             grid-row: 3;
         }
+    }
 
-        > aside + * {
-            grid-row: 2 / -1;
-        }
+    .app > header:not(.mobile) ~ aside + :is(:has(~ footer), footer ~ *) {
+        grid-row: 2 / -1;
     }
 }
 
@@ -1186,22 +1186,20 @@ a.card.compact {
     }
 
     /* inline horizontal sidebar when aside is not a popover drawer */
-    .app:not(:has(> aside[popover])) {
-        > aside {
-            flex-direction: row;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: var(--margin-tight);
-            padding: var(--margin-tight) var(--margin);
-        }
+    .app > aside:not([popover]) {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--margin-tight);
+        padding: var(--margin-tight) var(--margin);
 
-        > aside > nav {
+        > nav {
             flex: 1 1 100%;
             min-width: 0;
         }
 
-        > aside > nav:not(.tabs, .crumbs, .pages, :has(> :is(ul, ol))),
-        > aside > nav:not(.tabs, .crumbs, .pages) > :is(ul, ol) {
+        > nav:not(.tabs, .crumbs, .pages, :has(> :is(ul, ol))),
+        > nav:not(.tabs, .crumbs, .pages) > :is(ul, ol) {
             flex-direction: row;
             overflow-x: auto;
             overscroll-behavior-x: contain;
@@ -1209,12 +1207,12 @@ a.card.compact {
             margin: calc(-1 * var(--overhang));
         }
 
-        > aside > nav > :is(ul, ol) > li,
-        > aside > nav > a {
+        > nav > :is(ul, ol) > li,
+        > nav > a {
             flex: none;
         }
 
-        > aside > nav:not(.tabs, .crumbs, .pages) a {
+        > nav:not(.tabs, .crumbs, .pages) a {
             white-space: nowrap;
             height: var(--element-height);
             padding: 0 var(--margin);
@@ -1222,41 +1220,40 @@ a.card.compact {
     }
 
     /* native popover mobile drawer: slim sticky header + top-layer slide-in aside */
-    .app:has(> aside[popover]) {
-        > header {
-            position: sticky;
-            top: 0;
-            z-index: 4;
-            flex-wrap: nowrap;
-            justify-content: flex-start;
-            min-height: calc(var(--element-height-small) + var(--margin-tight) * 2);
-            padding: var(--margin-tight) var(--margin);
+    .app > header:has(~ aside[popover]) {
+        position: sticky;
+        top: 0;
+        z-index: 4;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        min-height: calc(var(--element-height-small) + var(--margin-tight) * 2);
+        padding: var(--margin-tight) var(--margin);
+    }
 
-            > button[popovertarget] + * {
-                margin-inline-end: auto;
-                min-width: 0;
-                overflow: hidden;
-                text-overflow: ellipsis;
-                white-space: nowrap;
-            }
-        }
+    /* what follows a popover button is the title, unless it is the popover */
+    .app > header > button[popovertarget] + :not([popover]) {
+        margin-inline-end: auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
 
-        /* avoid stacking a second sticky bar underneath a sticky mobile app bar */
-        &:has(> header) > aside + :has(> header.sticky) {
-            padding-block-start: calc(var(--margin) + var(--page-inset-top));
-        }
+    /* avoid stacking a second sticky bar underneath a sticky mobile app bar */
+    .app > header ~ aside[popover] + :has(> header.sticky) {
+        padding-block-start: calc(var(--margin) + var(--page-inset-top));
+    }
 
-        &:has(> header) > aside + * > header.sticky {
-            position: static;
-            min-height: calc(var(--element-height-small) + var(--header-inset));
-            margin-inline: 0;
-            margin-block: 0;
-            padding: 0 0 var(--header-inset);
-            container-type: normal;
+    .app > header ~ aside[popover] + * > header.sticky {
+        position: static;
+        min-height: calc(var(--element-height-small) + var(--header-inset));
+        margin-inline: 0;
+        margin-block: 0;
+        padding: 0 0 var(--header-inset);
+        container-type: normal;
 
-            &::before {
-                content: none;
-            }
+        &::before {
+            content: none;
         }
     }
 
@@ -1374,8 +1371,9 @@ label:has(> :is(input, select, textarea, button):disabled, > [aria-disabled=true
 }
 
 /* avoid double-filtering disabled controls inside a disabled label or fieldset */
-:is(label:has(> :is(input, select, textarea, button):disabled, > [aria-disabled=true]), :disabled, [aria-disabled=true])
-    :is(label:has(> :is(input, select, textarea, button):disabled, > [aria-disabled=true]), :disabled, [aria-disabled=true]) {
+:is(:disabled, [aria-disabled=true]) :is(label:has(> :is(input, select, textarea, button):disabled, > [aria-disabled=true]), :disabled, [aria-disabled=true]),
+label > :is(input, select, textarea, button):disabled,
+label > [aria-disabled=true] {
     filter: none;
 }
 
@@ -1472,7 +1470,8 @@ textarea:not([type]) {
     opacity: 1;
 }
 
-label:has(> :is(input, select, textarea, button.picker, .field):is(:user-invalid, [aria-invalid=true], .error)) > small {
+label > :is(input, select, textarea, button.picker, .field):is(:user-invalid, [aria-invalid=true], .error) ~ small,
+label > small:has(~ :is(input, select, textarea, button.picker, .field):is(:user-invalid, [aria-invalid=true], .error)) {
     color: var(--color-danger-text);
 }
 
@@ -1590,14 +1589,15 @@ input[type=color] {
 }
 
 @supports (anchor-scope: --mtt-field-control) {
+    /* the script puts the marker before its field */
+    label > [data-mtt-lead] ~ input[role=combobox] {
+        anchor-name: --mtt-field-control;
+        padding-inline-start: calc(var(--element-height-tiny) + var(--margin-tight) * 2);
+    }
+
     label:has(> [data-mtt-lead]) {
         position: relative;
         anchor-scope: --mtt-field-control;
-
-        > input[role=combobox] {
-            anchor-name: --mtt-field-control;
-            padding-inline-start: calc(var(--element-height-tiny) + var(--margin-tight) * 2);
-        }
 
         > [data-mtt-lead] {
             position: absolute;
@@ -1617,14 +1617,15 @@ input[type=color] {
         }
     }
 
+    /* the script puts the clear button after its field */
+    label > :is(input[role=combobox], button.picker):has(~ button[data-mtt-clear]:not([hidden])) {
+        anchor-name: --mtt-field-control;
+        padding-inline-end: calc(var(--clear-end, 28px) + var(--element-height-tiny) + var(--margin-minimal));
+    }
+
     label:has(> button[data-mtt-clear]:not([hidden])) {
         position: relative;
         anchor-scope: --mtt-field-control;
-
-        > :is(input[role=combobox], button.picker) {
-            anchor-name: --mtt-field-control;
-            padding-inline-end: calc(var(--clear-end, 28px) + var(--element-height-tiny) + var(--margin-minimal));
-        }
 
         > button[data-mtt-clear] {
             position: absolute;
@@ -1999,22 +2000,22 @@ menu[popover] {
 /* submenus cascade beside their item; fixed escapes the dropdown's overflow and flips against the viewport */
 @supports (anchor-scope: --mtt-item) {
     @media (width >= 600px) {
+        menu[popover] li > :first-child:has(~ menu) {
+            anchor-name: --mtt-item;
+
+            &::before {
+                content: "";
+                order: 1;
+                flex: none;
+                width: var(--icon-size);
+                height: var(--icon-size);
+                margin-inline-start: auto;
+                background-color: currentColor;
+            }
+        }
+
         menu[popover] li:has(> menu) {
             anchor-scope: --mtt-item;
-
-            > :first-child {
-                anchor-name: --mtt-item;
-
-                &::before {
-                    content: "";
-                    order: 1;
-                    flex: none;
-                    width: var(--icon-size);
-                    height: var(--icon-size);
-                    margin-inline-start: auto;
-                    background-color: currentColor;
-                }
-            }
 
             > menu {
                 position: fixed;

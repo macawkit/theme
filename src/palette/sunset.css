@@ -4,21 +4,21 @@
     --mtt-color-panel: #ffdbba;
     --mtt-color-panel-name: "Afterglow";
 
-    --mtt-color-main-dimmed: #8fcbd3;
-    --mtt-color-main-dimmed-name: "Seaglass";
-    --mtt-color-button: #b4e0d6;
+    --mtt-color-main-dimmed: #a5d6b8;
+    --mtt-color-main-dimmed-name: "Jade";
+    --mtt-color-button: #b8e5d0;
     --mtt-color-button-name: "Mint";
-    --mtt-color-main: #0a6f88;
-    --mtt-color-main-name: "Teal";
-    --mtt-color-main-highlight: #0c81a0;
-    --mtt-color-main-highlight-name: "Marine";
+    --mtt-color-main: #047057;
+    --mtt-color-main-name: "Malachite";
+    --mtt-color-main-highlight: #118568;
+    --mtt-color-main-highlight-name: "Viridian";
 
     --mtt-color-text-muted: #63403a;
     --mtt-color-text-muted-name: "Nutmeg";
     --mtt-color-text: #452725;
     --mtt-color-text-name: "Cocoa";
-    --mtt-color-text-decorated: #064e62;
-    --mtt-color-text-decorated-name: "Petrol";
+    --mtt-color-text-decorated: #064535;
+    --mtt-color-text-decorated-name: "Pine";
     --mtt-color-text-bright: #2b1213;
     --mtt-color-text-bright-name: "Espresso";
     --mtt-color-text-brightest: #ffffff;
@@ -30,8 +30,8 @@
     --mtt-color-line-dimmed-name: "Melon";
     --mtt-color-line-highlight: #d5774f;
     --mtt-color-line-highlight-name: "Terracotta";
-    --mtt-color-line-decorated: #0a7894;
-    --mtt-color-line-decorated-name: "Peacock";
+    --mtt-color-line-decorated: #0c7b60;
+    --mtt-color-line-decorated-name: "Emerald";
 
     --color-info: var(--mtt-color-main-dimmed);
     --color-info-name: var(--mtt-color-main-dimmed-name);
@@ -54,12 +54,12 @@
     --color-success-text: #25600a;
     --color-success-text-name: "Laurel";
 
-    --color-priority: #a5d6b8;
-    --color-priority-name: "Jade";
-    --color-priority-highlight: #0c7b60;
-    --color-priority-highlight-name: "Malachite";
-    --color-priority-text: #064535;
-    --color-priority-text-name: "Pine";
+    --color-priority: #8fcbd3;
+    --color-priority-name: "Seaglass";
+    --color-priority-highlight: #0a7894;
+    --color-priority-highlight-name: "Peacock";
+    --color-priority-text: #064e62;
+    --color-priority-text-name: "Petrol";
 
     --color-warning: #e3c36e;
     --color-warning-name: "Honey";

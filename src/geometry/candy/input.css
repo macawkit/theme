@@ -143,14 +143,14 @@ input[type=range] {
 }
 
 @supports (anchor-scope: --mtt-field-control) {
+    label > input[type=search] {
+        anchor-name: --mtt-field-control;
+        padding-inline-start: calc(var(--element-height-tiny) + var(--margin-tight) * 2);
+    }
+
     label:has(> input[type=search]) {
         position: relative;
         anchor-scope: --mtt-field-control;
-
-        > input[type=search] {
-            anchor-name: --mtt-field-control;
-            padding-inline-start: calc(var(--element-height-tiny) + var(--margin-tight) * 2);
-        }
 
         &::before {
             content: "";
@@ -169,7 +169,7 @@ input[type=range] {
         }
     }
 
-    label:has(> [data-mtt-lead]) > [data-mtt-lead] {
+    label > [data-mtt-lead] {
         --field-inset: calc(var(--margin-tight) + 2px);
     }
 

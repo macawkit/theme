@@ -119,7 +119,7 @@ dialog::backdrop {
 }
 
 @media (width < 600px) {
-    .app:not(:has(> aside[popover])) > aside {
+    .app > aside:not([popover]) {
         border-inline-end: 0;
         border-bottom: 1px solid var(--mtt-color-line-dimmed);
         border-radius: 0 0 var(--radius) var(--radius);
@@ -192,20 +192,6 @@ header.sticky {
         border-radius: 0;
     }
 
-    > aside + * {
-        position: relative;
-        isolation: isolate;
-        background-color: var(--mtt-color-body);
-        border-block-start: 1px solid var(--mtt-color-line-dimmed);
-        border-inline-start: 1px solid var(--mtt-color-line-dimmed);
-        border-start-start-radius: var(--radius);
-
-        @media (width < 600px) {
-            border-inline-start: 0;
-            border-start-end-radius: var(--radius);
-        }
-    }
-
     @media (width < 600px) {
         > header {
             background-color: var(--mtt-color-panel);
@@ -222,5 +208,19 @@ header.sticky {
         > footer {
             border-top: 1px solid var(--mtt-color-line-dimmed);
         }
+    }
+}
+
+.app > header:not(.mobile) ~ aside + * {
+    position: relative;
+    isolation: isolate;
+    background-color: var(--mtt-color-body);
+    border-block-start: 1px solid var(--mtt-color-line-dimmed);
+    border-inline-start: 1px solid var(--mtt-color-line-dimmed);
+    border-start-start-radius: var(--radius);
+
+    @media (width < 600px) {
+        border-inline-start: 0;
+        border-start-end-radius: var(--radius);
     }
 }

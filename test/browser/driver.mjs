@@ -89,6 +89,15 @@ export async function launch (name, { width = 1000, height = 800 } = {}) {
             await tab.bringToFront();
             await until(page, 'document.hidden', false);
         },
+        // how many elements a script has restyled, which only Chromium's trace tells
+        async restyled (script) {
+            const settle = 'document.body.offsetWidth';
+            await tab.evaluate(settle);
+            await tab.tracing.start({ categories: ['devtools.timeline'] });
+            await tab.evaluate(`${script}; ${settle}`);
+            const { traceEvents } = JSON.parse(new TextDecoder().decode(await tab.tracing.stop()));
+            return traceEvents.reduce((sum, event) => sum + (event.name === 'UpdateLayoutTree' ? event.args?.elementCount ?? 0 : 0), 0);
+        },
         close: () => browser.close()
     };
     return page;

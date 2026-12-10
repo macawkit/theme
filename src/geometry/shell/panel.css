@@ -185,7 +185,7 @@ header.sticky::before {
 }
 
 @media (width < 600px) {
-    .app:not(:has(> aside[popover])) > aside {
+    .app > aside:not([popover]) {
         border-inline-end: 0;
         border-bottom: 1px solid var(--mtt-color-line-dimmed);
     }
@@ -194,7 +194,7 @@ header.sticky::before {
         box-shadow: 8px 0 24px -8px color-mix(in srgb, var(--shadow-color) min(var(--shadow-strength) * 2.5, 100%), #0000);
     }
 
-    .app:has(> aside[popover]):has(> header) > aside + * > header.sticky {
+    .app > header ~ aside[popover] + * > header.sticky {
         --rule-start: 0px;
         --rule-end: 0px;
     }

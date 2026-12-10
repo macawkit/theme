@@ -179,7 +179,7 @@ nav.pages a,
 }
 
 @media (width < 600px) {
-    .app:not(:has(> aside[popover])) > aside > nav:not(.tabs, .crumbs, .pages) {
+    .app > aside:not([popover]) > nav:not(.tabs, .crumbs, .pages) {
         & > :is(ul, ol) {
             background: var(--groove);
         }

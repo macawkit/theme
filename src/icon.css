@@ -45,7 +45,7 @@ i.icon::before {
     mask: var(--mtt-icon-chevron-right) 50% / contain no-repeat;
 }
 
-:where(menu[popover] li:has(> menu) > :first-child)::before {
+:where(menu[popover] li > :first-child:has(~ menu))::before {
     mask: var(--mtt-icon-chevron-right) 50% / contain no-repeat;
 }
 

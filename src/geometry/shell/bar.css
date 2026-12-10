@@ -42,7 +42,7 @@ nav:not(.tabs, .crumbs, .pages) > menu > li > *::after {
 }
 
 @media (width < 600px) {
-    .app:not(:has(> aside[popover])) > aside > nav:not(.tabs, .crumbs, .pages) a::after {
+    .app > aside:not([popover]) > nav:not(.tabs, .crumbs, .pages) a::after {
         top: auto;
         bottom: var(--bar-inset, 0);
         width: calc(100% - 2 * var(--bar-inset, 0px));

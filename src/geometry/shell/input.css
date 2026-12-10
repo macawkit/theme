@@ -176,16 +176,20 @@ input[type=range] {
 
 /* anchor corner ticks and search icon directly to the control inside any label layout */
 @supports (anchor-scope: --mtt-field-control) {
+    label > :is(input:not([type=checkbox], [type=radio], [type=range], [type=submit], [type=reset], [type=button], [type=hidden]), select, textarea, button.picker, .field) {
+        anchor-name: --mtt-field-control;
+        --field-corners: none;
+    }
+
+    label > input[type=search] {
+        padding-inline-start: calc(var(--element-height-tiny) + var(--margin-tight) * 2);
+    }
+
     label:has(> :is(input:not([type=checkbox], [type=radio], [type=range], [type=submit], [type=reset], [type=button], [type=hidden]), select, textarea, button.picker, .field)) {
         position: relative;
         anchor-scope: --mtt-field-control;
         /* its ::after ticks inherit the color */
         transition: --tick-color var(--transition);
-
-        > :is(input, select, textarea, button.picker, .field) {
-            anchor-name: --mtt-field-control;
-            --field-corners: none;
-        }
 
         &::after {
             content: "";
@@ -209,26 +213,20 @@ input[type=range] {
         }
     }
 
-    label:has(> input[type=search]) {
-        > input[type=search] {
-            padding-inline-start: calc(var(--element-height-tiny) + var(--margin-tight) * 2);
-        }
+    label:has(> input[type=search])::before {
+        content: "";
+        position: absolute;
+        position-anchor: --mtt-field-control;
+        z-index: 1;
 
-        &::before {
-            content: "";
-            position: absolute;
-            position-anchor: --mtt-field-control;
-            z-index: 1;
+        inset-inline-start: calc(anchor(start) + var(--margin-tight));
+        inset-block-start: anchor(center);
+        inline-size: var(--element-height-tiny);
+        block-size: var(--element-height-tiny);
+        transform: translateY(-50%);
 
-            inset-inline-start: calc(anchor(start) + var(--margin-tight));
-            inset-block-start: anchor(center);
-            inline-size: var(--element-height-tiny);
-            block-size: var(--element-height-tiny);
-            transform: translateY(-50%);
-
-            pointer-events: none;
-            background-color: var(--field-ink);
-        }
+        pointer-events: none;
+        background-color: var(--field-ink);
     }
 
     label:has(> :is(input:not([type=checkbox], [type=radio], [type=range], [type=submit], [type=reset], [type=button], [type=hidden]), select, textarea, button.picker, .field):not(:disabled, [aria-disabled=true])):is(:focus-within, :has(> :is(.focus, [aria-expanded=true])))::after {
