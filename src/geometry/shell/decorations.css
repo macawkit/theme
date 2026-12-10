@@ -8,7 +8,7 @@
 }
 
 /* the last bar is lit, or the one the value tip shows */
-.spark:not(:has(> [data-mtt-shown])) > i:last-child,
+.spark:not([data-mtt-showing]) > i:last-child,
 .spark > i[data-mtt-shown] {
     --glow-source: var(--color);
     background: var(--fill-color);

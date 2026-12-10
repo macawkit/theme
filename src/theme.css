@@ -2079,9 +2079,9 @@ menu[popover] {
     height: 100%;
 }
 
-/* the mark the value tip shows is lit and the rest of its share bar dims: the script marks it [data-mtt-shown], as
-   the tip may show the mark nearest the pointer, a tapped one or a focused one */
-.share:has(> [data-mtt-shown]) > i:not([data-mtt-shown]) {
+/* the mark the value tip shows is lit and the rest of its share bar dims: the script marks it [data-mtt-shown] and
+   its chart [data-mtt-showing], as the tip may show the mark nearest the pointer, a tapped one or a focused one */
+.share[data-mtt-showing] > i:not([data-mtt-shown]) {
     --glow-source: #0000;
     background-color: color-mix(in srgb, var(--fill-color) var(--glow-strength), #0000);
 }
@@ -2115,6 +2115,11 @@ menu[popover] {
     /* the script's value tip never takes the pointer from the chart under it; your own hints keep theirs */
     &[data-mtt-tip] {
         pointer-events: none;
+    }
+
+    /* its caption stays, empty, when a mark has no label */
+    &[data-mtt-tip] > :empty {
+        display: none;
     }
 }
 

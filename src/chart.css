@@ -1,0 +1,186 @@
+/* Charts (README, Charts): a .chart holds a table, and the script draws it beside it in a [data-mtt-chart].
+   One sheet for every geometry: --pill, --gloss and --transition-bounce are Candy's, and missing they leave it sharp. */
+
+.chart:has(> [data-mtt-chart]) {
+    display: grid;
+    position: relative;
+}
+
+/* drawn, the table is left to screen readers; a table takes no size or clip until it is a block */
+.chart:has(> [data-mtt-chart]) > table {
+    display: block;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* ticks beside the plot, labels and the legend under it */
+[data-mtt-chart] {
+    display: grid;
+    /* the plot keeps its height with or without a legend, and takes what a taller .chart gives */
+    grid-template: minmax(calc(var(--element-height) * 3), 1fr) auto / auto minmax(0, 1fr);
+    gap: var(--margin-minimal) var(--margin-tight);
+    /* the top tick is centred on the plot's edge */
+    padding-block-start: .5lh;
+    font-variant-numeric: tabular-nums;
+    color: var(--mtt-color-text-muted);
+
+    :is(i, svg) {
+        --fill-color: var(--color);
+        --glow-color: color-mix(in srgb, var(--color) var(--glow-strength), #0000);
+        --dim-color: color-mix(in srgb, var(--fill-color) var(--glow-strength), #0000);
+    }
+
+    /* the marks are the data: they keep their colors on paper and in forced colors */
+    :is(i, svg, .swatch) {
+        print-color-adjust: exact;
+        forced-color-adjust: none;
+    }
+
+    @supports (color: oklch(from red l c h)) {
+        :is(i, svg) {
+            --fill-color: oklch(from var(--color) calc(l + var(--fill-lift, 0)) c h);
+        }
+    }
+
+    /* the ticks are evenly spread, each centred on its line */
+    > :nth-child(1) {
+        display: flex;
+        flex-direction: column-reverse;
+        justify-content: space-between;
+        text-align: end;
+
+        > small {
+            block-size: 0;
+            line-height: 0;
+            white-space: nowrap;
+        }
+    }
+
+    /* the plot: a line per tick, sized by the script, and a column per row */
+    > :nth-child(2) {
+        display: flex;
+        position: relative;
+        background-image: linear-gradient(to top, var(--mtt-color-line-dimmed) 1px, #0000 0);
+
+        > div {
+            display: flex;
+            flex: 1;
+            flex-direction: column-reverse;
+            align-items: center;
+            position: relative;
+            min-inline-size: 0;
+        }
+
+        /* a bar, as a share bar's segment, at least a sliver; the hairline over it, taken from its own height, parts a stack */
+        > div > i {
+            flex: none;
+            min-block-size: var(--highlight-thickness);
+            inline-size: min(max(100% - var(--element-inner-margin), 50%), var(--element-height-tiny));
+            border-block-start: 1px solid #0000;
+            background: var(--gloss, none), var(--fill-color);
+            background-clip: padding-box;
+            transition:
+                background-color var(--transition),
+                box-shadow var(--transition),
+                opacity var(--transition),
+                scale var(--transition-bounce, var(--transition));
+        }
+
+        /* a stack is rounded as one bar, under its first and over its last */
+        > div > i:nth-child(1 of :not(.line, .area)) {
+            border-end-start-radius: var(--radius-tiny, 0);
+            border-end-end-radius: var(--radius-tiny, 0);
+        }
+
+        > div > i:nth-last-child(1 of :not(.line, .area)) {
+            border-start-start-radius: var(--radius-tiny, 0);
+            border-start-end-radius: var(--radius-tiny, 0);
+        }
+
+        /* the point of a line, shown with its column, or when it is the only one */
+        > div > i:is(.line, .area) {
+            position: absolute;
+            z-index: 1;
+            min-block-size: 0;
+            inset-inline-start: calc(50% - var(--bar-thickness) / 2);
+            inline-size: var(--bar-thickness);
+            block-size: var(--bar-thickness);
+            border: 0;
+            border-radius: var(--pill, 0);
+            translate: 0 50%;
+            scale: .4;
+            opacity: 0;
+        }
+
+        > div:is(:only-of-type, [data-mtt-showing]) > i {
+            scale: 1;
+            opacity: 1;
+        }
+
+        /* the column the value tip points at stays lit and the other bars dim; the mark it shows glows */
+        &[data-mtt-showing] > div:not([data-mtt-showing]) > i {
+            background-color: var(--dim-color);
+            background-image: none;
+        }
+
+        > div > i[data-mtt-shown] {
+            box-shadow: 0 0 var(--glow-radius) var(--glow-color);
+        }
+
+        > i,
+        > svg {
+            position: absolute;
+            inset: 0;
+            inline-size: 100%;
+            block-size: 100%;
+            pointer-events: none;
+        }
+
+        > i {
+            background: var(--dim-color);
+        }
+
+        > svg {
+            overflow: visible;
+            fill: none;
+            stroke: var(--fill-color);
+            stroke-width: var(--highlight-thickness);
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            filter: drop-shadow(0 0 var(--glow-radius) var(--glow-color));
+        }
+
+        path {
+            vector-effect: non-scaling-stroke;
+        }
+    }
+
+    /* drawn from x and y, a stroke or a fill does not turn with the text */
+    &:dir(rtl) > :nth-child(2) > :is(i, svg) {
+        scale: -1 1;
+    }
+
+    /* a label is centred under its row and runs under the rows beside it: the script hides those it would meet,
+       and one that is hidden still reaches past the plot's end */
+    > :nth-child(3) {
+        display: grid;
+        grid-column: 2;
+        overflow: clip;
+        grid-auto-columns: minmax(0, 1fr);
+        grid-auto-flow: column;
+
+        > small {
+            justify-self: center;
+            padding-inline: calc(var(--margin-minimal) / 2);
+            white-space: nowrap;
+        }
+    }
+
+    > .row {
+        grid-column: 1 / -1;
+    }
+}

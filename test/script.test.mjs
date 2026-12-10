@@ -640,6 +640,10 @@ class FakeDocument extends FakeElement {
         this.activeElement = this.body;
         this._listeners = new Map();
         this.fonts = { ready: Promise.resolve() };
+        this.documentElement = { lang: 'en' };
+    }
+    createElementNS (_, tag) {
+        return new FakeElement(tag);
     }
     createElement (tag) {
         const t = tag.toLowerCase();
@@ -707,9 +711,9 @@ class FakeDocument extends FakeElement {
     }
 }
 
-let resizeCallback = null;
 const mediaListeners = new Map();
-const observed = new Set();
+// by observed element, the callback of its ResizeObserver
+const resizers = new Map();
 const rafQueue = [];
 
 globalThis.Element = FakeElement;
@@ -730,10 +734,10 @@ globalThis.CSS = {
     supports: property => property === 'position-anchor',
     escape: s => String(s).replace(/([^\w-])/g, '\\$1')
 };
-// the tabs' observer is the one made as the script loads; the guard's, made as popovers open, are left to real browsers
+// a test calls the observer of an element itself: there is no layout here to resize
 globalThis.ResizeObserver = class {
-    constructor (cb) { resizeCallback ??= cb; }
-    observe (el) { observed.add(el); }
+    constructor (cb) { this.cb = cb; }
+    observe (el) { resizers.set(el, this.cb); }
     disconnect () {}
 };
 globalThis.matchMedia = query => ({
@@ -1143,7 +1147,7 @@ test('Tabs, ResizeObserver, revealChosen, sparks, meters, ranges, dialogs', asyn
     assert.equal(r3.style.getPropertyValue('--value'), '0%');
 
     // ResizeObserver callback
-    resizeCallback([{ target: t1 }, { target: document.body }]);
+    resizers.get(t1)([{ target: t1 }, { target: document.body }]);
 
     // Tab clicks + keyboard navigation
     tDis.dispatchEvent(new FakeEvent('click', { bubbles: true }));
@@ -1996,4 +2000,98 @@ test('select[data-dropdown] upgrades to a dropdown with the select as value carr
     assert.equal(field.validationMessage, 'Select an item');
 
     document.dispatchOn = realDispatch;
+});
+
+test('Charts: the table in a .chart is drawn as bars, lines and areas', () => {
+    document.body.replaceChildren();
+    const table = (heads, rows) => el('table', {}, [
+        // the corner is a td: a series is the column under its head, whatever the cells before it are
+        el('thead', {}, [
+            el('tr', {}, [el('th', {}, ['Mail'])]),
+            el('tr', {}, [el('td', {}, ['Day']), ...heads.map(([name, tone]) => el('th', tone ? { class: tone } : {}, [name]))])
+        ]),
+        el('tbody', {}, rows.map(([label, ...cells]) => el('tr', {}, [el('th', {}, [label]), ...cells.map(cell => el('td', cell.value ? { 'data-value': cell.value } : {}, [cell.text ?? String(cell)]))])))
+    ]);
+    const draw = (...args) => {
+        const chart = el('div', { class: 'chart' }, [table(...args)]);
+        document.body.append(chart);
+        globalThis.mtt.refresh(chart);
+        const [ticks, plot, labels, legend] = chart.querySelector(':scope > [data-mtt-chart]')?.children ?? [];
+        return { chart, ticks, plot, labels, legend, columns: plot?.children.filter(child => child.tagName === 'DIV') };
+    };
+    const texts = parent => parent.children.map(child => child.textContent);
+
+    // bars stand on the bars before them; the scale ends on a round number above the tallest stack
+    const stacked = draw([['Sent', 'info'], ['Bounced', 'danger']], [['Mon', 120, 30], ['Tue', { value: '1204', text: '1,204' }, ''], ['Wed', -5, 'x']]);
+    assert.equal(stacked.chart.querySelector(':scope > [data-mtt-chart]').getAttribute('aria-hidden'), 'true');
+    assert.deepEqual(texts(stacked.ticks), ['0', '500', '1K', '1.5K']);
+    assert.equal(stacked.plot.style.getPropertyValue('background-size'), `100% ${100 / 3}%`);
+    // an empty bar is left out: nothing of it could be pointed at
+    assert.deepEqual(stacked.columns.map(column => column.children.map(bar => bar.style.height)), [['8%', '2%'], ['80.27%'], []]);
+    const [sent, bounced] = stacked.columns[0].children;
+    assert.deepEqual([sent.className, sent.dataset.label, sent.dataset.value], ['info', 'Mon · Sent', '120']);
+    assert.deepEqual([bounced.className, bounced.dataset.label, bounced.dataset.value], ['danger', 'Mon · Bounced', '30']);
+    assert.equal(stacked.columns[1].children[0].dataset.value, '1,204');
+    assert.deepEqual(texts(stacked.labels), ['Mon', 'Tue', 'Wed']);
+    assert.deepEqual(stacked.legend.children.map(item => [item.className, item.children[0].className, item.textContent]),
+        [['row tight info', 'swatch small', 'Sent'], ['row tight danger', 'swatch small', 'Bounced']]);
+
+    // a line is a stroke over the columns with a point in each; alone, it has no legend and its label is the row's
+    const line = draw([['Queue', 'line warning']], [['Mon', 1], ['Tue', 3], ['Wed', 2]]);
+    assert.deepEqual(texts(line.ticks), ['0', '1', '2', '3']);
+    assert.equal(line.legend, undefined);
+    const [stroke] = line.plot.children.filter(child => child.tagName === 'SVG');
+    assert.deepEqual([stroke.className, stroke.getAttribute('viewBox'), stroke.getAttribute('preserveAspectRatio')], ['line warning', '0 0 3 100', 'none']);
+    assert.equal(stroke.children[0].getAttribute('d'), 'M0.5,66.67L1.5,0L2.5,33.33');
+    assert.deepEqual(line.columns.map(column => [column.children[0].style.getPropertyValue('bottom'), column.children[0].dataset.label]),
+        [['33.33%', 'Mon'], ['100%', 'Tue'], ['66.67%', 'Wed']]);
+
+    // areas stand on the areas before them, each filled down to the one below; a line beside them starts from zero
+    const areas = draw([['Inbox', 'area'], ['Spam', 'area danger'], ['Limit', 'line']], [['Jan', 1, 1], ['Feb', 2, 2]]);
+    assert.deepEqual(texts(areas.ticks), ['0', '1', '2', '3', '4']);
+    const fills = areas.plot.children.filter(child => child.tagName === 'I');
+    assert.deepEqual(fills.map(fill => [fill.className, fill.style.getPropertyValue('clip-path')]), [
+        ['area', 'polygon(25% 75%,75% 50%,75% 100%,25% 100%)'],
+        ['area danger', 'polygon(25% 50%,75% 0%,75% 50%,25% 75%)']
+    ]);
+    assert.equal(areas.plot.children.filter(child => child.tagName === 'SVG').length, 3);
+    assert.deepEqual(areas.columns[1].children.map(point => point.style.getPropertyValue('bottom')), ['50%', '100%', '0%']);
+    // fills lie under the columns and strokes over them
+    assert.deepEqual(areas.plot.children.map(child => child.tagName), ['I', 'I', 'DIV', 'DIV', 'SVG', 'SVG', 'SVG']);
+
+    // every row has a label, and those with no room are hidden: each shown is centred under an odd run, all of it there
+    const long = draw([['Count', '']], Array.from({ length: 26 }, (_, index) => [`d${index + 1}`, index % 2 ? .5 : .25]));
+    assert.equal(long.labels.children.length, 26);
+    const thinned = (room, width) => {
+        long.labels.clientWidth = room;
+        long.labels.children.forEach(label => { label.offsetWidth = width; });
+        resizers.get(long.chart.querySelector(':scope > [data-mtt-chart]'))([{ target: long.chart.querySelector(':scope > [data-mtt-chart]') }]);
+        return long.labels.children.filter(label => label.style.getPropertyValue('visibility') !== 'hidden').map(label => label.textContent);
+    };
+    assert.equal(thinned(520, 20).length, 26);
+    assert.deepEqual(thinned(520, 21), ['d2', 'd5', 'd8', 'd11', 'd14', 'd17', 'd20', 'd23']);
+    assert.deepEqual(thinned(260, 45), ['d3', 'd8', 'd13', 'd18', 'd23']);
+    assert.deepEqual(thinned(0, 45).length, 26);
+    // fractions keep fractional steps, and whole values whole ones
+    assert.deepEqual(texts(long.ticks), ['0', '0.2', '0.4', '0.6']);
+    assert.deepEqual(texts(draw([['Count', '']], [['Mon', 9]]).ticks), ['0', '5', '10']);
+    // a lang Intl does not take leaves the page's other scripts running
+    document.documentElement.lang = 'en_US';
+    assert.equal(draw([['Count', '']], [['Mon', 2]]).ticks.children.length, 3);
+    document.documentElement.lang = 'en';
+
+    // a refresh leaves a chart whose table is the same, redraws in place one whose table changed, and shows a table left without rows as it is
+    const drawn = stacked.chart.querySelector(':scope > [data-mtt-chart]');
+    const [, plot] = drawn.children;
+    globalThis.mtt.refresh();
+    assert.equal(drawn.children[1], plot);
+    stacked.chart.querySelector('tbody').children[0].children[1].textContent = '600';
+    globalThis.mtt.refresh();
+    assert.equal(stacked.chart.querySelector(':scope > [data-mtt-chart]'), drawn);
+    assert.notEqual(drawn.children[1], plot);
+    assert.equal(drawn.children[1].querySelector('div > i').style.height, '40%');
+    stacked.chart.querySelector('tbody').replaceChildren();
+    globalThis.mtt.refresh(stacked.chart);
+    assert.equal(stacked.chart.querySelector(':scope > [data-mtt-chart]'), null);
+    assert.equal(draw([], [['Mon']]).plot, undefined);
 });

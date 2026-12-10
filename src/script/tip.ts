@@ -4,7 +4,7 @@ import { guard, unguard } from './guard.ts';
 
 type Say = (mark: Element, chart: Element) => string | number | null | undefined;
 type Kind = {
-    marks?: (chart: Element) => Iterable<Element>,
+    marks?: (chart: Element, at: Element) => Iterable<Element>,
     label: Say,
     value: Say,
     anchor: (mark: Element, chart: Element) => Element,
@@ -28,6 +28,9 @@ export function tips (selector: string, {
 
 const tip = document.createElement('div');
 const caption = document.createElement('span');
+// the caption and the value are two texts changed in place: for a node added or taken, a browser checks every :has() over it
+caption.append('');
+tip.append(caption, '');
 let shown: (Found & { how: How, over: HTMLElement }) | null = null;
 let dismissed: Element | null = null;
 
@@ -42,7 +45,7 @@ function find (element: EventTarget | null, x?: number, y?: number): Found | nul
     if (!kind.marks)
         return { chart, kind, mark: chart };
 
-    const marks = [...kind.marks(chart)];
+    const marks = [...kind.marks(chart, element)];
     const hit = marks.find(mark => mark.contains(element));
     if (hit || x === undefined || y === undefined)
         return hit ? { chart, kind, mark: hit } : null;
@@ -61,10 +64,19 @@ function find (element: EventTarget | null, x?: number, y?: number): Found | nul
 
 const changes = new MutationObserver(() => shown && show(shown, shown.how));
 
+// the mark is marked shown, and what holds it, up to its chart, showing: were a style to ask which chart :has() a shown
+// mark, a browser would restyle far more than the chart at every mark pointed at
+function light ({ mark, chart }: Found, on: boolean) {
+    mark.toggleAttribute('data-mtt-shown', on);
+    for (let holder = mark.parentElement; holder && chart.contains(holder); holder = holder.parentElement)
+        holder.toggleAttribute('data-mtt-showing', on);
+}
+
 function forget () {
     changes.disconnect();
     unguard(tip);
-    shown?.mark.removeAttribute('data-mtt-shown');
+    if (shown)
+        light(shown, false);
     shown = null;
 }
 
@@ -95,10 +107,9 @@ function show (found: Found | null, how: How) {
     if (!(over instanceof HTMLElement) || (!label && !value))
         return hide();
 
-    if (caption.textContent !== label || tip.lastChild?.textContent !== value) {
-        caption.textContent = label;
-        tip.replaceChildren(...label ? [caption] : [], value);
-    }
+    for (const [text, said] of [[caption.firstChild!, label], [tip.lastChild!, value]] as const)
+        if (text.nodeValue !== said)
+            text.nodeValue = said;
     // a new source needs the tip shown again; in the same task, so no frame renders it closed
     if (over !== shown?.over || !tip.matches(':popover-open')) {
         if (!tip.isConnected)
@@ -108,8 +119,9 @@ function show (found: Found | null, how: How) {
         tip.showPopover({ source: over });
     }
     if (mark !== shown?.mark) {
-        shown?.mark.removeAttribute('data-mtt-shown');
-        mark.setAttribute('data-mtt-shown', '');
+        if (shown)
+            light(shown, false);
+        light(found, true);
         guard(tip, mark);
         changes.disconnect();
         changes.observe(chart, { subtree: true, childList: true, attributes: true, characterData: true });

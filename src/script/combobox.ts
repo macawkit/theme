@@ -1,3 +1,4 @@
+// Comboboxes and dropdowns (README, Combobox). An extra: minimal.js leaves it out, the styles are in every build.
 import { upgrade, on, isDisabled, emit } from './core.ts';
 import { anchors } from './guard.ts';
 import { clearable, syncClear } from './clear.ts';

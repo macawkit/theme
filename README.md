@@ -14,10 +14,10 @@ bun add @macawkit/theme
 
 ## Use
 
-Load `theme.css`, one **geometry**, one **palette**, `icon.css`, and the script:
+Load `index.css`, one **geometry**, one **palette**, `icon.css`, and the script:
 
 ```js
-import '@macawkit/theme/theme.css';
+import '@macawkit/theme/index.css';
 import '@macawkit/theme/geometry/shell.css';
 import '@macawkit/theme/palette/hyacinth.css';
 import '@macawkit/theme/icon.css';
@@ -27,18 +27,28 @@ import '@macawkit/theme';
 Or link the built files directly without a bundler:
 
 ```html
-<link rel="stylesheet" href="node_modules/@macawkit/theme/dist/theme.css">
+<link rel="stylesheet" href="node_modules/@macawkit/theme/dist/index.css">
 <link rel="stylesheet" href="node_modules/@macawkit/theme/dist/geometry/shell.css">
 <link rel="stylesheet" href="node_modules/@macawkit/theme/dist/palette/hyacinth.css">
 <link rel="stylesheet" href="node_modules/@macawkit/theme/dist/icon.css">
 <script src="node_modules/@macawkit/theme/dist/index.js" defer></script>
 ```
 
-- **`theme.css`** — shared structure and behavior across all geometries.
+- **`index.css`** — shared structure and behavior across all geometries.
 - **Geometry** — shape, typography, and motion: `shell` (sharp, chipped, console-lit) or `candy` (rounded, glossy, soft).
 - **Palette** — colors: `hyacinth`, `mulberry` and `tempest` (dark), `cream` and `glacier` (light), and `sunset` (warm orange). Any geometry pairs with any palette.
 - **`icon.css`** — required even if you don't use `<i class="icon i-…"></i>`; it also supplies checkbox ticks, option checkmarks, date/time/file pickers, search icons, and the clear button of search fields, comboboxes and pickers. Icons use `data:` URIs, so a strict CSP needs `img-src data:`.
-- **The script** (`dist/index.js`) — powers tabs, comboboxes, swatch pickers, sparklines, value tips on charts, range fills, fallback meters and share bars, `data-open` dialogs, menu and drawer auto-close, and a `commandfor` polyfill. See [Script](#script).
+- **The script** (`dist/index.js`) — powers tabs, comboboxes, swatch pickers, charts, sparklines, value tips on charts, range fills, fallback meters and share bars, `data-open` dialogs, menu and drawer auto-close, and a `commandfor` polyfill. See [Script](#script).
+
+### Minimal builds
+
+`minimal.css` and `minimal.js` are the same builds with some components left out. Load them in place of `index.css` and the script (`import '@macawkit/theme/minimal.js'`); the geometries, the palettes and `icon.css` are the same for both.
+
+| | `index` | `minimal` |
+|---|---|---|
+| [Charts](#charts) | ✓ | — |
+| [Comboboxes](#combobox), with `select[data-dropdown]` | ✓ | styled, but without the script: the list never opens, and the select stays native |
+| Everything else | ✓ | ✓ |
 
 ## Layout
 
@@ -229,12 +239,35 @@ A `<menu>` is a toolbar. A `<menu popover>` is a dropdown that opens from whiche
   - Stops and zones use the units of `aria-valuenow`, within ±1 000 000 and about six significant digits.
 - **Sparkline**: `<div class="spark" aria-label="Delivered, rising" data-values="40,45,44,55"></div>` renders proportional bars scaled to the highest value. It sizes to `width: fit-content`; set a `width` to stretch it. Without `aria-label` or `aria-labelledby`, it is marked `aria-hidden="true"` so adjacent text carries the meaning.
 - **Share bar**: `<div class="share"><i class="success" data-value="23"></i><i class="warning" data-value="37"></i></div>` splits a bar into proportional segments. Like meters, `data-value` is read in CSS where typed `attr()` is supported and by the script elsewhere; `style="--value: 23"` works too.
-- **Value tip**: with the script, pointing at a spark bar, a share segment or a meter shows its value in a hint over it, and marks the mark `data-mtt-shown`. `data-label` names the value (a spark takes `data-labels="Jan,Feb,…"`); the value is the bar's entry in `data-values`, the segment's `data-value`, or the meter's `aria-valuetext`, else `now / max`.
+- **Value tip**: with the script, pointing at a spark bar, a share segment or a meter shows its value in a hint over it, and marks the mark `data-mtt-shown` and what holds it, up to its chart, `data-mtt-showing`. `data-label` names the value (a spark takes `data-labels="Jan,Feb,…"`); the value is the bar's entry in `data-values`, the segment's `data-value`, or the meter's `aria-valuetext`, else `now / max`.
   - A mouse or pen shows the nearest mark, a tap toggles it, and keyboard focus shows a focused mark. `Escape`, a press, a scroll or the mark going (see Script) closes it.
   - `data-no-tip` on a chart or any ancestor turns it off.
-  - **Custom charts**: `mtt.tips(selector, { marks, label, value })`. Without `marks` the matched element is the mark; `marks(chart)` returns the chart's marks. `label` and `value` default to `data-label` and `data-value`. A later registration wins. For a `<table>`: `mtt.tips('table.chart tbody tr', { label: row => row.cells[0].textContent, value: row => row.cells[1].textContent })`.
+  - **Custom charts**: `mtt.tips(selector, { marks, label, value })`. Without `marks` the matched element is the mark; `marks(chart)` returns the chart's marks. `label` and `value` default to `data-label` and `data-value`. A later registration wins. For a `<table>`: `mtt.tips('table.report tbody tr', { label: row => row.cells[0].textContent, value: row => row.cells[1].textContent })`.
   - Needs CSS anchor positioning and `showPopover({ source })`; elsewhere there is no tip.
 - **Hints**: any `[popover=hint]` gets the tip's look and sits over its invoker: `<button interestfor="tip-1">…</button><div popover="hint" id="tip-1"><span>Apr</span>59</div>`. A leading `<span>` is the muted caption.
+
+### Charts
+
+Not in the [minimal builds](#minimal-builds). A `.chart` holds a plain `<table>`: each body row is a step along the x axis, named by its first cell, and each further column is a series, named by its `<th>`.
+
+```html
+<div class="chart">
+    <table>
+        <thead><tr><th>Day</th><th class="info">Sent</th><th class="line danger">Bounced</th></tr></thead>
+        <tbody>
+            <tr><th>Mon</th><td data-value="1204">1,204</td><td>4</td></tr>
+            <tr><th>Tue</th><td>960</td><td>9</td></tr>
+        </tbody>
+    </table>
+</div>
+```
+
+- **Kinds**, by the column's `<th>`: no class is a bar, `.line` a line, `.area` a filled line. Bars stand on the bars before them and areas on the areas before them, so several columns make a stacked chart; lines never stack. All share one y scale, from zero up to a round number.
+- **Color**: a tone or `.category-N` class on the `<th>`.
+- **Values**: a cell's text, or its `data-value` when the text is formatted. Anything else, or a negative, counts as zero.
+- **Drawn**, the table is left to screen readers, and the chart gets ticks, x labels (as many as fit), a legend when it has several series, and a value tip on each mark. Without the script the table shows as it is.
+- **Size**: the plot is `3 × --element-height` tall and as wide as the `.chart`; a `height` on the `.chart` stretches it.
+- After changing the table, call `mtt.refresh()`.
 
 ### Tones and category colors
 
@@ -254,7 +287,7 @@ A `<textarea>` without `rows` grows with its text from `--textarea-min` (`64px`)
 
 ### Combobox
 
-Pair an `<input role="combobox">` with a `[role="listbox"][popover]` linked by `aria-controls`. Give every `[role="option"]` an `id` so assistive tech can follow the active option. The list opens below its field, at least as wide as it, and closes when the field goes (see Script).
+Its script is not in the [minimal builds](#minimal-builds). Pair an `<input role="combobox">` with a `[role="listbox"][popover]` linked by `aria-controls`. Give every `[role="option"]` an `id` so assistive tech can follow the active option. The list opens below its field, at least as wide as it, and closes when the field goes (see Script).
 
 ```html
 <label>
@@ -344,9 +377,11 @@ Clicking or using Arrow keys, Home, and End switches tabs (skipping disabled tab
 
 ## Script
 
-The script uses document-level event delegation, so dynamically added tabs, comboboxes, and dialog triggers work automatically. A link or action in an open `<menu popover>` closes it, and a link in the drawer closes the drawer. Elements that require initialization—sparks, fallback meters and share bars, range fills, `data-open` dialogs, new tablists, scripted combobox changes, and `select[data-dropdown]`—are initialized on load. After inserting or updating those dynamically, call `mtt.refresh()` (or `mtt.refresh(element)` to scope it to a subtree).
+The script uses document-level event delegation, so dynamically added tabs, comboboxes, and dialog triggers work automatically. A link or action in an open `<menu popover>` closes it, and a link in the drawer closes the drawer. Elements that require initialization—charts, sparks, fallback meters and share bars, range fills, `data-open` dialogs, new tablists, scripted combobox changes, and `select[data-dropdown]`—are initialized on load. After inserting or updating those dynamically, call `mtt.refresh()` (or `mtt.refresh(element)` to scope it to a subtree).
 
 An open combobox list, menu, swatch picker, drawer or hint closes when the trigger that opened it is removed, hidden, disabled, made `inert` or scrolled out of sight; a faded or click-through trigger keeps it. Lists, menus and pickers also close when the window loses focus. The trigger is the `popovertarget`, `commandfor` or `interestfor` button, or the `source` of `showPopover({ source })`; a popover opened without one is not guarded. `mtt.anchors(selector, closed)` guards your own popovers the same way, calling `closed(popover, trigger)` when one closes.
+
+In a TypeScript project, importing the script declares `mtt`; when it is loaded with a `<script>` instead, add `"types": ["@macawkit/theme"]` to the `compilerOptions`.
 
 ## Licenses
 

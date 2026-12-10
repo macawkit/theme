@@ -1,0 +1,158 @@
+<section class="panel" id="charts">
+    <header>
+        <h2>Charts</h2>
+        <span class="note">.chart &gt; table · th.line · th.area · hover for values</span>
+    </header>
+    <div class="stack">
+        <div class="tiles" style="--tile-width: 300px">
+            <div class="stack tight">
+                <span class="label">Bars · a column of numbers</span>
+                <div class="chart">
+                    <table>
+                        <caption>Delivered per day</caption>
+                        <thead><tr><th>Day</th><th>Delivered</th></tr></thead>
+                        <tbody>
+                            <tr><th>Mon</th><td>120</td></tr>
+                            <tr><th>Tue</th><td>96</td></tr>
+                            <tr><th>Wed</th><td>143</td></tr>
+                            <tr><th>Thu</th><td>131</td></tr>
+                            <tr><th>Fri</th><td>158</td></tr>
+                            <tr><th>Sat</th><td>62</td></tr>
+                            <tr><th>Sun</th><td>48</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <small><code>&lt;th&gt;Delivered&lt;/th&gt;</code> heads the column; a row is a bar</small>
+            </div>
+            <div class="stack tight">
+                <span class="label">Stacked bars · more columns</span>
+                <div class="chart">
+                    <table>
+                        <caption>Mail per day</caption>
+                        <thead><tr><th>Day</th><th class="info">Sent</th><th class="warning">Deferred</th><th class="danger">Bounced</th></tr></thead>
+                        <tbody>
+                            <tr><th>Mon</th><td>120</td><td>14</td><td>4</td></tr>
+                            <tr><th>Tue</th><td>96</td><td>22</td><td>9</td></tr>
+                            <tr><th>Wed</th><td>143</td><td>9</td><td>3</td></tr>
+                            <tr><th>Thu</th><td>131</td><td>17</td><td>12</td></tr>
+                            <tr><th>Fri</th><td>158</td><td>11</td><td>6</td></tr>
+                            <tr><th>Sat</th><td>62</td><td>5</td><td>2</td></tr>
+                            <tr><th>Sun</th><td>48</td><td>8</td><td>1</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <small><code>&lt;th class="info"&gt;</code>, <code>.warning</code>, <code>.danger</code>: bars stand on the bars before them</small>
+            </div>
+            <div class="stack tight">
+                <span class="label">Line · th.line</span>
+                <div class="chart">
+                    <table>
+                        <caption>Messages per day</caption>
+                        <thead><tr><th>Day</th><th class="line signature">Messages</th></tr></thead>
+                        <tbody>
+                            <tr><th>1</th><td>38</td></tr>
+                            <tr><th>2</th><td>30</td></tr>
+                            <tr><th>3</th><td>30</td></tr>
+                            <tr><th>4</th><td>38</td></tr>
+                            <tr><th>5</th><td>27</td></tr>
+                            <tr><th>6</th><td>17</td></tr>
+                            <tr><th>7</th><td>31</td></tr>
+                            <tr><th>8</th><td>36</td></tr>
+                            <tr><th>9</th><td>27</td></tr>
+                            <tr><th>10</th><td>26</td></tr>
+                            <tr><th>11</th><td>32</td></tr>
+                            <tr><th>12</th><td>21</td></tr>
+                            <tr><th>13</th><td>25</td></tr>
+                            <tr><th>14</th><td>19</td></tr>
+                            <tr><th>15</th><td>8</td></tr>
+                            <tr><th>16</th><td>8</td></tr>
+                            <tr><th>17</th><td>9</td></tr>
+                            <tr><th>18</th><td>10</td></tr>
+                            <tr><th>19</th><td>8</td></tr>
+                            <tr><th>20</th><td>8</td></tr>
+                            <tr><th>21</th><td>8</td></tr>
+                            <tr><th>22</th><td>13</td></tr>
+                            <tr><th>23</th><td>14</td></tr>
+                            <tr><th>24</th><td>8</td></tr>
+                            <tr><th>25</th><td>22</td></tr>
+                            <tr><th>26</th><td>28</td></tr>
+                            <tr><th>27</th><td>19</td></tr>
+                            <tr><th>28</th><td>14</td></tr>
+                            <tr><th>29</th><td>22</td></tr>
+                            <tr><th>30</th><td>30</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <small><code>&lt;th class="line signature"&gt;</code>; of 30 rows, as many are labelled as fit</small>
+            </div>
+            <div class="stack tight">
+                <span class="label">Lines · th.line, each with a tone</span>
+                <div class="chart">
+                    <table>
+                        <caption>Opened and clicked</caption>
+                        <thead><tr><th>Month</th><th class="line info">Sent</th><th class="line success">Opened</th><th class="line priority">Clicked</th></tr></thead>
+                        <tbody>
+                            <tr><th>Jan</th><td>410</td><td>220</td><td>61</td></tr>
+                            <tr><th>Feb</th><td>455</td><td>251</td><td>70</td></tr>
+                            <tr><th>Mar</th><td>430</td><td>262</td><td>66</td></tr>
+                            <tr><th>Apr</th><td>520</td><td>301</td><td>92</td></tr>
+                            <tr><th>May</th><td>590</td><td>333</td><td>104</td></tr>
+                            <tr><th>Jun</th><td>560</td><td>348</td><td>97</td></tr>
+                            <tr><th>Jul</th><td>640</td><td>371</td><td>120</td></tr>
+                            <tr><th>Aug</th><td>610</td><td>402</td><td>131</td></tr>
+                            <tr><th>Sep</th><td>700</td><td>430</td><td>128</td></tr>
+                            <tr><th>Oct</th><td>735</td><td>466</td><td>150</td></tr>
+                            <tr><th>Nov</th><td>690</td><td>471</td><td>144</td></tr>
+                            <tr><th>Dec</th><td>790</td><td>512</td><td>171</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <small>Lines share the scale and never stack</small>
+            </div>
+            <div class="stack tight">
+                <span class="label">Bars and a line</span>
+                <div class="chart">
+                    <table>
+                        <caption>Sent and queue</caption>
+                        <thead><tr><th>Day</th><th class="signature">Sent</th><th class="line warning">Queue</th></tr></thead>
+                        <tbody>
+                            <tr><th>Mon</th><td data-value="1204">1,204</td><td>310</td></tr>
+                            <tr><th>Tue</th><td data-value="960">960</td><td>455</td></tr>
+                            <tr><th>Wed</th><td data-value="1430">1,430</td><td>240</td></tr>
+                            <tr><th>Thu</th><td data-value="1310">1,310</td><td>620</td></tr>
+                            <tr><th>Fri</th><td data-value="1580">1,580</td><td>380</td></tr>
+                            <tr><th>Sat</th><td data-value="620">620</td><td>150</td></tr>
+                            <tr><th>Sun</th><td data-value="480">480</td><td>90</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <small><code>data-value="1204"</code> on a cell that reads <code>1,204</code></small>
+            </div>
+            <div class="stack tight">
+                <span class="label">Stacked areas · th.area</span>
+                <div class="chart">
+                    <table>
+                        <caption>Storage by folder</caption>
+                        <thead><tr><th>Month</th><th class="area info">Inbox</th><th class="area category-3">Archive</th><th class="area danger">Spam</th></tr></thead>
+                        <tbody>
+                            <tr><th>Jan</th><td>12</td><td>30</td><td>2</td></tr>
+                            <tr><th>Feb</th><td>14</td><td>33</td><td>3</td></tr>
+                            <tr><th>Mar</th><td>13</td><td>37</td><td>2</td></tr>
+                            <tr><th>Apr</th><td>17</td><td>40</td><td>4</td></tr>
+                            <tr><th>May</th><td>19</td><td>44</td><td>3</td></tr>
+                            <tr><th>Jun</th><td>18</td><td>49</td><td>5</td></tr>
+                            <tr><th>Jul</th><td>22</td><td>53</td><td>4</td></tr>
+                            <tr><th>Aug</th><td>21</td><td>58</td><td>6</td></tr>
+                            <tr><th>Sep</th><td>25</td><td>61</td><td>5</td></tr>
+                            <tr><th>Oct</th><td>27</td><td>66</td><td>7</td></tr>
+                            <tr><th>Nov</th><td>26</td><td>70</td><td>6</td></tr>
+                            <tr><th>Dec</th><td>30</td><td>75</td><td>8</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <small><code>&lt;th class="area category-3"&gt;</code>: areas stand on the areas before them</small>
+            </div>
+        </div>
+        <small>Each is a plain <code>&lt;table&gt;</code> in a <code>.chart</code>: rows run along the x axis, a column is a series, and its <code>&lt;th&gt;</code> says what it is. Without the script the table shows as it is.</small>
+    </div>
+</section>

@@ -1,0 +1,3 @@
+/* The whole stylesheet: theme.css, which alone is built as minimal.css, and what that leaves out. */
+@import "theme.css";
+@import "chart.css";

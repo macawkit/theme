@@ -6,10 +6,12 @@ import { readdirSync, readFileSync, writeFileSync, copyFileSync, mkdirSync, rmSy
 // no argument: unminified; release: minified; watch: rebuilt as sources change
 const mode = (process.argv[2] ?? '').toLocaleLowerCase();
 
-// the script, and each geometry and palette as its own stylesheet
+// the script and the stylesheet, whole and minimal (without the extras), and each geometry and palette as its own stylesheet
 const entryPoints = [
     { in: './src/script/index.ts', out: 'index' },
-    { in: './src/theme.css', out: 'theme' },
+    { in: './src/script/minimal.ts', out: 'minimal' },
+    { in: './src/index.css', out: 'index' },
+    { in: './src/theme.css', out: 'minimal' },
     { in: './src/icon.css', out: 'icon' }
 ];
 
@@ -39,6 +41,12 @@ function licenses () {
     for (const entry of readdirSync('./src/font'))
         if (entry.endsWith('.OFL.txt'))
             copyFileSync(`./src/font/${entry}`, `./dist/font/${entry}`);
+}
+
+// a TypeScript project that imports a script finds what it declares beside it
+function types () {
+    for (const name of ['index', 'minimal'])
+        copyFileSync('./src/script/mtt.d.ts', `./dist/${name}.d.ts`);
 }
 
 // The demo, beside what it links: src/demo/index.html is the page, taking a section in at each <!-- include … --> and
@@ -72,6 +80,7 @@ function demo () {
 if (mode === 'watch') {
     rmSync('./dist', { recursive: true, force: true });
     licenses();
+    types();
     demo();
     // a save can be caught half written: the next event builds it whole
     watch('./src/demo', { recursive: true }, () => {
@@ -85,6 +94,7 @@ if (mode === 'watch') {
 } else {
     const { metafile } = await esbuild.build({ ...options, metafile: true });
     licenses();
+    types();
     demo();
     console.log(await esbuild.analyzeMetafile(metafile));
 }
