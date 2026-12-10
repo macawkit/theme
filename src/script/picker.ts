@@ -1,3 +1,4 @@
+// The swatch picker's button.picker (README, Swatch picker), styled by picker.css. An extra: the minimal builds leave both out.
 import { upgrade, on, isDisabled, emit } from './core.ts';
 import { anchors } from './guard.ts';
 import { clearable, syncClear } from './clear.ts';

@@ -1,0 +1,25 @@
+/* The value tip (README, Value tip), shown by tip.ts in a hint popover. An extra: the minimal builds leave both out. */
+
+/* the mark the value tip shows is lit and the rest of its share bar dims: the script marks it [data-mtt-shown] and
+   its chart [data-mtt-showing], as the tip may show the mark nearest the pointer, a tapped one or a focused one */
+.share[data-mtt-showing] > i:not([data-mtt-shown]) {
+    --glow-source: #0000;
+    background-color: color-mix(in srgb, var(--fill-color) var(--glow-strength), #0000);
+}
+
+.spark > i,
+.share > i {
+    transition:
+        background-color var(--transition),
+        box-shadow var(--transition);
+}
+
+[popover=hint][data-mtt-tip] {
+    /* the script's value tip never takes the pointer from the chart under it; your own hints keep theirs */
+    pointer-events: none;
+
+    /* its caption stays, empty, when a mark has no label */
+    > :empty {
+        display: none;
+    }
+}

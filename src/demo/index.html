@@ -4,14 +4,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@macawkit/theme</title>
+    <!-- full -->
     <link rel="stylesheet" href="index.css">
+    <!-- /full -->
+    <!-- minimal -->
+    <link rel="stylesheet" href="minimal.css">
+    <!-- /minimal -->
     <link rel="stylesheet" href="geometry/shell.css">
     <link rel="stylesheet" href="palette/hyacinth.css">
     <script src="demo/look.js"></script>
     <link rel="stylesheet" href="icon.css">
     <link rel="stylesheet" href="demo/demo.css">
-    <!-- built into dist/ as index.html, next to what it links, with a section from sections/ at each include and the sidebar links made from them (npm run build, or npm run watch while you work) -->
+    <!-- built into dist/ as index.html and minimal.html, next to what they link, with a section from sections/ at each include and the sidebar links made from them (npm run build, or npm run watch while you work) -->
+    <!-- full -->
     <script src="index.js" defer></script>
+    <!-- /full -->
+    <!-- minimal -->
+    <script src="minimal.js" defer></script>
+    <!-- /minimal -->
 </head>
 <body>
 <div class="app numbered">
@@ -26,27 +36,27 @@
             <fieldset>
                 <label>
                     Geometry
-                    <input role="combobox" aria-controls="geometries" aria-expanded="false" inputmode="none" value="Shell">
+                    <select name="geometry" data-dropdown>
+                        <option value="shell">Shell</option>
+                        <option value="candy">Candy</option>
+                    </select>
                 </label>
-                <ul role="listbox" id="geometries" aria-label="Geometry" popover="manual">
-                    <li role="option" id="geometry-shell" data-geometry="shell" data-value="Shell" aria-current="true"><span>Shell</span><small>sharp</small></li>
-                    <li role="option" id="geometry-candy" data-geometry="candy" data-value="Candy"><span>Candy</span><small>round</small></li>
-                </ul>
                 <label>
                     Palette
-                    <input role="combobox" aria-controls="palettes" aria-expanded="false" inputmode="none" value="Hyacinth">
+                    <!-- by kind, then by name -->
+                    <select name="palette" data-dropdown>
+                        <optgroup label="Dark">
+                            <option value="hyacinth">Hyacinth</option>
+                            <option value="mulberry">Mulberry</option>
+                            <option value="tempest">Tempest</option>
+                        </optgroup>
+                        <optgroup label="Light">
+                            <option value="cream">Cream</option>
+                            <option value="glacier">Glacier</option>
+                            <option value="sunset">Sunset</option>
+                        </optgroup>
+                    </select>
                 </label>
-                <!-- by kind, then by name -->
-                <ul role="listbox" id="palettes" aria-label="Palette" popover="manual">
-                    <li role="presentation">Dark</li>
-                    <li role="option" id="palette-hyacinth" data-palette="hyacinth" aria-current="true">Hyacinth</li>
-                    <li role="option" id="palette-mulberry" data-palette="mulberry">Mulberry</li>
-                    <li role="option" id="palette-tempest" data-palette="tempest">Tempest</li>
-                    <li role="presentation">Light</li>
-                    <li role="option" id="palette-cream" data-palette="cream">Cream</li>
-                    <li role="option" id="palette-glacier" data-palette="glacier">Glacier</li>
-                    <li role="option" id="palette-sunset" data-palette="sunset">Sunset</li>
-                </ul>
             </fieldset>
         </form>
         <nav aria-label="Sections">
@@ -61,6 +71,12 @@
             <h1 id="look-name">Shell on Hyacinth</h1>
             <div class="row">
                 <code>npm install @macawkit/theme</code>
+                <!-- full -->
+                <a class="button small" href="minimal.html" onclick="this.search = location.search; this.hash = location.hash">Minimal build</a>
+                <!-- /full -->
+                <!-- minimal -->
+                <a class="button small" href="index.html" onclick="this.search = location.search; this.hash = location.hash">Full build</a>
+                <!-- /minimal -->
                 <a class="button alt small" href="https://github.com/macawkit/theme">GitHub</a>
             </div>
         </header>
@@ -98,13 +114,17 @@
 
         <!-- include sections/data.html -->
 
+        <!-- full -->
         <!-- include sections/charts.html -->
+        <!-- /full -->
 
         <!-- include sections/tones.html -->
 
         <!-- include sections/forms.html -->
 
+        <!-- full -->
         <!-- include sections/combobox.html -->
+        <!-- /full -->
 
         <div class="tiles" style="--tile-width: 480px">
             <!-- include sections/listbox.html -->
@@ -125,24 +145,14 @@
 <script>
     // Sidebar geometry/palette pickers: apply immediately and sync to query params
     const form = document.getElementById('look');
-    const kinds = {
-        geometry: [...document.querySelectorAll('#geometries [role=option]')],
-        palette: [...document.querySelectorAll('#palettes [role=option]')]
-    };
-    const field = kind => form.querySelector(`[aria-controls=${kinds[kind][0].parentElement.id}]`);
-    const title = option => option.dataset.value ?? option.textContent.trim();
-    const current = kind => kinds[kind].find(option => title(option) === field(kind).value) ?? kinds[kind][0];
-
-    for (const kind of Object.keys(kinds)) {
-        const picked = kinds[kind].find(option => option.dataset[kind] === look.get(kind));
-        if (picked)
-            field(kind).value = title(picked);
-    }
+    const kinds = ['geometry', 'palette'];
+    for (const kind of kinds)
+        if ([...form.elements[kind].options].some(option => option.value === look.get(kind)))
+            form.elements[kind].value = look.get(kind);
 
     // Update page headings and document title for the active geometry/palette pair
     function name () {
-        const geometry = title(current('geometry'));
-        const palette = title(current('palette'));
+        const [geometry, palette] = kinds.map(kind => form.elements[kind].selectedOptions[0].text);
         document.getElementById('look-name').textContent = `${geometry} on ${palette}`;
         document.getElementById('palette-name').textContent = palette;
         document.title = `${geometry} on ${palette} · @macawkit/theme`;
@@ -150,10 +160,9 @@
 
     function apply () {
         const query = new URLSearchParams();
-        for (const kind of Object.keys(kinds)) {
-            const value = current(kind).dataset[kind];
-            wear(kind, value);
-            query.set(kind, value);
+        for (const kind of kinds) {
+            wear(kind, form.elements[kind].value);
+            query.set(kind, form.elements[kind].value);
         }
         history.replaceState(null, '', `?${query}${location.hash}`);
         name();

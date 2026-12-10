@@ -1,7 +1,7 @@
 <section class="panel" id="swatches">
     <header>
-        <h2>Swatch picker</h2>
-        <span class="note">.swatches · button.picker</span>
+        <h2>Swatches</h2>
+        <span class="note">.swatches<!-- full --> · button.picker<!-- /full --></span>
     </header>
     <form class="stack" onsubmit="event.preventDefault()">
         <div class="stack tight">
@@ -32,6 +32,7 @@
 <input type="radio" name="small-color" value="8" aria-label="Category 8" style="--color: var(--color-category-8)">
             </div>
         </div>
+        <!-- full -->
         <fieldset>
             <label>
                 Popover picker · button.picker
@@ -97,5 +98,6 @@
             </div>
             <small>Collapses to a compact swatch. The small one opens <code>.swatches.small</code> with <code>--swatch-columns: 4</code>. A standalone native color input collapses the same way.</small>
         </div>
+        <!-- /full -->
     </form>
 </section>

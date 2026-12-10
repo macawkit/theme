@@ -43,33 +43,38 @@ function licenses () {
             copyFileSync(`./src/font/${entry}`, `./dist/font/${entry}`);
 }
 
-// a TypeScript project that imports a script finds what it declares beside it
+// a TypeScript project that imports a script finds what it declares beside it; the whole script declares the extras too
 function types () {
-    for (const name of ['index', 'minimal'])
-        copyFileSync('./src/script/mtt.d.ts', `./dist/${name}.d.ts`);
+    copyFileSync('./src/script/mtt.d.ts', './dist/minimal.d.ts');
+    writeFileSync('./dist/index.d.ts', `/// <reference path="minimal.d.ts" />\n${readFileSync('./src/script/full.d.ts', 'utf8')}`);
 }
 
 // The demo, beside what it links: src/demo/index.html is the page, taking a section in at each <!-- include … --> and
-// the sidebar's links to them at <!-- include nav -->. Each section is also built on a page of its own, alone.html.
+// the sidebar's links to them at <!-- include nav -->. It is built twice: as index.html on the whole build, and as
+// minimal.html on the minimal one, each leaving out what is fenced off for the other (<!-- full -->…<!-- /full -->,
+// <!-- minimal -->…<!-- /minimal -->). Each section is also built on a page of its own, alone.html, on the whole build.
 function demo () {
-    const read = name => readFileSync(`./src/demo/${name}`, 'utf8');
-    const page = (name, part) => {
-        const html = read(name).replace(/<!-- include (\S+) -->/g, (_, what) => part(what));
-        if (/<!--\s*include/.test(html))
-            throw new Error(`${name}: an include the build cannot read`);
+    const fenced = { full: 'minimal', minimal: 'full' };
+    const read = (name, build = 'full') => readFileSync(`./src/demo/${name}`, 'utf8')
+        .replace(new RegExp(`<!-- ${fenced[build]} -->[^]*?<!-- /${fenced[build]} -->|<!-- /?${build} -->`, 'g'), '');
+    const page = (name, part, build) => {
+        const html = read(name, build).replace(/<!-- include (\S+) -->/g, (_, what) => part(what));
+        if (/<!--\s*\/?(include|full|minimal)\b/i.test(html))
+            throw new Error(`${name}: an include or a fence the build cannot read`);
         return html;
     };
-    const sections = [...read('index.html').matchAll(/<!-- include sections\/(\S+)\.html -->/g)].map(([, name]) => name);
+    const sectionsOf = build => [...read('index.html', build).matchAll(/<!-- include sections\/(\S+)\.html -->/g)].map(([, name]) => name);
     // a link takes its text from the section's heading, and a count from its data-count
-    const nav = sections.map(name => {
-        const html = read(`sections/${name}.html`);
+    const nav = build => sectionsOf(build).map(name => {
+        const html = read(`sections/${name}.html`, build);
         const count = html.match(/data-count="(\d+)"/)?.[1];
         return `<li><a href="#${name}">${html.match(/<h2>(.+?)<\/h2>/)[1]}${count ? `<small>${count}</small>` : ''}</a></li>`;
-    });
+    }).join('\n');
     mkdirSync('./dist/demo', { recursive: true });
-    writeFileSync('./dist/index.html', page('index.html', what => what === 'nav' ? nav.join('\n') : read(what)));
+    for (const [build, file] of [['full', 'index.html'], ['minimal', 'minimal.html']])
+        writeFileSync(`./dist/${file}`, page('index.html', what => what === 'nav' ? nav(build) : read(what, build), build));
     // alone, a section keeps the number it has in the demo: before is how many come before it
-    sections.forEach((name, before) => {
+    sectionsOf('full').forEach((name, before) => {
         const alone = { name, before, section: read(`sections/${name}.html`) };
         writeFileSync(`./dist/demo/${name}.html`, page('alone.html', what => alone[what]));
     });

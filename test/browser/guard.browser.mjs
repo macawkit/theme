@@ -297,13 +297,16 @@ for (const name of ['chromium', 'firefox'])
                 assert.equal(await until(phone, 'nav.matches(":popover-open")', true), true);
                 // wait for the drawer to slide in
                 await phone.eval('Promise.all(nav.getAnimations({ subtree: true }).map(animation => animation.finished))');
-                await press('[aria-controls=palettes]');
+                // the palette select's dropdown
+                await phone.eval(`window.field = document.querySelector('select[name=palette]').previousElementSibling;
+                    window.palettes = document.getElementById(field.getAttribute('aria-controls')); 0`);
+                await press('[role=combobox]:has(+ select[name=palette])');
                 if (!await until(phone, 'palettes.matches(":popover-open")', true, 200))
                     await phone.key('ArrowDown');
                 assert.equal(await until(phone, 'palettes.matches(":popover-open")', true), true);
                 await phone.eval('nav.hidePopover()');
                 assert.equal(await until(phone, 'palettes.matches(":popover-open")', false), false);
-                assert.equal(await until(phone, 'document.querySelector("[aria-controls=palettes]").getAttribute("aria-expanded")', 'false'), 'false');
+                assert.equal(await until(phone, 'field.getAttribute("aria-expanded")', 'false'), 'false');
                 assert.deepEqual(await phone.eval('errors'), []);
             } finally {
                 await phone.close();

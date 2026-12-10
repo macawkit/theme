@@ -1,5 +1,5 @@
+// Sparks, and meters and share bars where CSS can't read their attributes: the marks every build draws.
 import { upgrade, number, numberAttr, fraction } from './core.ts';
-import { tips } from './tip.ts';
 
 function drawSpark (spark: HTMLElement) {
     if (spark.hasAttribute('aria-label') || spark.hasAttribute('aria-labelledby')) {
@@ -87,10 +87,3 @@ if (!CSS.supports('width', 'calc(attr(data-mtt type(<number>), 0) * 1%)')) {
     upgrade('.share > i[data-value]', HTMLElement, part => part.style.setProperty('--value', String(numberAttr(part, 'data-value', 0))));
 }
 
-// the tip sits over the whole spark, so it keeps still while scrubbing
-tips('.spark', { marks: spark => spark.children, anchor: (_bar, spark) => spark, axis: 'x' });
-tips('.share', { marks: share => share.children });
-tips('[role=meter]', {
-    value: meter => meter.getAttribute('aria-valuetext')
-        ?? `${numberAttr(meter, 'aria-valuenow', 0)} / ${numberAttr(meter, 'aria-valuemax', 100)}`
-});

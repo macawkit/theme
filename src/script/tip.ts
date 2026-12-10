@@ -1,5 +1,6 @@
-// The value tip: one shared hint popover that shows what a chart mark says (README, Value tip).
-import { kinds } from './core.ts';
+// The value tip: one shared hint popover that shows what a chart mark says (README, Value tip), styled by tip.css.
+// An extra: the minimal builds leave both out.
+import { kinds, numberAttr } from './core.ts';
 import { guard, unguard } from './guard.ts';
 
 type Say = (mark: Element, chart: Element) => string | number | null | undefined;
@@ -185,3 +186,11 @@ if (CSS.supports('position-anchor', 'auto') && sourced) {
         }
     }, true);
 }
+
+// the tip sits over the whole spark, so it keeps still while scrubbing
+tips('.spark', { marks: spark => spark.children, anchor: (_bar, spark) => spark, axis: 'x' });
+tips('.share', { marks: share => share.children });
+tips('[role=meter]', {
+    value: meter => meter.getAttribute('aria-valuetext')
+        ?? `${numberAttr(meter, 'aria-valuenow', 0)} / ${numberAttr(meter, 'aria-valuemax', 100)}`
+});

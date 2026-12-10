@@ -41,7 +41,7 @@ for (const name of ['chromium', 'firefox'])
 
         await t.test('the pointer shows the mark under it, or the nearest one, and leaving closes it', async () => {
             await fresh();
-            assert.deepEqual(await page.eval('Object.keys(mtt)'), ['refresh', 'tips', 'anchors']);
+            assert.deepEqual(await page.eval('Object.keys(mtt)'), ['refresh', 'anchors', 'tips']);
 
             await over('#share > i:nth-child(2)');
             await expect({ text: 'Retrying37', hover: ['Retrying'] });

@@ -1580,86 +1580,6 @@ input[type=color] {
     }
 }
 
-/* mirror a leading marker (.swatch, icon, svg, img) and optional clear button inside comboboxes and pickers */
-@supports not (anchor-scope: --mtt-field-control) {
-    [data-mtt-lead],
-    button[data-mtt-clear] {
-        display: none;
-    }
-}
-
-@supports (anchor-scope: --mtt-field-control) {
-    /* the script puts the marker before its field */
-    label > [data-mtt-lead] ~ input[role=combobox] {
-        anchor-name: --mtt-field-control;
-        padding-inline-start: calc(var(--element-height-tiny) + var(--margin-tight) * 2);
-    }
-
-    label:has(> [data-mtt-lead]) {
-        position: relative;
-        anchor-scope: --mtt-field-control;
-
-        > [data-mtt-lead] {
-            position: absolute;
-            position-anchor: --mtt-field-control;
-            z-index: 1;
-            inset-inline-start: calc(anchor(start) + var(--field-inset, var(--margin-tight)));
-            inset-block-start: anchor(center);
-            margin: 0;
-            font-size: 1rem;
-            transform: translateY(-50%);
-            pointer-events: none;
-        }
-
-        > :is(svg, img)[data-mtt-lead] {
-            width: var(--icon-size);
-            height: var(--icon-size);
-        }
-    }
-
-    /* the script puts the clear button after its field */
-    label > :is(input[role=combobox], button.picker):has(~ button[data-mtt-clear]:not([hidden])) {
-        anchor-name: --mtt-field-control;
-        padding-inline-end: calc(var(--clear-end, 28px) + var(--element-height-tiny) + var(--margin-minimal));
-    }
-
-    label:has(> button[data-mtt-clear]:not([hidden])) {
-        position: relative;
-        anchor-scope: --mtt-field-control;
-
-        > button[data-mtt-clear] {
-            position: absolute;
-            position-anchor: --mtt-field-control;
-            z-index: 2;
-            inset-inline-end: calc(anchor(end) + var(--clear-end, 28px));
-            inset-block-start: anchor(center);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            inline-size: var(--element-height-tiny);
-            block-size: var(--element-height-tiny);
-            padding: 0;
-            border-width: 0;
-            background: transparent;
-            cursor: pointer;
-            transform: translateY(-50%);
-
-            &::before {
-                content: "";
-                display: block;
-                inline-size: var(--box-size);
-                block-size: var(--box-size);
-                background-color: var(--mtt-color-text-muted);
-                transition: background-color var(--transition);
-            }
-
-            &:is(:hover, .hover, :focus-visible)::before {
-                background-color: var(--mtt-color-text-bright);
-            }
-        }
-    }
-}
-
 input[type=radio],
 input[type=checkbox] {
     --rim-color: color-mix(in srgb, var(--mtt-color-text-muted) 75%, var(--mtt-color-line));
@@ -1677,13 +1597,8 @@ input[type=checkbox].switch {
     height: var(--element-height-tiny);
 }
 
-/* inputmode="none" turns the combobox into a click/keyboard dropdown */
-input[role=combobox][inputmode=none] {
-    caret-color: transparent;
-}
-
-/* click-to-open controls take the pointer; zero specificity keeps the disabled cursor */
-:where(select, input[role=combobox][inputmode=none], button.picker) {
+/* zero specificity keeps the disabled cursor */
+:where(select) {
     cursor: pointer;
 }
 
@@ -1785,61 +1700,6 @@ tr[role=option] {
     padding: 0 var(--margin-tight);
 }
 
-button.picker {
-    display: inline-flex;
-    align-items: center;
-    text-align: start;
-    letter-spacing: normal;
-    text-transform: none;
-
-    > [data-mtt-value] {
-        display: inline-flex;
-        align-items: center;
-        gap: var(--margin-tight);
-        min-width: 0;
-    }
-
-    > [data-mtt-value] > [data-mtt-name] {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-
-        &::before {
-            content: var(--name, attr(data-label));
-        }
-    }
-
-    &[data-mtt-empty] > [data-mtt-value] > [data-mtt-name] {
-        color: var(--mtt-color-text-muted);
-    }
-
-    &:not(label > *) {
-        inline-size: var(--element-height);
-        block-size: var(--element-height);
-        justify-content: center;
-        padding: 0;
-
-        > [data-mtt-value] > [data-mtt-name] {
-            display: none;
-        }
-
-        &[data-mtt-empty] > [data-mtt-value]::before {
-            content: "";
-            display: inline-block;
-            width: var(--box-size);
-            height: var(--box-size);
-            background:
-                linear-gradient(
-                    135deg,
-                    #0000 calc(50% - 0.75px),
-                    var(--mtt-color-text-muted) 0 calc(50% + 0.75px),
-                    #0000 0
-                );
-            box-shadow: inset 0 0 0 1px var(--mtt-color-line);
-        }
-    }
-}
-
 .swatches {
     --color: #0000;
     --swatch-size: 24px;
@@ -1893,17 +1753,6 @@ button.picker {
     margin: 0;
     padding: var(--margin-tight);
     max-inline-size: min(var(--swatch-grid-width), calc(100vw - var(--margin) * 2));
-}
-
-@supports (position-anchor: auto) {
-    /* anchored to its trigger like menu[popover] below; field-bound pickers stay within the trigger width */
-    :root:has(label > button.picker[aria-expanded=true]) .swatches[popover] {
-        max-inline-size: min(
-            var(--swatch-grid-width),
-            anchor-size(width),
-            calc(100vw - var(--margin) * 2)
-        );
-    }
 }
 
 menu {
@@ -2080,20 +1929,6 @@ menu[popover] {
     height: 100%;
 }
 
-/* the mark the value tip shows is lit and the rest of its share bar dims: the script marks it [data-mtt-shown] and
-   its chart [data-mtt-showing], as the tip may show the mark nearest the pointer, a tapped one or a focused one */
-.share[data-mtt-showing] > i:not([data-mtt-shown]) {
-    --glow-source: #0000;
-    background-color: color-mix(in srgb, var(--fill-color) var(--glow-strength), #0000);
-}
-
-.spark > i,
-.share > i {
-    transition:
-        background-color var(--transition),
-        box-shadow var(--transition);
-}
-
 /* a hint popover is a tooltip over its implicit anchor: an interestfor or popovertarget invoker, or the source it was shown from */
 [popover=hint] {
     max-inline-size: min(var(--column-width) * 2, 100vw - var(--margin) * 2);
@@ -2111,16 +1946,6 @@ menu[popover] {
 
     > span {
         color: var(--mtt-color-text-muted);
-    }
-
-    /* the script's value tip never takes the pointer from the chart under it; your own hints keep theirs */
-    &[data-mtt-tip] {
-        pointer-events: none;
-    }
-
-    /* its caption stays, empty, when a mark has no label */
-    &[data-mtt-tip] > :empty {
-        display: none;
     }
 }
 
@@ -2146,7 +1971,7 @@ menu[popover] {
     height: 100%;
 }
 
-/* browsers without typed attr() fall back to src/script/charts.ts */
+/* browsers without typed attr() fall back to src/script/marks.ts */
 @supports (width: calc(attr(data-mtt type(<number>), 0) * 1%)) {
     [role=meter] {
         --now: attr(aria-valuenow type(<number>), 0);

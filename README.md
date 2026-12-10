@@ -42,13 +42,16 @@ Or link the built files directly without a bundler:
 
 ### Minimal builds
 
-`minimal.css` and `minimal.js` are the same builds with some components left out. Load them in place of `index.css` and the script (`import '@macawkit/theme/minimal.js'`); the geometries, the palettes and `icon.css` are the same for both.
+`minimal.css` and `minimal.js` are the same builds with some components left out. Load them in place of `index.css` and the script (`import '@macawkit/theme/minimal.js'`); the geometries, the palettes and `icon.css` are the same for both. The demo shows what the minimal builds hold on a [page of its own](https://macawkit.github.io/theme/minimal.html).
 
-| | `index` | `minimal` |
-|---|---|---|
-| [Charts](#charts) | ✓ | — |
-| [Comboboxes](#combobox), with `select[data-dropdown]` | ✓ | styled, but without the script: the list never opens, and the select stays native |
-| Everything else | ✓ | ✓ |
+| Left out of `minimal` | Without it |
+|---|---|
+| [Charts](#charts) | the `<table>` shows as it is |
+| [Comboboxes](#combobox) | `select[data-dropdown]` stays a native select |
+| The [swatch picker](#swatch-picker)'s `button.picker` | inline `.swatches` work |
+| [Value tips](#data-visualizations) and `mtt.tips` | the marks show without them |
+
+The builds come in pairs: `minimal.css` with `minimal.js`, `index.css` with `index.js`. Mixing them, or a left-out component on a minimal page, is not supported: nothing stops it, but it renders broken.
 
 ## Layout
 
@@ -239,7 +242,7 @@ A `<menu>` is a toolbar. A `<menu popover>` is a dropdown that opens from whiche
   - Stops and zones use the units of `aria-valuenow`, within ±1 000 000 and about six significant digits.
 - **Sparkline**: `<div class="spark" aria-label="Delivered, rising" data-values="40,45,44,55"></div>` renders proportional bars scaled to the highest value. It sizes to `width: fit-content`; set a `width` to stretch it. Without `aria-label` or `aria-labelledby`, it is marked `aria-hidden="true"` so adjacent text carries the meaning.
 - **Share bar**: `<div class="share"><i class="success" data-value="23"></i><i class="warning" data-value="37"></i></div>` splits a bar into proportional segments. Like meters, `data-value` is read in CSS where typed `attr()` is supported and by the script elsewhere; `style="--value: 23"` works too.
-- **Value tip**: with the script, pointing at a spark bar, a share segment or a meter shows its value in a hint over it, and marks the mark `data-mtt-shown` and what holds it, up to its chart, `data-mtt-showing`. `data-label` names the value (a spark takes `data-labels="Jan,Feb,…"`); the value is the bar's entry in `data-values`, the segment's `data-value`, or the meter's `aria-valuetext`, else `now / max`.
+- **Value tip**: not in the [minimal builds](#minimal-builds). With the script, pointing at a spark bar, a share segment or a meter shows its value in a hint over it, and marks the mark `data-mtt-shown` and what holds it, up to its chart, `data-mtt-showing`. `data-label` names the value (a spark takes `data-labels="Jan,Feb,…"`); the value is the bar's entry in `data-values`, the segment's `data-value`, or the meter's `aria-valuetext`, else `now / max`.
   - A mouse or pen shows the nearest mark, a tap toggles it, and keyboard focus shows a focused mark. `Escape`, a press, a scroll or the mark going (see Script) closes it.
   - `data-no-tip` on a chart or any ancestor turns it off.
   - **Custom charts**: `mtt.tips(selector, { marks, label, value })`. Without `marks` the matched element is the mark; `marks(chart)` returns the chart's marks. `label` and `value` default to `data-label` and `data-value`. A later registration wins. For a `<table>`: `mtt.tips('table.report tbody tr', { label: row => row.cells[0].textContent, value: row => row.cells[1].textContent })`.
@@ -287,7 +290,7 @@ A `<textarea>` without `rows` grows with its text from `--textarea-min` (`64px`)
 
 ### Combobox
 
-Its script is not in the [minimal builds](#minimal-builds). Pair an `<input role="combobox">` with a `[role="listbox"][popover]` linked by `aria-controls`. Give every `[role="option"]` an `id` so assistive tech can follow the active option. The list opens below its field, at least as wide as it, and closes when the field goes (see Script).
+Not in the [minimal builds](#minimal-builds). Pair an `<input role="combobox">` with a `[role="listbox"][popover]` linked by `aria-controls`. Give every `[role="option"]` an `id` so assistive tech can follow the active option. The list opens below its field, at least as wide as it, and closes when the field goes (see Script).
 
 ```html
 <label>
@@ -320,7 +323,7 @@ A focusable `[role="listbox"]` outside a combobox (a message list, a file list) 
 
 ### Swatch picker
 
-Use `.swatches` with native `<input type="radio">` elements to pick from CSS palette colors—either **inline** (zero JS) or inside a **popover** paired with `button.picker`:
+Use `.swatches` with native `<input type="radio">` elements to pick from CSS palette colors—either **inline** (zero JS) or inside a **popover** paired with `button.picker`, which is not in the [minimal builds](#minimal-builds):
 
 ```html
 <!-- Inline -->
@@ -381,7 +384,7 @@ The script uses document-level event delegation, so dynamically added tabs, comb
 
 An open combobox list, menu, swatch picker, drawer or hint closes when the trigger that opened it is removed, hidden, disabled, made `inert` or scrolled out of sight; a faded or click-through trigger keeps it. Lists, menus and pickers also close when the window loses focus. The trigger is the `popovertarget`, `commandfor` or `interestfor` button, or the `source` of `showPopover({ source })`; a popover opened without one is not guarded. `mtt.anchors(selector, closed)` guards your own popovers the same way, calling `closed(popover, trigger)` when one closes.
 
-In a TypeScript project, importing the script declares `mtt`; when it is loaded with a `<script>` instead, add `"types": ["@macawkit/theme"]` to the `compilerOptions`.
+In a TypeScript project, importing the script declares `mtt`; when it is loaded with a `<script>` instead, add `"types": ["@macawkit/theme"]` (or `"@macawkit/theme/minimal.js"`) to the `compilerOptions`.
 
 ## Licenses
 
@@ -389,7 +392,7 @@ Code is MIT. Bundled fonts (Space Grotesk, Nunito, JetBrains Mono) are licensed 
 
 ## Develop
 
-Sources are in `src/` (the script in `src/script/`, the demo in `src/demo/`); the build writes `dist/`, with the demo as `dist/index.html`.
+Sources are in `src/` (the script in `src/script/`, the demo in `src/demo/`); the build writes `dist/`, with the demo as `dist/index.html` and, on the minimal builds, `dist/minimal.html`. Wrap what one of them leaves out in `<!-- full -->…<!-- /full -->` or `<!-- minimal -->…<!-- /minimal -->`.
 
 ```sh
 npm run build          # dist/ (build:release minifies)
