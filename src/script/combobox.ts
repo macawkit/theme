@@ -95,39 +95,51 @@ function textOfOption (option: HTMLElement) {
     return option.dataset.value ?? option.textContent.trim();
 }
 
-// <select data-dropdown> gets a dropdown combobox before it and stays, hidden, as its value carrier
+// A native control gets a combobox before it and stays, hidden, as its value carrier: the field takes its class, its
+// labels, its form and the attributes that name it, and opens the popup, which goes after the control's label; id is the
+// popup's.
+export function fieldFor (control: HTMLSelectElement | HTMLInputElement, id: string, popup: HTMLElement) {
+    const field = document.createElement('input');
+    field.id = `${id}-field`;
+    field.className = control.className;
+    field.autocomplete = 'off';
+    for (const [name, value] of [['role', 'combobox'], ['aria-controls', id], ['aria-expanded', 'false']])
+        field.setAttribute(name, value);
+    for (const name of ['aria-label', 'aria-labelledby', 'aria-describedby', 'data-clear', 'placeholder', 'form']) {
+        const value = control.getAttribute(name);
+        if (value !== null)
+            field.setAttribute(name, value);
+    }
+
+    for (const label of control.labels ?? [])
+        if (label.htmlFor)
+            label.htmlFor = field.id;
+
+    popup.popover = 'manual';
+    control.before(field);
+    (control.closest('label') ?? control).after(popup);
+    control.hidden = true;
+    return field;
+}
+
+// its field speaks for a hidden carrier, which the browser can't report on: it could only log that it can't focus it
+document.addEventListener('invalid', event => {
+    if (event.target instanceof Element && event.target.matches(':is(select, input)[data-dropdown][hidden]'))
+        event.preventDefault();
+}, true);
+
+// <select data-dropdown> gets a dropdown before it
 function dropdownOf (select: HTMLSelectElement) {
     if (select.multiple || select.size > 1)
         return null;
 
     let field = dropdowns.get(select);
     if (!field) {
-        const id = `mtt-dropdown-${++dropdownCount}`;
-        field = document.createElement('input');
-        field.id = `${id}-field`;
-        field.className = select.className;
-        field.inputMode = 'none';
-        field.autocomplete = 'off';
-        for (const [name, value] of [['role', 'combobox'], ['aria-controls', id], ['aria-expanded', 'false']])
-            field.setAttribute(name, value);
-        for (const name of ['aria-label', 'aria-labelledby', 'aria-describedby', 'data-clear']) {
-            const value = select.getAttribute(name);
-            if (value !== null)
-                field.setAttribute(name, value);
-        }
-
         const list = document.createElement('ul');
-        list.id = id;
+        list.id = `mtt-dropdown-${++dropdownCount}`;
         list.setAttribute('role', 'listbox');
-        list.popover = 'manual';
-
-        for (const label of select.labels)
-            if (label.htmlFor)
-                label.htmlFor = field.id;
-
-        select.before(field);
-        (select.closest('label') ?? select).after(list);
-        select.hidden = true;
+        field = fieldFor(select, list.id, list);
+        field.inputMode = 'none';
         dropdowns.set(select, field);
     }
 

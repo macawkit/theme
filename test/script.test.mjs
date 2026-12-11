@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { load } from './scripts.mjs';
 
+// a calendar's today is the local day: the same wherever the tests run
+process.env.TZ = 'UTC';
+
 // Minimal zero-dependency DOM implementation sufficient to exercise all of src/script/.
 class StyleMap {
     constructor () {
@@ -67,6 +70,7 @@ class FakeEvent {
         this.isTrusted = Boolean(init.isTrusted);
         this.detail = init.detail ?? 0;
         this.key = init.key ?? '';
+        this.shiftKey = Boolean(init.shiftKey);
         this.newState = init.newState ?? '';
         this.clientX = init.clientX ?? 0;
         this.clientY = init.clientY ?? 0;
@@ -329,7 +333,8 @@ class FakeElement {
             },
             remove: name => {
                 this.className = this.className.split(/\s+/).filter(c => c && c !== name).join(' ');
-            }
+            },
+            toggle: (name, on) => this.classList[on ? 'add' : 'remove'](name)
         };
     }
 
@@ -347,6 +352,14 @@ class FakeElement {
     set className (v) { this.setAttribute('class', v); }
     get popover () { return this.getAttribute('popover'); }
     set popover (v) { this.setAttribute('popover', v); }
+    get dateTime () { return this.getAttribute('datetime') ?? ''; }
+    set dateTime (v) { this.setAttribute('datetime', v); }
+    // of a control: the label around it and those that name it
+    get labels () {
+        const wrap = this.closest('label');
+        const named = this.id ? document.querySelectorAll(`label[for="${this.id}"]`) : [];
+        return [...new Set([...named, ...(wrap ? [wrap] : [])])];
+    }
 
     get textContent () {
         return this.childNodes.map(c => c.textContent).join('');
@@ -545,12 +558,15 @@ class FakeInputElement extends FakeElement {
     constructor () {
         super('input');
         this.value = '';
+        this.defaultValue = '';
         this.min = '';
         this.max = '';
         this.checked = false;
         this.inputMode = '';
         this.selected = false;
         this.valid = true;
+        this.validationMessage = '';
+        this.validity = {};
         this.reportedValidity = 0;
     }
     get type () { return this.getAttribute('type') ?? 'text'; }
@@ -614,11 +630,6 @@ class FakeSelectElement extends FakeElement {
     }
     set value (v) {
         for (const o of this.options) o.selected = o.value === v;
-    }
-    get labels () {
-        const wrap = this.closest('label');
-        const named = this.id ? document.querySelectorAll(`label[for="${this.id}"]`) : [];
-        return [...new Set([...named, ...(wrap ? [wrap] : [])])];
     }
     get validationMessage () {
         return this.hasAttribute('required') && this.value === '' ? 'Select an item' : '';
@@ -2174,4 +2185,310 @@ test('Charts: the table in a .chart is drawn as bars, lines and areas', () => {
     globalThis.mtt.refresh(stacked.chart);
     assert.equal(stacked.chart.querySelector(':scope > [data-mtt-chart]'), null);
     assert.equal(draw([], [['Mon']]).plot, undefined);
+});
+
+test('Calendar: a .calendar is drawn as a month of whole weeks, with its dated items on their days', t => {
+    t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-11T12:00Z') });
+    document.body.replaceChildren();
+    const item = (datetime, name) => el('a', { class: 'card compact' }, [...datetime ? [el('time', { datetime }, [datetime])] : [], el('b', {}, [name])]);
+    const calendar = el('div', { class: 'calendar', 'data-month': '2026-12', 'data-locale': 'en-GB', lang: 'en' },
+        [item('2026-12-09', 'Release'), item('2026-12-09T14:00', 'Retro'), item('2026-11-30', 'Kickoff'), item('2027-02-01', 'Later'), item('', 'Undated')]);
+    document.body.append(calendar);
+    globalThis.mtt.refresh();
+
+    // what a cell or the calendar holds, by name
+    const held = parent => parent.children.map(child => child.tagName === 'A' ? child.textContent.replace(/^[\d-T:]+/, '') : child.tagName.toLowerCase());
+    const month = () => {
+        const table = calendar.querySelector(':scope > table');
+        const [head, body] = table.children;
+        const cells = body.querySelectorAll('td');
+        return { table, heads: head.children[0].children, rows: body.children, cells, days: cells.map(cell => cell.children[0].dateTime), cell: day => cells.find(cell => cell.children[0].dateTime === day) };
+    };
+
+    // seven heads from the locale's first weekday, in the page's words, and only the weeks the month needs
+    let drawn = month();
+    assert.equal(drawn.table.className, 'grid');
+    assert.equal(drawn.table.getAttribute('aria-label'), 'December 2026');
+    assert.deepEqual(drawn.heads.map(head => [head.textContent, head.abbr, head.scope])[0], ['Mon', 'Monday', 'col']);
+    assert.deepEqual(drawn.heads.map(head => head.textContent), ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
+    assert.equal(drawn.rows.length, 5);
+    assert.deepEqual([drawn.days[0], drawn.days.at(-1)], ['2026-11-30', '2027-01-03']);
+
+    // a day is its number, after the weekday an agenda shows; days of the neighbouring months and today are marked
+    assert.deepEqual(drawn.cell('2026-12-09').children[0].childNodes.map(node => node.textContent), ['Wed', '9']);
+    assert.deepEqual(drawn.cells.filter(cell => cell.hasAttribute('data-mtt-other')).map(cell => cell.children[0].dateTime),
+        ['2026-11-30', '2027-01-01', '2027-01-02', '2027-01-03']);
+    assert.deepEqual(drawn.cells.filter(cell => cell.getAttribute('aria-current') === 'date').map(cell => cell.children[0].dateTime), ['2026-12-11']);
+
+    // an item goes on the day of its first time[datetime], in the order written; one with no day shown stays where it was
+    assert.deepEqual(held(drawn.cell('2026-12-09')), ['time', 'Release', 'Retro']);
+    assert.deepEqual(held(drawn.cell('2026-11-30')), ['time', 'Kickoff']);
+    assert.deepEqual(held(calendar), ['table', 'Later', 'Undated']);
+
+    // a refresh leaves a month that is the same as it is, and puts a new item on its day
+    calendar.append(item('2026-12-11', 'Review'));
+    globalThis.mtt.refresh(calendar);
+    assert.equal(month().cell('2026-12-09'), drawn.cell('2026-12-09'));
+    assert.deepEqual(held(drawn.cell('2026-12-11')), ['time', 'Review']);
+
+    // the week starts where data-locale starts it, and the words are lang's
+    const starts = (locale, lang = 'en') => {
+        calendar.setAttribute('data-locale', locale);
+        calendar.setAttribute('lang', lang);
+        globalThis.mtt.refresh();
+        return [month().heads[0].textContent, month().days[0]];
+    };
+    assert.deepEqual(starts('en-US'), ['Sun', '2026-11-29']);
+    assert.deepEqual(starts('en-US-u-fw-mon'), ['Mon', '2026-11-30']);
+    assert.deepEqual(starts('en-US', 'de'), ['So', '2026-11-29']);
+    // a redrawn month keeps its items
+    assert.deepEqual(held(month().cell('2026-12-09')), ['time', 'Release', 'Retro']);
+    // a tag Intl does not take counts as none: the browser's own
+    assert.equal(starts('en_GB', 'no such')[1].length, 10);
+
+    // another month: its items come in and the others go out; February 2027 is four whole weeks from a Monday
+    calendar.dataset.month = '2027-02';
+    assert.deepEqual(starts('en-GB'), ['Mon', '2027-02-01']);
+    drawn = month();
+    assert.equal(drawn.rows.length, 4);
+    assert.equal(drawn.table.getAttribute('aria-label'), 'February 2027');
+    assert.deepEqual(held(drawn.cell('2027-02-01')), ['time', 'Later']);
+    assert.deepEqual(held(calendar), ['table', 'Undated', 'Kickoff', 'Release', 'Retro', 'Review']);
+
+    // a header of the page's stays over the month
+    const titled = el('div', { class: 'calendar', 'data-month': '2026-12' }, [el('header', {}, ['December']), item('2026-12-09', 'Release')]);
+    document.body.append(titled);
+    globalThis.mtt.refresh(titled);
+    assert.deepEqual(held(titled), ['header', 'table']);
+    titled.remove();
+
+    // without a month, or with one that is none, it is this month
+    for (const none of ['2026-13', 'soon', null]) {
+        if (none === null)
+            calendar.removeAttribute('data-month');
+        else
+            calendar.dataset.month = none;
+        globalThis.mtt.refresh();
+        assert.equal(month().table.getAttribute('aria-label'), 'December 2026');
+    }
+});
+
+test('Date field: input[type=date][data-dropdown] gets a text field and a picker, and stays as the value carrier', t => {
+    t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-11T12:00Z') });
+    document.body.replaceChildren();
+    const native = el('input', { type: 'date', id: 'due', name: 'due', class: 'small', 'data-dropdown': '', 'data-clear': 'Clear date', 'aria-describedby': 'hint', value: '2026-12-25', min: '2026-12-03', max: '2027-01-08' });
+    // as a browser does for a required date left empty
+    let said = '';
+    Object.defineProperty(native, 'validationMessage', { get: () => native.value === '' ? 'Fill in this field' : said });
+    const named = el('label', { for: 'due' }, ['Due']);
+    const wrap = el('label', {}, [native]);
+    const form = el('form', { 'data-locale': 'en-GB', lang: 'en' }, [named, wrap]);
+    const bare = el('input', { type: 'date', 'data-dropdown': '', placeholder: 'When', form: 'elsewhere' });
+    document.body.append(form, el('div', { 'data-locale': 'en-US', lang: 'de' }, [bare]));
+
+    const seen = [];
+    const realDispatch = document.dispatchOn.bind(document);
+    document.dispatchOn = (target, event) => {
+        if (target === native)
+            seen.push(event.type);
+        return realDispatch(target, event);
+    };
+    const fire = (target, type, init) => {
+        const event = new FakeEvent(type, { bubbles: true, ...init });
+        target.dispatchEvent(event);
+        return event;
+    };
+    const key = (key, init) => fire(field, 'keydown', { key, ...init }).defaultPrevented;
+    const type = text => {
+        field.value = text;
+        fire(field, 'input');
+    };
+
+    globalThis.mtt.refresh();
+    globalThis.mtt.refresh();
+    assert.equal(document.body.querySelectorAll('input[role=combobox]').length, 2);
+    const [lead, field] = wrap.children;
+    const table = document.getElementById(field.getAttribute('aria-controls'));
+    const calendar = table.parentElement;
+    const [prev, title, next] = calendar.children[0].children;
+    const cell = day => table.querySelectorAll('td').find(cell => cell.children[0].dateTime === day);
+    const cursor = () => field.getAttribute('aria-activedescendant')?.slice(-10);
+    const open = () => calendar.matches(':popover-open');
+
+    // the field sits before the date input, behind a calendar icon; the picker goes after the label, and the labels name the field
+    assert.equal(field.nextElementSibling, native);
+    assert.equal(native.hidden, true);
+    assert.deepEqual([lead.className, lead.getAttribute('aria-hidden'), lead.hasAttribute('data-mtt-lead')], ['icon i-calendar', 'true', true]);
+    assert.deepEqual([calendar.parentElement, calendar.className, calendar.popover], [form, 'calendar', 'manual']);
+    assert.equal(named.htmlFor, field.id);
+    assert.deepEqual(['role', 'aria-haspopup', 'aria-expanded', 'aria-describedby', 'data-clear', 'class'].map(name => field.getAttribute(name)),
+        ['combobox', 'grid', 'false', 'hint', 'Clear date', 'small']);
+    assert.deepEqual([field.inputMode, field.autocomplete], ['numeric', 'off']);
+    assert.deepEqual([table.getAttribute('role'), table.getAttribute('aria-labelledby')], ['grid', title.id]);
+
+    // it writes the date as data-locale does, and its placeholder says so in lang's words unless the date input has its own
+    assert.equal(field.value, '25/12/2026');
+    assert.equal(field.placeholder, 'day/month/year');
+    const other = bare.parentElement.children[0];
+    assert.deepEqual([other.getAttribute('placeholder'), other.getAttribute('form'), other.value, other.parentElement.children.length], ['When', 'elsewhere', '', 3]);
+    bare.removeAttribute('placeholder');
+    bare.value = '2026-12-25';
+    globalThis.mtt.refresh(bare);
+    assert.deepEqual([other.placeholder, other.value], ['Monat/Tag/Jahr', '12/25/2026']);
+
+    // a click opens the picker on the value's month: six weeks, the chosen day, and the days min and max leave out
+    fire(field, 'click');
+    assert.deepEqual([open(), field.getAttribute('aria-expanded'), calendar.dataset.month, cursor()], [true, 'true', '2026-12', undefined]);
+    assert.deepEqual([title.textContent, prev.getAttribute('aria-label'), next.getAttribute('aria-label')], ['December 2026', 'November 2026', 'January 2027']);
+    // a step min or max rules out is aria-disabled, so that a press on it leaves the focus in the field
+    const stepped = () => [prev, next].map(button => [button.disabled, button.getAttribute('aria-disabled')].join());
+    assert.deepEqual(stepped(), ['false,true', 'false,false']);
+    assert.deepEqual([calendar.lang, calendar.dir], ['en', 'ltr']);
+    assert.deepEqual(table.children[0].children[0].children.map(head => head.textContent), ['M', 'T', 'W', 'T', 'F', 'S', 'S']);
+    assert.equal(table.querySelectorAll('td').length, 42);
+    assert.deepEqual(table.querySelectorAll('td[aria-selected=true]').map(cell => cell.children[0].dateTime), ['2026-12-25']);
+    assert.deepEqual(['role', 'aria-label', 'id'].map(name => cell('2026-12-25').getAttribute(name)), ['gridcell', 'Friday, December 25, 2026', `${table.id}-2026-12-25`]);
+    assert.deepEqual(['2026-12-02', '2026-12-03', '2027-01-08', '2027-01-09'].map(day => cell(day).getAttribute('aria-disabled')), ['true', 'false', 'false', 'true']);
+    assert.equal(cell('2026-12-11').getAttribute('aria-current'), 'date');
+
+    // a day outside is not picked; one inside becomes the value, which the date input reports as its own
+    fire(cell('2026-12-02').children[0], 'click');
+    assert.deepEqual([native.value, open(), seen], ['2026-12-25', true, []]);
+    fire(cell('2026-12-18').children[0], 'click');
+    assert.deepEqual([native.value, field.value, open(), field.getAttribute('aria-expanded'), seen], ['2026-12-18', '18/12/2026', false, 'false', ['input', 'change']]);
+    // and the same day again reports nothing
+    fire(field, 'click');
+    fire(cell('2026-12-18'), 'click');
+    assert.deepEqual([open(), seen.length], [false, 2]);
+
+    // the buttons step by months, as far as min and max go
+    fire(field, 'click');
+    fire(next.children[0], 'click');
+    assert.deepEqual([title.textContent, stepped(), cell('2027-01-08').id], ['January 2027', ['false,false', 'false,true'], `${table.id}-2027-01-08`]);
+    fire(next, 'click');
+    assert.equal(calendar.dataset.month, '2027-01');
+    fire(prev, 'click');
+    assert.equal(calendar.dataset.month, '2026-12');
+    assert.equal(fire(calendar, 'mousedown').defaultPrevented, true);
+
+    // typing: the month shown follows a date typed, and the value follows as the field is left
+    type('3/1/27');
+    assert.deepEqual([calendar.dataset.month, native.value, field.validationMessage], ['2027-01', '2026-12-18', '']);
+    fire(field, 'focusout');
+    assert.deepEqual([native.value, field.value, open(), seen.length], ['2027-01-03', '03/01/2027', false, 4]);
+    // text that names no date gives way to the value; nothing typed clears it, and the field then speaks for the date input
+    for (const none of ['soon', '31/02/2027', '1/2', '1/13/2027', '1/2/3/4'])
+        type(none), fire(field, 'focusout'), assert.equal(field.value, '03/01/2027', none);
+    type(' ');
+    fire(field, 'focusout');
+    assert.deepEqual([native.value, field.value, field.validationMessage, seen.length], ['', '', 'Fill in this field', 6]);
+
+    // what a field reads: runs of digits in the locale's order, a year first in any, two digits as the nearest such year
+    const reads = (locale, text) => {
+        form.setAttribute('data-locale', locale);
+        type(text);
+        fire(field, 'focusout');
+        return native.value;
+    };
+    assert.equal(reads('en-GB', '5.1.2027'), '2027-01-05');
+    assert.equal(reads('en-US', '1/5/2027'), '2027-01-05');
+    assert.equal(reads('en-US', '2027-01-06'), '2027-01-06');
+    assert.equal(reads('de', '7 1 2027'), '2027-01-07');
+    assert.equal(reads('en-GB', '08012027'), '2027-01-08');
+    assert.equal(reads('en-US', '010727'), '2027-01-07');
+    assert.equal(reads('ja', '27/1/6'), '2027-01-06');
+    assert.equal(reads('en-GB', '25/12/85'), '1985-12-25');
+    assert.equal(reads('en-GB', '25/12/75'), '2075-12-25');
+    // a year is written in full, so an early one is read back as itself; the year 0, which a date input refuses, names no date
+    native.value = '0099-12-25';
+    globalThis.mtt.refresh(native);
+    assert.equal(field.value, '25/12/0099');
+    fire(field, 'focusout');
+    assert.equal(reads('en-GB', '01/01/0000'), '0099-12-25');
+    assert.equal(reads('en-GB', '25/12/75'), '2075-12-25');
+    // out of min and max it is still the value, as it is natively; the browser's message then names the bound the field's way
+    assert.equal(field.value, '25/12/2075');
+    native.validity = { rangeOverflow: true };
+    said = 'Value must be 01/08/2027 or earlier.';
+    globalThis.mtt.refresh(native);
+    assert.equal(field.validationMessage, 'Value must be 08/01/2027 or earlier.');
+    native.validity = {};
+    said = '';
+    // which the field alone reports: the browser is kept from trying the hidden date input
+    assert.equal(fire(native, 'invalid').defaultPrevented, true);
+    assert.equal(fire(field, 'invalid').defaultPrevented, false);
+    assert.equal(reads('en-GB', '20/12/2026'), '2026-12-20');
+
+    // the arrows are the caret's until ↓ or ↑ takes them into the days, where the cursor starts on the value
+    assert.equal(key('ArrowLeft'), false);
+    assert.equal(key('ArrowDown'), true);
+    assert.deepEqual([open(), cursor(), cell('2026-12-20').children[0].className], [true, '2026-12-20', 'focus']);
+    const walk = (...keys) => keys.map(name => (key(...[].concat(name)), cursor()));
+    assert.deepEqual(walk('ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'), ['2026-12-21', '2026-12-28', '2026-12-27', '2026-12-20']);
+    assert.deepEqual(walk('Home', 'End'), ['2026-12-14', '2026-12-20']);
+    assert.deepEqual(table.querySelectorAll('.focus').map(time => time.dateTime), ['2026-12-20']);
+    // across months, held to min and max
+    assert.deepEqual(walk('PageDown', 'PageUp', 'PageUp', ['PageDown', { shiftKey: true }]), ['2027-01-08', '2026-12-08', '2026-12-03', '2027-01-08']);
+    assert.equal(calendar.dataset.month, '2027-01');
+    // typing takes them back, and so does a click
+    type('2');
+    assert.deepEqual([cursor(), open()], [undefined, true]);
+    key('ArrowUp');
+    assert.equal(cursor(), '2026-12-20');
+    fire(field, 'click');
+    assert.deepEqual([cursor(), open()], [undefined, true]);
+
+    // Enter chooses the cursor's day instead of submitting; without a cursor it settles what is typed and lets the form go
+    key('ArrowDown');
+    key('ArrowRight');
+    assert.equal(key('Enter'), true);
+    assert.deepEqual([native.value, open(), cursor()], ['2026-12-21', false, undefined]);
+    type('22/12/2026');
+    assert.equal(key('Enter'), false);
+    assert.equal(native.value, '2026-12-22');
+    // Escape closes and keeps what is typed
+    fire(field, 'click');
+    type('23/12');
+    assert.equal(key('Escape'), true);
+    assert.deepEqual([open(), field.value, native.value], [false, '23/12', '2026-12-22']);
+    assert.equal(key('Escape'), false);
+    // and so does a refresh
+    globalThis.mtt.refresh();
+    assert.equal(field.value, '23/12');
+    fire(field, 'focusout');
+
+    // what is typed is the field's own business: only the date input reports a change
+    const changes = [];
+    document.addEventListener('change', event => changes.push(event.target));
+    fire(field, 'change', { isTrusted: true });
+    assert.deepEqual(changes, []);
+
+    // the clear button empties the value and goes
+    const clear = wrap.querySelector(':scope > button[data-mtt-clear]');
+    assert.deepEqual([clear.getAttribute('aria-label'), clear.hidden, wrap.children.indexOf(clear) - wrap.children.indexOf(native)], ['Clear date', false, 1]);
+    fire(clear, 'click');
+    assert.deepEqual([native.value, field.value, clear.hidden, changes], ['', '', true, [native]]);
+
+    // a script's value shows on refresh, as a reset's does; a disabled or read-only date input makes the field so
+    native.value = '2026-12-24';
+    native.disabled = true;
+    globalThis.mtt.refresh(native);
+    assert.deepEqual([field.value, field.disabled, clear.hidden], ['24/12/2026', true, true]);
+    fire(field, 'click');
+    assert.equal(open(), false);
+    native.disabled = false;
+    native.readOnly = true;
+    globalThis.mtt.refresh(form);
+    assert.deepEqual([field.disabled, field.readOnly], [false, true]);
+    assert.equal(key('ArrowDown'), false);
+    assert.equal(open(), false);
+
+    // the picker of an empty field opens on today's month; one closed by other means leaves its field collapsed
+    fire(other, 'click');
+    const picker = bare.parentElement.children[2];
+    assert.deepEqual([picker.dataset.month, picker.querySelector('th').textContent], ['2026-12', 'S']);
+    picker.hidePopover();
+    assert.equal(other.getAttribute('aria-expanded'), 'false');
+
+    document.dispatchOn = realDispatch;
 });

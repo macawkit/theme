@@ -1,6 +1,7 @@
 [role=listbox],
 menu[popover],
 .swatches[popover],
+.calendar[popover],
 [popover=hint] {
     background-color: var(--mtt-color-body);
     /* longhands keep the focus border-image */

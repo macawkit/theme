@@ -52,11 +52,12 @@ menu[popover] {
     }
 }
 
-/* the invoker is the implicit anchor: every trigger anchors its own menu or swatches, and a combobox its list;
-   without anchor positioning they fall back to UA centering */
+/* the invoker is the implicit anchor: every trigger anchors its own menu or swatches, a combobox its list and a date
+   field its calendar (calendar.css); without anchor positioning they fall back to UA centering */
 @supports (position-anchor: auto) {
     menu[popover],
     .swatches[popover],
+    .calendar[popover],
     [role=listbox][popover],
     [popover=hint] {
         position-anchor: auto;

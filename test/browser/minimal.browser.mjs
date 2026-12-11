@@ -7,10 +7,11 @@ import { browsers, launch, until, wait, watch } from './driver.mjs';
 
 const demo = new URL('../../dist/minimal.html', import.meta.url).href;
 
-// the extras' own hooks; the field and button rules a picker or combobox shares with other controls stay, as do the geometries
+// the extras' own hooks; the field and button rules a picker or combobox shares with other controls stay, as do the
+// lists that name a date field's calendar among the popovers, and the geometries
 test('minimal.css holds none of the extras\' own rules', () => {
     const css = readFileSync(new URL('../../dist/minimal.css', import.meta.url), 'utf8');
-    assert.deepEqual(css.match(/data-mtt-(chart|tip|lead|value|name|empty|plot|end)|data-optimum|anchor-scope|button\.picker\s*[{>&[]|inputmode=|\[data-mtt-clear\][^,)]*\{/g), null);
+    assert.deepEqual(css.match(/data-mtt-(chart|tip|lead|value|name|empty|plot|end|other)|\.calendar(?!\)?\[popover\][,)])|data-optimum|anchor-scope|button\.picker\s*[{>&[]|inputmode=|\[data-mtt-clear\][^,)]*\{/g), null);
 });
 
 for (const name of ['chromium', 'firefox'])
@@ -25,7 +26,7 @@ for (const name of ['chromium', 'firefox'])
             assert.deepEqual(await page.eval(`[...document.querySelectorAll('link[rel=stylesheet], script[src]')]
                 .map(e => e.getAttribute('href') ?? e.getAttribute('src')).filter(url => /^(index|minimal)\\./.test(url))`), ['minimal.css', 'minimal.js']);
             assert.deepEqual(await page.eval('Object.keys(mtt)'), ['refresh', 'anchors']);
-            assert.equal(await page.eval(`document.querySelectorAll('.chart, [role=combobox], button.picker, [popover=hint], .spark > i[data-values], [role=meter][data-warning], [role=meter][data-low], menu[popover] menu').length`), 0);
+            assert.equal(await page.eval(`document.querySelectorAll('.chart, .calendar, [role=combobox], button.picker, [popover=hint], .spark > i[data-values], [role=meter][data-warning], [role=meter][data-low], menu[popover] menu').length`), 0);
         });
 
         await t.test('a dropdown select stays native and still dresses the page', async () => {

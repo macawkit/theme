@@ -4,11 +4,6 @@
     margin: 0;
     padding: 0;
     list-style: none;
-    font-family: var(--font);
-    font-size: 1rem;
-    letter-spacing: normal;
-    text-transform: none;
-    color: var(--mtt-color-text);
 
     small {
         font-size: var(--decrease-font-size);
@@ -17,6 +12,16 @@
     &[data-empty]::after {
         color: var(--mtt-color-text-muted);
     }
+}
+
+/* their text is their own, whatever a fieldset around the field passes down; so is that of a date field's calendar
+   (calendar.css), which :where() lets in without adding to the rule's weight */
+:is([role=listbox], menu[popover], :where(.calendar)[popover]) {
+    font-family: var(--font);
+    font-size: 1rem;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--mtt-color-text);
 }
 
 [role=listbox][popover] {

@@ -1,0 +1,168 @@
+/* The calendar (README, Calendar), drawn by calendar.ts as a table.grid: a month view in the page, and in a popover
+   the picker of a date field (date.ts). An extra: the minimal builds leave it out. */
+
+/* seven even columns, whatever the days hold */
+.calendar > table {
+    inline-size: 100%;
+    table-layout: fixed;
+}
+
+/* drawn, an item with no day in the weeks shown is left out: the script keeps those after the table */
+.calendar > table ~ * {
+    display: none;
+}
+
+/* a day of a neighbouring month */
+.calendar td[data-mtt-other] {
+    color: var(--mtt-color-text-muted);
+}
+
+/* the month view: a day is its number over its items, and grows with them */
+.calendar:not([popover]) {
+    container-type: inline-size;
+
+    /* a table cell's own padding stays: it keeps the items clear of the sides of Candy's tile for today */
+    td {
+        block-size: calc(var(--element-height) * 2);
+        overflow-wrap: anywhere;
+    }
+
+    td > time {
+        display: block;
+    }
+
+    /* the weekday is under its head */
+    td > time > small,
+    /* and the cell names the day, so an item's own date gives way to it; a time of day stays */
+    td > * time:not([datetime*="T"]) {
+        display: none;
+    }
+
+    td > :not(time) {
+        margin-block-start: var(--margin-minimal);
+    }
+
+    /* a line of an item keeps to its column; the item itself is not clipped, as its mark glows past it */
+    td > * > * {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+/* the agenda: where seven columns have no room, the days that hold items stack as a list and the rest go; not the
+   picker, which answers to whatever container its field is in */
+@container (width < 600px) {
+    .calendar:not([popover]) > table.grid {
+        &,
+        tbody {
+            display: block;
+        }
+
+        tr {
+            display: contents;
+        }
+
+        thead,
+        td:is([data-mtt-other], :not(:has(> :not(time)))) {
+            display: none;
+        }
+
+        /* the day and its weekday stand beside its items */
+        td {
+            --rail: calc(var(--element-height) + var(--margin-tight));
+            display: flow-root;
+            block-size: auto;
+            border: 0;
+        }
+
+        td > time {
+            float: inline-start;
+            inline-size: var(--rail);
+            font-weight: 700;
+            color: var(--mtt-color-text-bright);
+        }
+
+        td > time > small {
+            display: block;
+            font-weight: normal;
+        }
+
+        td > :not(time) {
+            margin-inline-start: var(--rail);
+        }
+
+        td > :nth-child(2) {
+            margin-block-start: 0;
+        }
+
+        td > * > * {
+            white-space: normal;
+        }
+    }
+}
+
+/* the picker: the same table under its field, a day as tall and as wide as a small button; it is anchored to the field
+   as a combobox's list is (menu.css), and its text is its own as that list's is (listbox.css) */
+.calendar[popover] {
+    inline-size: calc(7 * var(--element-height-small) + 2 * var(--margin-tight) + 2px);
+    padding: var(--margin-tight);
+
+    > header {
+        flex-wrap: nowrap;
+        margin-block-end: var(--margin-minimal);
+    }
+
+    /* outranks table.grid's rules and each geometry's row lines */
+    table.grid :is(thead, tr, th, td) {
+        padding: 0;
+        border: 0;
+        text-align: center;
+    }
+
+    th {
+        block-size: var(--element-height-tiny);
+    }
+
+    td:not([aria-disabled=true]) {
+        cursor: pointer;
+    }
+
+    /* the day is a tile: a flat fill under the pointer, as an option takes, and lit as a pressed button when chosen;
+       Shell chips the chosen one's corner, as it does a button's */
+    td > time {
+        --focus-gap: calc(-1 * var(--focus-width));
+        display: grid;
+        place-items: center;
+        block-size: var(--element-height-small);
+        border-radius: calc(var(--radius-small, var(--margin-minimal)) - var(--margin-minimal));
+        font-variant-numeric: tabular-nums;
+        transition:
+            background-color var(--transition),
+            color var(--transition);
+    }
+
+    td:is(:hover, .hover):not([aria-disabled=true], [aria-selected=true]) > time {
+        background-color: color-mix(in srgb, var(--mtt-color-main-dimmed) calc(var(--glow-strength) / 2), #0000);
+        color: var(--mtt-color-text-bright);
+    }
+
+    td[aria-selected=true] > time {
+        background-color: var(--mtt-color-main);
+        color: var(--mtt-color-text-brightest);
+        clip-path: var(--chipped-corner-small, none);
+    }
+
+    /* Candy's tile for today fills the day as the others do, and gives way to the chosen fill */
+    td[aria-current]::before {
+        inset: 0;
+    }
+
+    td[aria-selected=true]::before {
+        content: none;
+    }
+
+    &:dir(rtl) > header .icon {
+        scale: -1 1;
+    }
+}

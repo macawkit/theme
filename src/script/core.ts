@@ -43,6 +43,14 @@ export function on<K extends keyof DocumentEventMap, E extends Element> (type: K
     }, options);
 }
 
+export function make<Tag extends keyof HTMLElementTagNameMap> (tag: Tag, className = '', ...children: (Node | string)[]) {
+    const element = document.createElement(tag);
+    if (className)
+        element.className = className;
+    element.append(...children);
+    return element;
+}
+
 export function isDisabled (element: Element) {
     return element.matches(':disabled, [aria-disabled=true]');
 }
@@ -65,10 +73,16 @@ export function emit (target: EventTarget, type = 'change') {
     target.dispatchEvent(new Event(type, { bubbles: true }));
 }
 
-// a reset form restores values without events, so its controls are refreshed once it has
+// a reset form restores values without events, so its controls are refreshed once it has: those in it, and those a
+// form attribute ties to it from outside
 document.addEventListener('reset', event => {
     if (event.target instanceof HTMLFormElement) {
         const form = event.target;
-        requestAnimationFrame(() => refresh(form));
+        requestAnimationFrame(() => {
+            refresh(form);
+            for (const control of form.elements)
+                if (!form.contains(control))
+                    refresh(control);
+        });
     }
 });

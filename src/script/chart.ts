@@ -1,18 +1,10 @@
 // A chart drawn from the table in a .chart (README, Charts), styled by chart.css. An extra: the minimal builds leave both out.
-import { upgrade, number } from './core.ts';
+import { upgrade, number, make } from './core.ts';
 import { tips } from './tip.ts';
 
 const kinds = ['line', 'area'] as const;
 // what each chart was last drawn from
 const sources = new WeakMap<Element, string>();
-
-function make (tag: string, className = '', ...children: (Node | string)[]) {
-    const element = document.createElement(tag);
-    if (className)
-        element.className = className;
-    element.append(...children);
-    return element;
-}
 
 // the y axis ends on a round number, at most four round steps up; whole values keep whole steps
 function scale (max: number, whole: boolean) {

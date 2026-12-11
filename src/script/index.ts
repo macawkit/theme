@@ -7,6 +7,9 @@ import './meter.ts';
 import './overlays.ts';
 import './combobox.ts';
 import './picker.ts';
+// a date field is a combobox of its own kind, so it is set up after them
+import './calendar.ts';
+import './date.ts';
 import './minimal.ts';
 
 // declared in types/index.d.ts

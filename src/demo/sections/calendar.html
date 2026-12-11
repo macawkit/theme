@@ -1,0 +1,24 @@
+<section class="panel" id="calendar">
+    <header>
+        <h2>Calendar</h2>
+        <span class="note">.calendar[data-month] · nav.pages.small in a header →</span>
+        <nav class="pages small" aria-label="Month">
+            <a href="#calendar" rel="prev" aria-label="November 2026"><i class="icon i-chevron-left"></i></a>
+            <a href="#calendar" rel="next" aria-label="January 2027"><i class="icon i-chevron-right"></i></a>
+        </nav>
+    </header>
+    <div class="stack">
+        <div class="calendar stack tight" data-month="2026-12">
+            <a class="card compact category-7" href="#calendar"><time datetime="2026-11-30">30 Nov</time><b>Kickoff</b></a>
+            <a class="card compact category-9 quiet" href="#calendar"><time datetime="2026-12-02">2 Dec</time><b>Audit</b></a>
+            <a class="card compact category-5" href="#calendar"><time datetime="2026-12-09">9 Dec</time><b>Release</b></a>
+            <a class="card compact category-1" href="#calendar"><time datetime="2026-12-09T14:00">14:00</time><b>Retro</b></a>
+            <a class="card compact category-3" href="#calendar"><time datetime="2026-12-11">11 Dec</time><b>Review</b></a>
+            <a class="card compact category-7" href="#calendar"><time datetime="2026-12-17">17 Dec</time><b>Offsite</b></a>
+            <a class="card compact category-3" href="#calendar"><time datetime="2026-12-19">19 Dec</time><b>Planning</b></a>
+            <a class="card compact category-12" href="#calendar"><time datetime="2026-12-24T18:00">18:00</time><b>Dinner</b></a>
+            <a class="card compact category-2" href="#calendar"><time datetime="2026-12-31">31 Dec</time><b>Year end</b></a>
+        </div>
+        <small>The page writes only the dated items, each with a <code>time[datetime]</code>; the script draws the month named by <code>data-month</code> and puts each on its day. Narrower than 600px, the days that hold items stack as an agenda. The week starts where <code>data-locale</code> or, without it, the browser starts it; the links to other months are the page's own.</small>
+    </div>
+</section>

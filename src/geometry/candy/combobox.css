@@ -1,6 +1,7 @@
 [role=listbox],
 menu[popover],
 .swatches[popover],
+.calendar[popover],
 [popover=hint] {
     font-weight: 500;
     background-color: var(--mtt-color-panel);
