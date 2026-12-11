@@ -1,0 +1,127 @@
+:root {
+    --mtt-color-body: #80c8ee;
+    --mtt-color-body-name: "Azure";
+    --mtt-color-panel: #b4e3fa;
+    --mtt-color-panel-name: "Ice";
+
+    --mtt-color-main-dimmed: #6bbce6;
+    --mtt-color-main-dimmed-name: "Cornflower";
+    --mtt-color-button: #55aede;
+    --mtt-color-button-name: "Bluejay";
+    --mtt-color-main: #025b8a;
+    --mtt-color-main-name: "Denim";
+    --mtt-color-main-highlight: #006da2;
+    --mtt-color-main-highlight-name: "Ocean";
+
+    --mtt-color-text-muted: #255079;
+    --mtt-color-text-muted-name: "Slate";
+    --mtt-color-text: #05335f;
+    --mtt-color-text-name: "Midnight";
+    --mtt-color-text-decorated: #0e318f;
+    --mtt-color-text-decorated-name: "Ultramarine";
+    --mtt-color-text-bright: #001e44;
+    --mtt-color-text-bright-name: "Ink";
+    --mtt-color-text-brightest: #fbf1dc;
+    --mtt-color-text-brightest-name: "Cream";
+
+    --mtt-color-line: #62b0dc;
+    --mtt-color-line-name: "Surf";
+    --mtt-color-line-dimmed: #71bde5;
+    --mtt-color-line-dimmed-name: "Tide";
+    --mtt-color-line-highlight: #1c7db0;
+    --mtt-color-line-highlight-name: "Marine";
+    --mtt-color-line-decorated: #1c4cc8;
+    --mtt-color-line-decorated-name: "Cobalt";
+
+    --color-info: #b2c2f9;
+    --color-info-name: "Periwinkle";
+    --color-info-highlight: var(--mtt-color-line-decorated);
+    --color-info-highlight-name: var(--mtt-color-line-decorated-name);
+    --color-info-text: var(--mtt-color-text-decorated);
+    --color-info-text-name: var(--mtt-color-text-decorated-name);
+
+    --color-signature: #d2c0f5;
+    --color-signature-name: "Lilac";
+    --color-signature-highlight: #733fbf;
+    --color-signature-highlight-name: "Amethyst";
+    --color-signature-text: #401f77;
+    --color-signature-text-name: "Blackcurrant";
+
+    --color-success: #9ae4bf;
+    --color-success-name: "Mint";
+    --color-success-highlight: #027d51;
+    --color-success-highlight-name: "Jade";
+    --color-success-text: #00472c;
+    --color-success-text-name: "Pine";
+
+    --color-priority: #eeb6e1;
+    --color-priority-name: "Orchid";
+    --color-priority-highlight: #9f268d;
+    --color-priority-highlight-name: "Magenta";
+    --color-priority-text: #620f56;
+    --color-priority-text-name: "Plum";
+
+    --color-warning: #faca98;
+    --color-warning-name: "Apricot";
+    --color-warning-highlight: #b85902;
+    --color-warning-highlight-name: "Pumpkin";
+    --color-warning-text: #622b09;
+    --color-warning-text-name: "Chestnut";
+
+    --color-danger: #fdb4bc;
+    --color-danger-name: "Blush";
+    --color-danger-highlight: #cc103d;
+    --color-danger-highlight-name: "Crimson";
+    --color-danger-text: #7f0322;
+    --color-danger-text-name: "Garnet";
+
+    --color-category-1: #1f6fd6;
+    --color-category-1-name: "Royal blue";
+    --color-category-2: #a155da;
+    --color-category-2-name: "Violet";
+    --color-category-3: #fb82a1;
+    --color-category-3-name: "Peony";
+    --color-category-4: #e62c2c;
+    --color-category-4-name: "Poppy";
+    --color-category-5: #f57404;
+    --color-category-5-name: "Clementine";
+    --color-category-6: #e3aa00;
+    --color-category-6-name: "Marigold";
+    --color-category-7: #6fae2f;
+    --color-category-7-name: "Leaf";
+    --color-category-8: #c9a56a;
+    --color-category-8-name: "Sand";
+    --color-category-9: #504cb4;
+    --color-category-9-name: "Iris";
+    --color-category-10: #8c3287;
+    --color-category-10-name: "Fig";
+    --color-category-11: #b11f4b;
+    --color-category-11-name: "Cherry";
+    --color-category-12: #a8471b;
+    --color-category-12-name: "Cinnamon";
+    --color-category-13: #a4780e;
+    --color-category-13-name: "Saffron";
+    --color-category-14: #627d23;
+    --color-category-14-name: "Olive";
+    --color-category-15: #0c7b60;
+    --color-category-15-name: "Emerald";
+    --color-category-16: #087f8c;
+    --color-category-16-name: "Peacock";
+
+    --shadow-color: #082a4a;
+    --shadow-strength: 28%;
+
+    --glow-radius: 0px;
+    --shine-radius: 0px;
+    --glow-strength: 50%;
+    --disabled-filter: opacity(0.5) saturate(0.5);
+
+    /* lift dark state highlights so bar fills stay bright against the blue ground */
+    --fill-lift: 0.12;
+    /* the fills keep to the ground's blue: the cobalt of the ink and the lines is the accent */
+    --color: var(--mtt-color-line-decorated);
+}
+
+html {
+    color-scheme: light;
+}

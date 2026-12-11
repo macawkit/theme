@@ -36,7 +36,7 @@ Or link the built files directly without a bundler:
 
 - **`index.css`** — shared structure and behavior across all geometries.
 - **Geometry** — shape, typography, and motion: `shell` (sharp, chipped, console-lit) or `candy` (rounded, glossy, soft).
-- **Palette** — colors: `hyacinth`, `mulberry` and `tempest` (dark), `cream` and `glacier` (light), and `sunset` (warm orange). Any geometry pairs with any palette.
+- **Palette** — colors: `emerald`, `hyacinth`, `mulberry` and `tempest` (dark), `lagoon` and `sunset` (medium: a turquoise and a warm orange ground), `cream` and `glacier` (light). Any geometry pairs with any palette.
 - **`icon.css`** — required even if you don't use `<i class="icon i-…"></i>`; it also supplies checkbox ticks, option checkmarks, date/time/file pickers, search icons, and the clear button of search fields, comboboxes and pickers. Icons use `data:` URIs, so a strict CSP needs `img-src data:`.
 - **The script** (`dist/index.js`) — powers tabs, comboboxes, swatch pickers, calendars, date and time fields, charts, sparklines, value tips on charts, range fills, fallback meters and share bars, `data-open` dialogs, menu and drawer auto-close, and a `commandfor` polyfill. See [Script](#script).
 

@@ -1,0 +1,124 @@
+:root {
+    --mtt-color-body: #000c04;
+    --mtt-color-body-name: "Obsidian";
+    --mtt-color-panel: #001206;
+    --mtt-color-panel-name: "Evergreen";
+
+    --mtt-color-main-dimmed: #002611;
+    --mtt-color-main-dimmed-name: "Bottle green";
+    --mtt-color-button: #003a1c;
+    --mtt-color-button-name: "Viridian";
+    --mtt-color-main: #00793f;
+    --mtt-color-main-name: "Emerald";
+    --mtt-color-main-highlight: #008a45;
+    --mtt-color-main-highlight-name: "Jade";
+
+    --mtt-color-text-muted: #4c8b68;
+    --mtt-color-text-muted-name: "Lichen";
+    --mtt-color-text: #81b897;
+    --mtt-color-text-name: "Sage";
+    --mtt-color-text-decorated: #dfb956;
+    --mtt-color-text-decorated-name: "Gold";
+    --mtt-color-text-bright: #dff8e6;
+    --mtt-color-text-bright-name: "Pearl";
+    --mtt-color-text-brightest: #ffffff;
+    --mtt-color-text-brightest-name: "White";
+
+    --mtt-color-line: #003119;
+    --mtt-color-line-name: "Ivy";
+    --mtt-color-line-dimmed: #002210;
+    --mtt-color-line-dimmed-name: "Laurel";
+    --mtt-color-line-highlight: #036d3d;
+    --mtt-color-line-highlight-name: "Verdigris";
+    --mtt-color-line-decorated: #f5dd94;
+    --mtt-color-line-decorated-name: "Champagne";
+
+    --color-info: #06293a;
+    --color-info-name: "Lagoon";
+    --color-info-highlight: #64aaf0;
+    --color-info-highlight-name: "Sapphire";
+    --color-info-text: #add4fc;
+    --color-info-text-name: "Sky";
+
+    --color-signature: #032e32;
+    --color-signature-name: "Grotto";
+    --color-signature-highlight: #3de6f2;
+    --color-signature-highlight-name: "Cyan";
+    --color-signature-text: #7aedf5;
+    --color-signature-text-name: "Aquamarine";
+
+    --color-success: #0c2e16;
+    --color-success-name: "Fir";
+    --color-success-highlight: #4be987;
+    --color-success-highlight-name: "Spring green";
+    --color-success-text: #97f3b8;
+    --color-success-text-name: "Mint";
+
+    --color-priority: #251f40;
+    --color-priority-name: "Amethyst";
+    --color-priority-highlight: #b991ff;
+    --color-priority-highlight-name: "Violet";
+    --color-priority-text: #d7beff;
+    --color-priority-text-name: "Wisteria";
+
+    --color-warning: #342410;
+    --color-warning-name: "Bronze";
+    --color-warning-highlight: #ff9238;
+    --color-warning-highlight-name: "Tangerine";
+    --color-warning-text: #ffbe85;
+    --color-warning-text-name: "Apricot";
+
+    --color-danger: #411417;
+    --color-danger-name: "Garnet";
+    --color-danger-highlight: #d43347;
+    --color-danger-highlight-name: "Crimson";
+    --color-danger-text: #ff8e99;
+    --color-danger-text-name: "Coral";
+
+    --color-category-1: var(--color-info-highlight);
+    --color-category-1-name: var(--color-info-highlight-name);
+    --color-category-2: var(--color-priority-highlight);
+    --color-category-2-name: var(--color-priority-highlight-name);
+    --color-category-3: #f582c4;
+    --color-category-3-name: "Magenta";
+    --color-category-4: var(--color-danger-text);
+    --color-category-4-name: var(--color-danger-text-name);
+    --color-category-5: var(--color-warning-highlight);
+    --color-category-5-name: var(--color-warning-highlight-name);
+    --color-category-6: var(--mtt-color-text-decorated);
+    --color-category-6-name: var(--mtt-color-text-decorated-name);
+    --color-category-7: var(--color-success-highlight);
+    --color-category-7-name: var(--color-success-highlight-name);
+    --color-category-8: var(--color-signature-highlight);
+    --color-category-8-name: var(--color-signature-highlight-name);
+    --color-category-9: #6860c9;
+    --color-category-9-name: "Iris";
+    --color-category-10: #9e4b9e;
+    --color-category-10-name: "Plum";
+    --color-category-11: #b83c63;
+    --color-category-11-name: "Raspberry";
+    --color-category-12: #ad561a;
+    --color-category-12-name: "Rust";
+    --color-category-13: #8c7618;
+    --color-category-13-name: "Ochre";
+    --color-category-14: #3b852e;
+    --color-category-14-name: "Moss";
+    --color-category-15: #148078;
+    --color-category-15-name: "Teal";
+    --color-category-16: #1976a8;
+    --color-category-16-name: "Cerulean";
+
+    --shadow-color: #000000;
+    --shadow-strength: 60%;
+
+    --glow-radius: 10px;
+    --shine-radius: 2px;
+    --glow-strength: 50%;
+    --disabled-filter: brightness(0.7) contrast(0.9) saturate(0.7);
+
+    --fill-lift: 0;
+}
+
+html {
+    color-scheme: dark;
+}
