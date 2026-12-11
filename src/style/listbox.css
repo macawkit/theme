@@ -14,7 +14,7 @@
     }
 }
 
-/* their text is their own, whatever a fieldset around the field passes down; so is that of a date field's calendar
+/* their text is their own, whatever a fieldset around the field passes down; so is that of a date or time field's calendar
    (calendar.css), which :where() lets in without adding to the rule's weight */
 :is([role=listbox], menu[popover], :where(.calendar)[popover]) {
     font-family: var(--font);

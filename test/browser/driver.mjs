@@ -80,6 +80,8 @@ export async function launch (name, { width = 1000, height = 800 } = {}) {
         move: (x, y) => tab.mouse.move(x, y),
         click: (x, y) => tab.mouse.click(x, y),
         key: key => tab.keyboard.press(key),
+        // the wheel turned over a point of the page
+        wheel: (x, y, by) => tab.mouse.move(x, y).then(() => tab.mouse.wheel({ deltaY: by })),
         tap: (x, y) => tab.touchscreen.tap(x, y),
         // another tab takes the focus and the visibility, then gives them back
         async away () {

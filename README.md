@@ -38,7 +38,7 @@ Or link the built files directly without a bundler:
 - **Geometry** — shape, typography, and motion: `shell` (sharp, chipped, console-lit) or `candy` (rounded, glossy, soft).
 - **Palette** — colors: `hyacinth`, `mulberry` and `tempest` (dark), `cream` and `glacier` (light), and `sunset` (warm orange). Any geometry pairs with any palette.
 - **`icon.css`** — required even if you don't use `<i class="icon i-…"></i>`; it also supplies checkbox ticks, option checkmarks, date/time/file pickers, search icons, and the clear button of search fields, comboboxes and pickers. Icons use `data:` URIs, so a strict CSP needs `img-src data:`.
-- **The script** (`dist/index.js`) — powers tabs, comboboxes, swatch pickers, calendars, date fields, charts, sparklines, value tips on charts, range fills, fallback meters and share bars, `data-open` dialogs, menu and drawer auto-close, and a `commandfor` polyfill. See [Script](#script).
+- **The script** (`dist/index.js`) — powers tabs, comboboxes, swatch pickers, calendars, date and time fields, charts, sparklines, value tips on charts, range fills, fallback meters and share bars, `data-open` dialogs, menu and drawer auto-close, and a `commandfor` polyfill. See [Script](#script).
 
 ### Minimal builds
 
@@ -49,7 +49,7 @@ Or link the built files directly without a bundler:
 | [Charts](#charts) | the `<table>` shows as it is |
 | [Comboboxes](#combobox) | `select[data-dropdown]` stays a native select |
 | [Calendars](#calendar) | the dated items show as they are written |
-| [Date fields](#calendar) | `input[type=date][data-dropdown]` stays a native date input |
+| [Date and time fields](#calendar) | `input[type=date][data-dropdown]` and `input[type=time][data-dropdown]` stay native inputs |
 | The [swatch picker](#swatch-picker)'s `button.picker` | inline `.swatches` work |
 | [Value tips](#data-visualizations) and `mtt.tips` | the marks show without them |
 | A spark's [series](#data-visualizations) | a spark draws only bars, from its own `data-values` |
@@ -281,7 +281,7 @@ Not in the [minimal builds](#minimal-builds). A `.chart` holds a plain `<table>`
 
 ### Calendar
 
-Not in the [minimal builds](#minimal-builds). A `.calendar` holds dated items, and the script draws the month around them. The same month is the picker of a date field.
+Not in the [minimal builds](#minimal-builds). A `.calendar` holds dated items, and the script draws the month around them. The same month is the picker of a date field, and a time field opens the same popover on wheels of hours and minutes.
 
 ```html
 <div class="calendar" data-month="2026-12">
@@ -290,6 +290,7 @@ Not in the [minimal builds](#minimal-builds). A `.calendar` holds dated items, a
 </div>
 
 <label>Due <input type="date" data-dropdown name="due" min="2026-12-03" data-clear></label>
+<label>At <input type="time" data-dropdown name="at" min="09:00" max="17:30" step="900"></label>
 ```
 
 - **Month view**: `data-month="YYYY-MM"` names the month; without it, it is this month. Each item goes on the day of its first `<time datetime>`. A date-only `<time>` is hidden there, since the cell names the day; one with a time of day stays. Items outside the weeks shown are hidden. The seven columns are equal whatever the days hold, and today is marked.
@@ -299,8 +300,13 @@ Not in the [minimal builds](#minimal-builds). A `.calendar` holds dated items, a
 - **Date field**: `data-dropdown` on an `<input type="date">` puts a text field before it, with the calendar to pick from. The date input stays, hidden, as the value carrier: `name`, `value`, `min`, `max`, `required`, `disabled`, `readonly` and `form.reset()` work as on any date input, and it fires `input` and `change` when the date changes.
   - The field writes the date in digits, in the locale's order, and reads what is typed the same way, with any separators: `25/12/2026`, `25.12.26`, `25122026`, and `2026-12-25` in every locale. Text that names no date gives way to the last value when the field is left.
   - `data-clear` adds the clear button, and a `placeholder` replaces the one made from the locale (`day/month/year`).
-- **Keys**: `↓` or `↑` opens the calendar and takes the arrow keys into the days. There the arrows move by day and week, `Home` and `End` to the ends of the week, `PageUp` and `PageDown` by month (by year with `Shift`), `Enter` picks and `Escape` closes. Typing or a click gives the arrows back to the text.
-- **Locale**: `data-locale` on the element or any ancestor (`<html data-locale="en-GB">`) sets the conventions: the order of day, month and year, and the first day of the week. It takes a BCP 47 tag with its extensions: `en-US-u-fw-mon` is the US order with weeks from Monday. Without it the browser's own locale is used. Firefox takes that from the system's regional settings and Chromium from its interface language, so set `data-locale` from a user preference where the conventions matter. Month and weekday names follow `lang`.
+- **Time field**: `data-dropdown` on an `<input type="time">` does the same for a time: a text field before it, and a picker of wheels, one for each part of the time, in the order the locale writes them: hours, minutes, seconds where `step` asks for them, AM and PM on a 12-hour clock. The time input stays, hidden, as the value carrier, and `min`, `max` and `step` work as on any time input, a `min` later than `max` running over midnight.
+  - The field writes the time on the locale's clock, of 12 hours or 24, and reads what is typed on either: `14:30`, `1430`, `9`, `9:30 pm`, `9p`. Without AM or PM the hour is read on the 24-hour clock. Seconds are written when the value has them or `step` asks for them.
+  - A wheel is turned by scrolling it, and the value it comes to rest on is the time's at once; a click on a value turns the wheel to it. The picker stays open, and closes as the field is left. A wheel lists only what `min`, `max` and `step` allow at some time of the day: the quarters with `step="900"`, one minute with `step="3600"`. An hour that doesn't take the minutes shown moves them to the nearest it takes. What they rule out can still be typed, and is then reported as invalid, as natively.
+- **Keys**: `↓` or `↑` opens the picker and takes the arrow keys into it; `Enter` picks, `Escape` closes, and typing or a click gives the arrows back to the text.
+  - Among days the arrows move by day and week, `Home` and `End` to the ends of the week, `PageUp` and `PageDown` by month (by year with `Shift`).
+  - Among the wheels `↑` and `↓` turn one, the time following at once, `Home` and `End` turn it to its ends, and `←` and `→` go to the wheel beside it. `Enter` closes the picker.
+- **Locale**: `data-locale` on the element or any ancestor (`<html data-locale="en-GB">`) sets the conventions: the order of day, month and year, the first day of the week, the clock of 12 hours or 24, and the separators. It takes a BCP 47 tag with its extensions: `en-US-u-fw-mon` is the US order with weeks from Monday, `en-US-u-hc-h23` the same on a 24-hour clock, and `new Intl.Locale('en-US', { hourCycle: 'h23' }).toString()` builds such a tag from a user's preferences. Without it the browser's own locale is used. Firefox takes that from the system's regional settings and Chromium from its interface language, so set `data-locale` from a user preference where the conventions matter. Month and weekday names, AM and PM follow `lang`.
 
 ### Tones and category colors
 
@@ -312,7 +318,7 @@ Each palette also defines 16 non-semantic category colors (`--color-category-1` 
 
 ## Forms
 
-Use plain `input`, `select`, and `textarea` elements inside `<label>`, with label text before the control and an optional `<small>` hint after it. A `<fieldset>` lays out its labels in a vertical grid with `<legend>` as the heading. Add `.tiles` to set fields side by side where there is room, each at least `--tile-width` wide, with `.double` on a label that should take two columns and `.wide` on one that should span the row: `<fieldset class="tiles" style="--tile-width: 190px">`. `:user-invalid` or `aria-invalid="true"` styles the field as invalid and turns its `<small>` hint to the danger tone. `<input type="checkbox" class="switch">` renders a toggle switch, and a checkbox with its `indeterminate` property set gets its own mixed-state mark. A checkbox or radio takes a two-line label when the text is wrapped in a `<span>`: `<label><input type="checkbox"><span><b>Title</b><small>Note</small></span></label>`. `aria-disabled="true"` dims any element like `:disabled`, for things that cannot be disabled natively, such as `a.button`. `<input type="color">`, `<input type="range">`, `<input type="date">`, and `<input type="file">` are styled natively (standalone `<input type="color">` collapses to a compact square/circle swatch). For a date field with the kit's own calendar, see [Calendar](#calendar). `.small` on an `input` or `select` matches small button height, e.g. a search field in a panel `<header>`: `<label><input type="search" class="small" aria-label="Filter"></label>`.
+Use plain `input`, `select`, and `textarea` elements inside `<label>`, with label text before the control and an optional `<small>` hint after it. A `<fieldset>` lays out its labels in a vertical grid with `<legend>` as the heading. Add `.tiles` to set fields side by side where there is room, each at least `--tile-width` wide, with `.double` on a label that should take two columns and `.wide` on one that should span the row: `<fieldset class="tiles" style="--tile-width: 190px">`. `:user-invalid` or `aria-invalid="true"` styles the field as invalid and turns its `<small>` hint to the danger tone. `<input type="checkbox" class="switch">` renders a toggle switch, and a checkbox with its `indeterminate` property set gets its own mixed-state mark. A checkbox or radio takes a two-line label when the text is wrapped in a `<span>`: `<label><input type="checkbox"><span><b>Title</b><small>Note</small></span></label>`. `aria-disabled="true"` dims any element like `:disabled`, for things that cannot be disabled natively, such as `a.button`. `<input type="color">`, `<input type="range">`, `<input type="date">`, and `<input type="file">` are styled natively (standalone `<input type="color">` collapses to a compact square/circle swatch). For a date or time field with the kit's own picker, see [Calendar](#calendar). `.small` on an `input` or `select` matches small button height, e.g. a search field in a panel `<header>`: `<label><input type="search" class="small" aria-label="Filter"></label>`.
 
 A `<textarea>` without `rows` grows with its text from `--textarea-min` (`64px`) to `--textarea-max` (`16lh`), then scrolls; set either token on the field or an ancestor, e.g. `--textarea-min: 6lh`. Both heights include the field's padding. With `rows` it keeps that fixed size. Growing relies on `field-sizing: content`; browsers without it show the minimum height, and `resize: vertical` works everywhere.
 
@@ -410,7 +416,7 @@ Clicking or using Arrow keys, Home, and End switches tabs (skipping disabled tab
 
 ## Script
 
-The script uses document-level event delegation, so dynamically added tabs, comboboxes, and dialog triggers work automatically. A link or action in an open `<menu popover>` closes it, and a link in the drawer closes the drawer. Elements that require initialization—charts, calendars, date fields, sparks, fallback meters and share bars, range fills, `data-open` dialogs, new tablists, scripted combobox changes, and `select[data-dropdown]`—are initialized on load. After inserting or updating those dynamically, call `mtt.refresh()` (or `mtt.refresh(element)` to scope it to a subtree).
+The script uses document-level event delegation, so dynamically added tabs, comboboxes, and dialog triggers work automatically. A link or action in an open `<menu popover>` closes it, and a link in the drawer closes the drawer. Elements that require initialization—charts, calendars, date and time fields, sparks, fallback meters and share bars, range fills, `data-open` dialogs, new tablists, scripted combobox changes, and `select[data-dropdown]`—are initialized on load. After inserting or updating those dynamically, call `mtt.refresh()` (or `mtt.refresh(element)` to scope it to a subtree).
 
 An open combobox list, date picker, menu, swatch picker, drawer or hint closes when the trigger that opened it is removed, hidden, disabled, made `inert` or scrolled out of sight; a faded or click-through trigger keeps it. Lists, menus and pickers also close when the window loses focus. The trigger is the `popovertarget`, `commandfor` or `interestfor` button, or the `source` of `showPopover({ source })`; a popover opened without one is not guarded. `mtt.anchors(selector, closed)` guards your own popovers the same way, calling `closed(popover, trigger)` when one closes.
 

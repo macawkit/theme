@@ -1,5 +1,6 @@
 /* The calendar (README, Calendar), drawn by calendar.ts as a table.grid: a month view in the page, and in a popover
-   the picker of a date field (date.ts). An extra: the minimal builds leave it out. */
+   the picker of a date field (date.ts). A time field's picker (time.ts) is the same popover, holding wheels in place of
+   a month. An extra: the minimal builds leave it out. */
 
 /* seven even columns, whatever the days hold */
 .calendar > table {
@@ -165,4 +166,46 @@
     &:dir(rtl) > header .icon {
         scale: -1 1;
     }
+}
+
+/* A time field's picker: a wheel for each part of the time, turned until its value stands in the middle row. The wheels
+   are listboxes, bare of their own frame, and stand left to right in any script, as the digits of a time do. */
+.calendar[popover]:has(> [role=listbox]) {
+    inline-size: max-content;
+    direction: ltr;
+
+    &:popover-open {
+        display: flex;
+        gap: var(--margin-minimal);
+    }
+}
+
+/* five values show, and the first and the last can still reach the middle */
+.calendar[popover] > [role=listbox] {
+    min-inline-size: calc(2 * var(--element-height-small));
+    block-size: calc(5 * var(--element-height-small));
+    padding-block: calc(2 * var(--element-height-small));
+    border: 0;
+    background: none;
+    box-shadow: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-snap-type: block mandatory;
+    scrollbar-width: none;
+    /* those further from the middle fade */
+    mask-image: linear-gradient(#0000, #000 25% 75%, #0000);
+
+    @media (prefers-reduced-motion: no-preference) {
+        scroll-behavior: smooth;
+    }
+}
+
+/* the chosen value is lit as a chosen option is; Shell lights its bottom edge, as it does a tab's (bar.css) */
+.calendar[popover] [role=option] {
+    justify-content: center;
+    min-height: var(--element-height-small);
+    padding-block: 0;
+    scroll-snap-align: center;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }

@@ -1,4 +1,4 @@
-// How a date is written, and in which words (README, Calendar). A time will ask the same two.
+// How a date or a time is written, and in which words (README, Calendar).
 
 // the tag of the nearest such attribute; one Intl does not take counts as none
 function tag (element: Element, name: string) {

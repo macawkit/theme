@@ -29,11 +29,12 @@ table.grid :is(th, td)[aria-current]::after {
     height: calc(100% - 2 * var(--bar-inset, 0px));
 }
 
-/* a top bar lights its bottom edge like tabs, and so does a grid's current cell */
+/* a top bar lights its bottom edge like tabs, and so do a grid's current cell and the value on a time's wheel */
 nav.tabs > a::after,
 nav.pages a:not([rel])::after,
 :is(button, .button)[role=tab]::after,
 table.grid :is(th, td)[aria-current]::after,
+.calendar[popover] [role=option]::after,
 nav:not(.tabs, .crumbs, .pages) > menu > li > *::after {
     top: auto;
     bottom: var(--bar-inset, 0);

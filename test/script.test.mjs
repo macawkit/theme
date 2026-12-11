@@ -250,8 +250,9 @@ function matchCompound (el, compound, scope) {
             } else if (name === 'is') {
                 if (!matchSelector(el, arg, scope)) return false;
             } else if (name === 'has') {
-                const found = queryAll(el, arg);
-                if (found.length === 0) return false;
+                // :has(+ next) or :has(descendant)
+                const next = arg.trim().startsWith('+') && el.nextElementSibling;
+                if (arg.trim().startsWith('+') ? !next || !matchSelector(next, arg.trim().slice(1)) : queryAll(el, arg).length === 0) return false;
             } else {
                 return false;
             }
@@ -528,6 +529,7 @@ class FakeElement {
         return true;
     }
     scrollIntoView (opts) { this.scrolledIntoView = opts; }
+    scrollTo ({ top, behavior }) { this.scrollTop = top; this.scrolledTo = behavior; }
     focus () { document.activeElement = this; }
 
     showPopover (options) {
@@ -559,8 +561,6 @@ class FakeInputElement extends FakeElement {
         super('input');
         this.value = '';
         this.defaultValue = '';
-        this.min = '';
-        this.max = '';
         this.checked = false;
         this.inputMode = '';
         this.selected = false;
@@ -576,6 +576,13 @@ class FakeInputElement extends FakeElement {
     checkValidity () { return this.valid; }
     reportValidity () { this.reportedValidity++; return this.valid; }
 }
+
+// they reflect their attributes
+for (const name of ['min', 'max', 'step'])
+    Object.defineProperty(FakeInputElement.prototype, name, {
+        get () { return this.getAttribute(name) ?? ''; },
+        set (v) { this.setAttribute(name, v); }
+    });
 
 class FakeButtonElement extends FakeElement {
     constructor () { super('button'); }
@@ -2489,6 +2496,280 @@ test('Date field: input[type=date][data-dropdown] gets a text field and a picker
     assert.deepEqual([picker.dataset.month, picker.querySelector('th').textContent], ['2026-12', 'S']);
     picker.hidePopover();
     assert.equal(other.getAttribute('aria-expanded'), 'false');
+
+    document.dispatchOn = realDispatch;
+});
+
+test('Time field: input[type=time][data-dropdown] gets a text field and a picker of wheels', t => {
+    t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-11T13:20Z') });
+    document.body.replaceChildren();
+    const native = el('input', { type: 'time', name: 'at', 'data-dropdown': '', 'data-clear': '', value: '14:30' });
+    const wrap = el('label', { 'data-locale': 'en-US', lang: 'en' }, [native]);
+    document.body.append(wrap);
+
+    const seen = [];
+    const realDispatch = document.dispatchOn.bind(document);
+    document.dispatchOn = (target, event) => {
+        if (target === native)
+            seen.push(event.type);
+        return realDispatch(target, event);
+    };
+    const fire = (target, type, init) => {
+        const event = new FakeEvent(type, { bubbles: true, ...init });
+        target.dispatchEvent(event);
+        return event;
+    };
+    const key = (key, init) => fire(field, 'keydown', { key, ...init }).defaultPrevented;
+    const type = text => {
+        field.value = text;
+        fire(field, 'input');
+    };
+    // a locale and the input's attributes, then what the field and its picker make of them
+    const set = (locale, attributes = {}, lang = 'en') => {
+        wrap.setAttribute('data-locale', locale);
+        wrap.setAttribute('lang', lang);
+        for (const name of ['min', 'max', 'step'])
+            if (name in attributes)
+                native.setAttribute(name, attributes[name]);
+            else
+                native.removeAttribute(name);
+        if ('value' in attributes)
+            native.value = attributes.value;
+        globalThis.mtt.refresh(native);
+    };
+
+    globalThis.mtt.refresh();
+    const [lead, field] = wrap.children;
+    const calendar = wrap.nextElementSibling;
+    const id = field.id.replace('-field', '');
+    const open = () => calendar.matches(':popover-open');
+    const wheels = () => calendar.children;
+    // a wheel by the name of its part, and its options
+    const wheel = name => wheels().find(list => list.id === `${id}-${name}`);
+    const texts = name => wheel(name).children.map(option => option.textContent).join(' ');
+    const option = (name, text) => wheel(name).children.find(option => option.textContent === text);
+    const off = name => wheel(name).children.filter(option => option.getAttribute('aria-disabled') === 'true').map(option => option.textContent).join(' ');
+    const chosen = () => calendar.querySelectorAll('[aria-selected=true]').map(option => option.textContent).join(' ');
+    // where each wheel stands, by the height of an option
+    const stands = () => wheels().map(list => list.children[list.scrollTop / 40]?.textContent).join(' ');
+    const cursor = () => document.getElementById(field.getAttribute('aria-activedescendant'))?.textContent;
+    const reads = text => {
+        type(text);
+        fire(field, 'focusout');
+        return native.value;
+    };
+    // a wheel turned by hand comes to rest on an option
+    const turn = (name, text) => {
+        fire(wheel(name), 'wheel');
+        wheel(name).scrollTop = wheel(name).children.indexOf(option(name, text)) * 40;
+        fire(wheel(name), 'scrollend');
+    };
+
+    // the same field as a date's, behind a clock; its calendar is empty until it opens
+    assert.deepEqual([lead.className, field.getAttribute('role'), field.getAttribute('aria-haspopup'), native.hidden, calendar.className, calendar.popover, calendar.children.length],
+        ['icon i-clock', 'combobox', 'listbox', true, 'calendar', 'manual', 0]);
+    // it writes the time on the locale's clock, and says how in lang's words; letters are typed only where there is AM and PM
+    assert.deepEqual([field.value, field.placeholder, field.inputMode], ['2:30 PM', 'hour:minute AM/PM', 'text']);
+    set('en-GB');
+    assert.deepEqual([field.value, field.placeholder, field.inputMode], ['14:30', 'hour:minute', 'numeric']);
+    set('en-US-u-hc-h23');
+    assert.equal(field.value, '14:30');
+    set('fi', {}, 'de');
+    assert.deepEqual([field.value, field.placeholder], ['14.30', 'Stunde.Minute']);
+    // AM and PM are lang's, in the locale's place
+    set('ko');
+    assert.equal(field.value, 'PM 2:30');
+    set('ko', {}, 'ko');
+    assert.equal(field.value, '오후 2:30');
+    // seconds show where the value has them or the step asks for them
+    set('en-GB', { value: '14:30:15' });
+    assert.equal(field.value, '14:30:15');
+    set('en-GB', { value: '14:30', step: '1' });
+    assert.deepEqual([field.value, field.placeholder], ['14:30:00', 'hour:minute:second']);
+
+    // a wheel for the hours and one for the minutes, each a listbox named in lang's words and standing on the value's part
+    set('en-GB');
+    fire(field, 'click');
+    assert.deepEqual([open(), field.getAttribute('aria-expanded'), calendar.lang], [true, 'true', 'en']);
+    assert.deepEqual(wheels().map(list => [list.id, list.getAttribute('role'), list.getAttribute('aria-label'), list.children.length]),
+        [[`${id}-hour`, 'listbox', 'hour', 24], [`${id}-minute`, 'listbox', 'minute', 60]]);
+    assert.equal(field.getAttribute('aria-controls'), `${id}-hour ${id}-minute`);
+    assert.equal(texts('hour'), '00 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23');
+    assert.deepEqual([chosen(), stands(), wheels().map(list => list.scrolledTo)], ['14 30', '14 30', ['instant', 'instant']]);
+    // an option is a <time> of the time it gives: an hour keeps the minutes, and a minute the hour
+    const nine = option('hour', '09');
+    assert.deepEqual([nine.tagName, nine.getAttribute('role'), nine.id, nine.dateTime, option('minute', '05').dateTime], ['TIME', 'option', `${id}-hour-9`, '09:30', '14:05']);
+
+    // an option picked is the value at once, and the picker stays open for the other wheel, which turns to its place
+    fire(nine, 'click');
+    assert.deepEqual([native.value, field.value, open(), chosen(), stands(), seen], ['09:30', '09:30', true, '09 30', '09 30', ['input', 'change']]);
+    assert.deepEqual([option('hour', '09'), wheel('hour').scrolledTo], [nine, 'auto']);
+    fire(option('minute', '15'), 'click');
+    assert.deepEqual([native.value, open(), seen.length], ['09:15', true, 4]);
+    // a wheel turned by hand gives the value it comes to rest on; one that rests where it stood gives nothing
+    turn('minute', '40');
+    assert.deepEqual([native.value, chosen(), seen.length], ['09:40', '09 40', 6]);
+    turn('minute', '40');
+    assert.equal(seen.length, 6);
+    // nor does one the script is turning, wherever that is heard to end
+    wheel('minute').scrollTop = 80;
+    fire(wheel('minute'), 'scrollend');
+    assert.deepEqual([native.value, seen.length], ['09:40', 6]);
+    wheel('minute').scrollTop = 1600;
+    assert.equal(fire(calendar, 'mousedown').defaultPrevented, true);
+
+    // a 12-hour clock has twelve hours and a wheel for AM and PM, in the order the locale writes a time
+    set('en-US');
+    fire(field, 'click');
+    assert.deepEqual(wheels().map(list => list.getAttribute('aria-label')), ['hour', 'minute', 'AM/PM']);
+    assert.deepEqual([texts('hour'), texts('dayPeriod'), chosen()], ['12 1 2 3 4 5 6 7 8 9 10 11', 'AM PM', '9 40 AM']);
+    fire(option('dayPeriod', 'PM'), 'click');
+    assert.deepEqual([native.value, field.value, option('hour', '12').dateTime], ['21:40', '9:40 PM', '12:40']);
+    set('ko', {}, 'ko');
+    fire(field, 'click');
+    assert.deepEqual([wheels().map(list => list.id.slice(id.length + 1)), texts('dayPeriod')], [['dayPeriod', 'hour', 'minute'], '오전 오후']);
+
+    // min, max and step: a wheel lists only what the input takes at some time, and what it doesn't take at this one can't be picked
+    set('en-GB', { min: '09:30', max: '17:00', step: '900', value: '10:15' });
+    fire(field, 'click');
+    assert.deepEqual([texts('hour'), texts('minute'), off('hour'), off('minute')], ['09 10 11 12 13 14 15 16 17', '00 15 30 45', '', '']);
+    // an hour moves the minutes where it must, to the nearest it takes; a minute never moves the hour
+    assert.deepEqual([option('hour', '09').dateTime, option('hour', '17').dateTime], ['09:30', '17:00']);
+    fire(option('hour', '09'), 'click');
+    assert.deepEqual([native.value, stands(), off('minute')], ['09:30', '09 30', '00 15']);
+    fire(option('minute', '15'), 'click');
+    assert.equal(native.value, '09:30');
+    // a wheel that comes to rest on such a value goes on to the nearest that can be picked, or back
+    turn('minute', '00');
+    assert.deepEqual([native.value, stands()], ['09:30', '09 30']);
+    turn('hour', '17');
+    assert.deepEqual([native.value, off('minute')], ['17:00', '15 30 45']);
+    turn('minute', '45');
+    assert.deepEqual([native.value, stands()], ['17:00', '17 00']);
+    // the steps count from min
+    set('en-GB', { min: '09:10', step: '1200' });
+    fire(field, 'click');
+    assert.equal(texts('minute'), '10 30 50');
+    // min later than max runs over midnight
+    set('en-GB', { min: '22:00', max: '02:00' });
+    fire(field, 'click');
+    assert.equal(texts('hour'), '00 01 02 22 23');
+    // a step of an hour leaves one minute, a step of a second adds a wheel, and any step leaves every minute
+    set('en-GB', { step: '3600', value: '10:00' });
+    fire(field, 'click');
+    assert.equal(texts('minute'), '00');
+    set('en-GB', { step: '1' });
+    fire(field, 'click');
+    assert.deepEqual(wheels().map(list => [list.getAttribute('aria-label'), list.children.length]), [['hour', 24], ['minute', 60], ['second', 60]]);
+    fire(option('second', '07'), 'click');
+    assert.deepEqual([native.value, field.value], ['10:00:07', '10:00:07']);
+    set('en-GB', { step: 'any', value: '10:00' });
+    fire(field, 'click');
+    assert.equal(wheels().map(list => list.children.length).join(), '24,60');
+    fire(field, 'focusout');
+    assert.deepEqual([open(), field.getAttribute('aria-expanded')], [false, 'false']);
+
+    // what a field reads: runs of digits, hours first, one run cut in pairs from the end, and letters that begin AM or PM
+    const cases = {
+        '9': '09:00', '930': '09:30', '0930': '09:30', '1430': '14:30', '14.30': '14:30', '14h30': '14:30', '7:5': '07:05', '143015': '14:30:15', '9:30:00': '09:30',
+        '9p': '21:00', '9:30 PM': '21:30', '9.30 p.m.': '21:30', '12a': '00:00', '12 pm': '12:00', '0 pm': '12:00', '2:30': '02:30', '14:30 pm': '14:30'
+    };
+    set('en-US');
+    for (const [text, time] of Object.entries(cases))
+        assert.equal(reads(text), time, text);
+    // in lang's words or the locale's as well as English ones
+    set('el', {}, 'de');
+    assert.deepEqual([reads('9 μμ'), reads('8 πμ'), reads('7 pm'), reads('오후 6')], ['21:00', '08:00', '19:00', '06:00']);
+    set('ko', {}, 'de');
+    assert.equal(reads('오후 6'), '18:00');
+    // text that names no time gives way to the value; out of min and max it is still the value, as it is natively
+    set('en-GB', { min: '09:00', value: '10:00' });
+    for (const none of ['soon', '24:00', '9:60', '1:2:3:4', '1234567', 'pm'])
+        assert.equal(reads(none), '10:00', none);
+    assert.equal(reads('8'), '08:00');
+
+    // ↓ takes the arrows to the hours: ↑ and ↓ turn the wheel, and the time follows; Home and End turn it to its ends
+    set('en-GB', { min: '09:00', max: '17:30', step: '900', value: '10:15' });
+    assert.equal(key('ArrowLeft'), false);
+    assert.equal(key('ArrowDown'), true);
+    assert.deepEqual([open(), cursor(), field.getAttribute('aria-activedescendant'), calendar.querySelectorAll('.focus').map(marked => marked.id)],
+        [true, '10', `${id}-hour-10`, [`${id}-hour`, `${id}-hour-10`]]);
+    const walk = (...keys) => keys.map(name => (key(name), `${cursor()}=${native.value}`)).join(' ');
+    assert.equal(walk('ArrowDown', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'End'), '11=11:15 10=10:15 09=09:15 09=09:15 17=17:15');
+    // ← and → change wheel; a minute max rules out in this hour is passed over
+    assert.equal(walk('ArrowRight', 'ArrowDown', 'ArrowDown', 'ArrowUp', 'Home', 'ArrowRight', 'ArrowLeft'), '15=17:15 30=17:30 30=17:30 15=17:15 00=17:00 00=17:00 17=17:00');
+    assert.deepEqual(calendar.querySelectorAll('.focus').map(marked => marked.id), [`${id}-hour`, `${id}-hour-17`]);
+    // typing takes them back, and the wheels follow the time typed
+    type('16');
+    assert.deepEqual([cursor(), open(), stands(), chosen(), native.value], [undefined, true, '16 00', '17 00', '17:00']);
+    // Enter closes the picker instead of submitting; without a cursor it settles what is typed and lets the form go
+    key('ArrowDown');
+    assert.equal(key('Enter'), true);
+    assert.deepEqual([native.value, open(), field.getAttribute('aria-activedescendant')], ['16:00', false, null]);
+    type('1630');
+    assert.equal(key('Enter'), false);
+    assert.equal(native.value, '16:30');
+    fire(field, 'click');
+    assert.equal(key('Escape'), true);
+    assert.equal(open(), false);
+
+    // the wheels of an empty field stand on the time nearest now with nothing chosen, and Enter picks it
+    const clear = wrap.querySelector(':scope > button[data-mtt-clear]');
+    fire(clear, 'click');
+    assert.deepEqual([native.value, field.value, clear.hidden], ['', '', true]);
+    key('ArrowDown');
+    assert.deepEqual([cursor(), stands(), chosen(), native.value], ['13', '13 15', '', '']);
+    key('Enter');
+    assert.equal(native.value, '13:15');
+    // a wheel turned while its picker is closing gives nothing
+    turn('hour', '09');
+    assert.equal(native.value, '13:15');
+
+    // text the field wrote itself is not read back: a value that says more than its text is kept, and nothing is reported
+    set('en-GB', { value: '14:30:00' });
+    seen.length = 0;
+    fire(field, 'focusout');
+    assert.equal(key('Enter'), false);
+    assert.deepEqual([field.value, native.value, seen], ['14:30', '14:30:00', []]);
+    // letters the locale writes between the digits name no half of the day
+    const spaced = () => field.value.replace(/\s/g, ' ');
+    set('fr-CA-u-hc-h12', { value: '14:30' }, 'fr-CA');
+    assert.deepEqual([spaced(), reads('2 h 30 p.m.'), reads('2 h 30 min 15 s a.m.')], ['2 h 30 p.m.', '14:30', '02:30:15']);
+    set('bg-u-hc-h12', {}, 'bg');
+    assert.deepEqual([reads('2:30 ч. pm'), reads('2:30 ч.')], ['14:30', '02:30']);
+    // a clock that writes midnight as 24 reads it so
+    set('en-US-u-hc-h24', { value: '00:30' });
+    assert.deepEqual([field.value, reads('24:15'), reads('0:20')], ['24:30', '00:15', '00:20']);
+
+    // with the cursor on a value that can't be picked, Enter closes the picker and picks nothing
+    set('en-US', { min: '09:00', max: '17:30', step: '900', value: '20:00' });
+    key('ArrowDown');
+    assert.deepEqual([cursor(), off('hour'), key('Enter'), open(), native.value], ['9', '9 10 11', true, false, '20:00']);
+    // min, max and step that leave no time leave nothing to pick from, and the picker stays closed
+    native.defaultValue = '18:00';
+    set('en-GB', { max: '05:00', step: '43200', value: '18:00' });
+    fire(field, 'click');
+    key('ArrowDown');
+    assert.deepEqual([open(), field.getAttribute('aria-expanded'), field.value], [false, 'false', '18:00']);
+    native.defaultValue = '';
+    // the parts of a second that min has are in every time picked
+    set('en-GB', { min: '09:00:00.500', step: '1', value: '09:00:00.500' });
+    fire(field, 'click');
+    assert.deepEqual([field.value, option('second', '05').dateTime, option('minute', '30').dateTime], ['09:00:00', '09:00:05.500', '09:30:00.500']);
+    fire(option('second', '05'), 'click');
+    assert.deepEqual([native.value, option('minute', '30').dateTime], ['09:00:05.500', '09:30:05.500']);
+    fire(field, 'focusout');
+
+    // the browser's message about min or max names the bound the field's way, whichever clock the browser wrote it on
+    native.validity = { rangeUnderflow: true };
+    for (const [locale, bound] of [['en-GB', '09:00'], ['en-US', '9:00 AM']])
+        for (const said of ['Value must be 9:00 AM or later.', 'Please select a value that is no earlier than 09:00.']) {
+            native.validationMessage = said;
+            set(locale, { min: '09:00', value: '08:00' });
+            assert.equal(field.validationMessage.replace(/\s/g, ' '), said.replace(/9:00 AM|09:00/, bound));
+        }
+    native.validity = {};
+    native.validationMessage = '';
 
     document.dispatchOn = realDispatch;
 });

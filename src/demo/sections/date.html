@@ -1,7 +1,7 @@
 <section class="panel" id="date">
     <header>
-        <h2>Date field</h2>
-        <span class="note">input[type=date][data-dropdown]</span>
+        <h2>Date and time fields</h2>
+        <span class="note">input[type=date][data-dropdown] · input[type=time][data-dropdown]</span>
     </header>
     <form class="stack" action="#date" onsubmit="event.preventDefault()">
         <fieldset class="tiles" style="--tile-width: 240px">
@@ -33,6 +33,37 @@
             <label>
                 Small · disabled
                 <input type="date" data-dropdown class="small" name="off" value="2026-12-01" disabled>
+            </label>
+        </fieldset>
+        <fieldset class="tiles" style="--tile-width: 240px">
+            <label>
+                Time
+                <input type="time" data-dropdown name="at" value="14:30" data-clear>
+                <small>Type it (<code>930</code>, <code>9:30 pm</code>) or turn the wheels, on the browser's own clock</small>
+            </label>
+            <label>
+                Required · min, max and step
+                <input type="time" data-dropdown name="slot" min="09:00" max="17:30" step="900" required>
+                <small>The time input stays, hidden; <code>step="900"</code> leaves the quarters to pick</small>
+            </label>
+            <label data-locale="en-US">
+                data-locale="en-US"
+                <input type="time" data-dropdown name="twelve" value="14:30">
+                <small>A 12-hour clock</small>
+            </label>
+            <label data-locale="en-US-u-hc-h23">
+                data-locale="en-US-u-hc-h23"
+                <input type="time" data-dropdown name="whole" value="14:30">
+                <small>The same locale on a 24-hour clock</small>
+            </label>
+            <label lang="de" data-locale="de">
+                lang="de" data-locale="de"
+                <input type="time" data-dropdown name="worded" step="3600">
+                <small><code>lang</code> picks the words, <code>data-locale</code> the clock; <code>step="3600"</code> leaves only the whole hours</small>
+            </label>
+            <label>
+                Small · disabled
+                <input type="time" data-dropdown class="small" name="shut" value="08:00" disabled>
             </label>
         </fieldset>
         <footer>

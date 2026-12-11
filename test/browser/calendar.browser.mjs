@@ -1,7 +1,7 @@
-// A month view and a date field under trusted input in Chromium and Firefox: npm run test:browser.
+// A month view, a date field and a time field under trusted input in Chromium and Firefox: npm run test:browser.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { browsers, launch, until, watch } from './driver.mjs';
+import { browsers, launch, until, wait, watch } from './driver.mjs';
 
 const url = new URL('./calendar.html', import.meta.url).href;
 const near = (actual, expected, message, by = 1) => assert.ok(Math.abs(actual - expected) <= by, `${message}: ${actual} is not ${expected}`);
@@ -34,6 +34,34 @@ const PICKER = `(() => {
         title: picker.querySelector('strong').textContent,
         focused: document.activeElement === field,
         cursor: field.getAttribute('aria-activedescendant')?.slice(-10) ?? null
+    };
+})()`;
+
+// the time field's picker: the same popover, of wheels; a wheel stands on the option in its middle
+const CLOCK = `(() => {
+    const box = element => element.getBoundingClientRect().toJSON();
+    const field = at.previousElementSibling;
+    const picker = at.parentElement.nextElementSibling;
+    return {
+        open: picker.matches(':popover-open'),
+        picker: box(picker),
+        field: box(field),
+        wheels: [...picker.children].map(list => {
+            const { top, height } = box(list);
+            const options = [...list.children].map(option => ({ text: option.textContent, ...box(option) }));
+            return {
+                label: list.getAttribute('aria-label'),
+                box: box(list),
+                row: options[0].height,
+                texts: options.map(option => option.text).join(' '),
+                stands: options.find(option => Math.abs(option.top + option.height / 2 - top - height / 2) < 1)?.text ?? null
+            };
+        }),
+        chosen: [...picker.querySelectorAll('[aria-selected=true]')].map(option => option.textContent),
+        cursor: document.getElementById(field.getAttribute('aria-activedescendant'))?.textContent ?? null,
+        value: at.value,
+        text: field.value,
+        focused: document.activeElement === field
     };
 })()`;
 
@@ -155,6 +183,120 @@ for (const name of ['chromium', 'firefox'])
             assert.deepEqual(await page.eval('[host.checkValidity(), apart.previousElementSibling.validationMessage !== ""]'), [false, true]);
             await run('host.reset()');
             assert.equal(await until(page, 'apart.previousElementSibling.value', '20/12/2026'), '20/12/2026');
+        });
+
+        // a wheel is turned smoothly, so where the wheels stand is waited for
+        const stands = wanted => until(page, `${CLOCK}.wheels.map(wheel => wheel.stands)`, wanted, 3000);
+        const option = (wheel, time) => click(`.calendar:popover-open > [aria-label="${wheel}"] > time[datetime="${time}"]`);
+        const turn = async (label, rows) => {
+            const { box, row } = (await page.eval(CLOCK)).wheels.find(wheel => wheel.label === label);
+            await page.wheel(box.left + box.width / 2, box.top + box.height / 2, rows * row);
+        };
+
+        await t.test('a time is picked from the wheels of its picker, by a click or by a turn', async () => {
+            await run(`window.heard = []; for (const type of ['input', 'change']) at.addEventListener(type, () => heard.push(type))`);
+            assert.equal(await page.eval('at.previousElementSibling.value'), '2:30 PM');
+            await click('input[role=combobox]:has(+ #at)');
+            if (!(await page.eval(CLOCK)).open)
+                await run('at.previousElementSibling.focus(); at.previousElementSibling.click()');
+            const first = await page.eval(CLOCK);
+            // what min, max and step leave of the hours and the minutes, standing on the value from the start
+            assert.deepEqual([first.open, first.chosen, first.wheels.map(({ label, texts, stands }) => [label, texts, stands])],
+                [true, ['2', '30', 'PM'], [['hour', '12 1 2 3 4 5 9 10 11', '2'], ['minute', '00 15 30 45', '30'], ['AM/PM', 'AM PM', 'PM']]]);
+            near(first.picker.left, first.field.left, 'the picker starts where the field does');
+            assert.ok(first.picker.top >= first.field.bottom, 'the picker is under the field');
+            // wheels side by side, each five values tall
+            for (const [at, { box, row }] of first.wheels.entries()) {
+                near(box.height, 5 * row, 'a wheel shows five values');
+                near(box.top, first.wheels[0].box.top, 'wheels start level');
+                assert.ok(box.left >= (first.wheels[at - 1]?.box.right ?? first.picker.left) && box.right <= first.picker.right, 'one beside the other, in the picker');
+            }
+            assert.deepEqual(await page.eval(`[...document.querySelectorAll('.calendar:popover-open > [aria-label=hour] > time')].filter(option => getComputedStyle(option).cursor === 'not-allowed').map(option => option.textContent)`), ['9', '10', '11']);
+
+            // an option is picked by a click, and its wheel turns to it; the picker stays
+            await option('hour', '15:30');
+            assert.deepEqual(await stands(['3', '30', 'PM']), ['3', '30', 'PM']);
+            const hour = await page.eval(CLOCK);
+            assert.deepEqual([hour.open, hour.value, hour.text, hour.chosen, hour.picker, await page.eval('heard')], [true, '15:30', '3:30 PM', ['3', '30', 'PM'], first.picker, ['input', 'change']]);
+            // a wheel turned by a value comes to rest on the next, which is the time's
+            await turn('minute', 1);
+            assert.deepEqual(await stands(['3', '45', 'PM']), ['3', '45', 'PM']);
+            assert.deepEqual(await until(page, '[at.value, heard.length]', ['15:45', 4]), ['15:45', 4]);
+            // the last hour max leaves moves the minutes back, and a wheel turned to what it rules out goes back as well
+            await option('hour', '17:30');
+            assert.deepEqual(await stands(['5', '30', 'PM']), ['5', '30', 'PM']);
+            await turn('minute', 1);
+            assert.deepEqual(await stands(['5', '30', 'PM']), ['5', '30', 'PM']);
+            // no afternoon hour is a morning one here: AM takes the nearest time it has
+            await option('AM/PM', '09:00');
+            assert.deepEqual(await stands(['9', '00', 'AM']), ['9', '00', 'AM']);
+            const turned = await page.eval(CLOCK);
+            assert.deepEqual([turned.open, turned.value, turned.text, await page.eval('heard.length')], [true, '09:00', '9:00 AM', 8]);
+            // nothing is left turning
+            await wait(400);
+            await run('window.turns = 0; document.addEventListener("scrollend", () => turns++, true)');
+            assert.equal(await until(page, 'turns', 1, 300), 0);
+
+            // it closes as its field is left; where the headless window has no focus, the script leaves it
+            await page.click(900, 700);
+            if (await until(page, `${CLOCK}.open`, false))
+                await run('at.previousElementSibling.dispatchEvent(new FocusEvent("focusout", { bubbles: true }))');
+            const done = await page.eval(CLOCK);
+            assert.deepEqual([done.open, done.value, await page.eval('at.previousElementSibling.getAttribute("aria-expanded")')], [false, '09:00', 'false']);
+        });
+
+        await t.test('a time field reports min and max on its own clock, and leaves alone the text it wrote', async () => {
+            // Chromium writes the bound on its interface's clock and Firefox as the attribute has it: the field, its own way
+            const says = async (locale, value) => {
+                await run(`at.parentElement.dataset.locale = '${locale}'; at.value = '${value}'; mtt.refresh(at)`);
+                return (await page.eval('at.previousElementSibling.validationMessage')).replace(/\s/g, ' ');
+            };
+            assert.match(await says('en-GB', '08:00'), /\D 09:00[ .]/);
+            assert.match(await says('en-GB', '18:00'), /\D 17:30[ .]/);
+            assert.match(await says('en-US', '08:00'), /\D 9:00 AM[ .]/);
+            // a value with its seconds is written without them, and is still the value once the field has been left
+            assert.equal(await says('en-US', '09:00:00'), '');
+            await run(`heard.length = 0; at.previousElementSibling.focus(); at.previousElementSibling.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))`);
+            assert.deepEqual(await page.eval('[at.previousElementSibling.value.replace(/\\s/g, " "), at.value, heard]'), ['9:00 AM', '09:00:00', []]);
+        });
+
+        // headless Firefox has no focus, so no keys reach the field
+        await t.test('a time typed and picked by the keyboard', { skip: name === 'firefox' && 'needs the focus' }, async () => {
+            await run('at.previousElementSibling.focus(); at.previousElementSibling.select()');
+            for (const letter of '930a')
+                await page.key(letter);
+            await page.key('Tab');
+            assert.deepEqual(await page.eval('[at.value, at.previousElementSibling.value]'), ['09:30', '9:30 AM']);
+            // typed with the picker open, the wheels follow the text and leave it alone
+            await run('at.previousElementSibling.focus(); at.previousElementSibling.click(); at.previousElementSibling.select()');
+            for (const letter of '415p')
+                await page.key(letter);
+            assert.deepEqual(await stands(['4', '15', 'PM']), ['4', '15', 'PM']);
+            assert.deepEqual(await page.eval('[at.value, at.previousElementSibling.value]'), ['09:30', '415p']);
+            await run('at.previousElementSibling.select()');
+            for (const letter of '930a')
+                await page.key(letter);
+            await page.key('Escape');
+            await page.key('ArrowDown');
+            assert.deepEqual((({ open, cursor }) => [open, cursor])(await page.eval(CLOCK)), [true, '9']);
+            // ← has nowhere to go; ↓ turns the hours, and the time follows; → goes on to the minutes
+            await page.key('ArrowLeft');
+            await page.key('ArrowDown');
+            await page.key('ArrowRight');
+            await page.key('ArrowDown');
+            const moved = await page.eval(CLOCK);
+            assert.deepEqual([moved.open, moved.cursor, moved.value, moved.text, moved.focused], [true, '45', '10:45', '10:45 AM', true]);
+            assert.deepEqual(await stands(['10', '45', 'AM']), ['10', '45', 'AM']);
+            // the mark is the kit's own, on the value: Shell's brackets, which a flush option paints as backgrounds
+            const [marked, plain] = await page.eval(`['time.focus', 'time:not(.focus, [aria-selected=true])'].map(option => getComputedStyle(document.querySelector('.calendar:popover-open ' + option)).backgroundImage)`);
+            assert.ok(marked.includes('gradient') && marked !== plain, 'the cursor value is bracketed');
+            await page.key('Enter');
+            const done = await page.eval(CLOCK);
+            assert.deepEqual([done.open, done.value, done.text, done.cursor], [false, '10:45', '10:45 AM', null]);
+            // Tab leaves the field for what follows it: a wheel is no stop on the way
+            await page.key('ArrowDown');
+            await page.key('Tab');
+            assert.deepEqual(await page.eval(`[document.activeElement.matches('#month a'), ${CLOCK}.open]`), [true, false]);
         });
 
         await t.test('the picker closes as its field goes, and nothing is left watching', async () => {

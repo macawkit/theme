@@ -53,7 +53,7 @@ menu[popover] {
 }
 
 /* the invoker is the implicit anchor: every trigger anchors its own menu or swatches, a combobox its list and a date
-   field its calendar (calendar.css); without anchor positioning they fall back to UA centering */
+   or time field its calendar (calendar.css); without anchor positioning they fall back to UA centering */
 @supports (position-anchor: auto) {
     menu[popover],
     .swatches[popover],
