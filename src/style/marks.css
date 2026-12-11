@@ -1,0 +1,115 @@
+/* Sparks, share bars, meters and hints (README, Data visualizations); marks.ts draws the bars of a spark. */
+
+.spark,
+.share {
+    display: flex;
+}
+
+.spark {
+    align-items: flex-end;
+    /* hugs its fixed-width bars so the value tip anchors over them even in a block or table cell */
+    width: fit-content;
+    height: var(--element-height-small);
+}
+
+.spark > i {
+    display: block;
+    width: var(--width, 0);
+    background: var(--mtt-color-line-highlight);
+}
+
+.share {
+    height: var(--bar-thickness);
+}
+
+.share > i {
+    --glow-source: var(--color);
+    flex: var(--value);
+    height: 100%;
+}
+
+/* a hint popover is a tooltip over its implicit anchor: an interestfor or popovertarget invoker, or the source it was shown from */
+[popover=hint] {
+    max-inline-size: min(var(--column-width) * 2, 100vw - var(--margin) * 2);
+    min-block-size: var(--element-height-small);
+    padding: var(--margin-minimal) var(--margin-tight);
+    font-size: var(--decrease-font-size);
+    font-variant-numeric: tabular-nums;
+    color: var(--mtt-color-text);
+
+    &:popover-open {
+        display: flex;
+        align-items: center;
+        gap: var(--margin-tight);
+    }
+
+    > span {
+        color: var(--mtt-color-text-muted);
+    }
+}
+
+[role=meter] {
+    display: block;
+    position: relative;
+    height: var(--bar-thickness-small);
+    background: var(--tone-background);
+
+    /* the tone a meter takes from its value; its own until a stop or a zone says otherwise */
+    --tone-color: var(--color);
+    --tone-background: var(--background);
+}
+
+[role=meter]::before {
+    --color: var(--tone-color);
+    --glow-source: var(--color);
+    content: "";
+    position: absolute;
+    top: 0;
+    inset-inline-start: 0;
+    width: var(--value);
+    height: 100%;
+}
+
+/* browsers without typed attr() fall back to marks.ts */
+@supports (width: calc(attr(data-mtt type(<number>), 0) * 1%)) {
+    [role=meter] {
+        --now: attr(aria-valuenow type(<number>), 0);
+        --value: clamp(
+            0%,
+            (var(--now) - attr(aria-valuemin type(<number>), 0))
+                / (attr(aria-valuemax type(<number>), 100) - attr(aria-valuemin type(<number>), 0)) * 100%,
+            100%
+        );
+    }
+
+    .share > i[data-value] {
+        --value: attr(data-value type(<number>), 0);
+    }
+}
+
+.spark > i,
+.share > i,
+[role=meter]::before,
+input[type=range] {
+    --fill-color: var(--color);
+}
+
+@supports (color: oklch(from red l c h)) {
+    .spark > i,
+    .share > i,
+    [role=meter]::before,
+    input[type=range] {
+        --fill-color: oklch(from var(--color) calc(l + var(--fill-lift, 0)) c h);
+    }
+}
+
+.spark > i,
+.share > i,
+[role=meter]::before,
+input[type=range],
+.badge::before,
+.swatch,
+.alert::after,
+.card.compact::after {
+    --glow-color: color-mix(in srgb, var(--glow-source, #0000) var(--glow-strength), #0000);
+}

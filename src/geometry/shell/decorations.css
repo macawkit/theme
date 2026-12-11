@@ -1,6 +1,7 @@
 .spark {
     --width: var(--highlight-thickness);
-    gap: var(--highlight-thickness);
+    --gap: var(--highlight-thickness);
+    gap: var(--gap);
 }
 
 .spark > i {

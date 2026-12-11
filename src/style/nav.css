@@ -1,0 +1,114 @@
+/* Links, and the navs: sidebar, crumbs and pages. */
+
+/* :where() keeps link states at element specificity so nav links and tone classes win */
+a {
+    color: var(--mtt-color-text-decorated);
+    transition: color var(--transition);
+
+    &:where(:visited) {
+        color: var(--mtt-color-text);
+    }
+
+    /* a quiet link reads as the text around it until hovered; sortable column heads are quiet */
+    &:where(.quiet, thead th > &) {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    &:where(.hover, :hover) {
+        color: var(--mtt-color-text-bright);
+    }
+}
+
+nav a,
+a:is(.button, .card, .tag, .badge) {
+    text-decoration: none;
+}
+
+a.card {
+    color: inherit;
+}
+
+nav:not(.tabs, .crumbs, .pages) {
+    display: flex;
+    flex-direction: column;
+}
+
+nav:not(.tabs, .crumbs, .pages) :is(ul, ol) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+nav.crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--margin);
+    font-weight: 700;
+}
+
+nav.crumbs > * {
+    display: flex;
+    position: relative;
+    color: var(--mtt-color-text);
+}
+
+nav.pages,
+nav.pages > :is(ul, ol) {
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: var(--margin-tight);
+}
+
+nav.pages > *,
+nav.pages > :is(ul, ol) > li {
+    display: flex;
+    align-items: center;
+}
+
+nav.pages > :is(ul, ol) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+nav.pages a {
+    min-width: var(--element-height);
+}
+
+nav.pages a:not([rel]) {
+    --inset: var(--margin-tight);
+}
+
+nav.pages.small {
+    --element-height: var(--element-height-small);
+
+    a {
+        --inset: var(--margin-tight);
+    }
+
+    a:not([rel]) {
+        --inset: var(--margin-minimal);
+    }
+}
+
+nav.pages > :not(a, ul, ol),
+nav.pages > :is(ul, ol) > li:not(:has(> a)) {
+    justify-content: center;
+    min-width: var(--element-height);
+    height: var(--element-height);
+    color: var(--mtt-color-text-muted);
+}
+
+nav.pages > [rel=prev],
+nav.pages > :is(ul, ol) > li:has(> [rel=prev]) {
+    margin-inline-end: var(--margin-tight);
+}
+
+nav.pages > [rel=next],
+nav.pages > :is(ul, ol) > li:has(> [rel=next]) {
+    margin-inline-start: var(--margin-tight);
+}

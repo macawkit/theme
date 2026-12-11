@@ -1,0 +1,304 @@
+/* The app shell: header, sidebar or drawer, page and footer. */
+
+/* opaque, so the browser can scroll .page on the GPU instead of repainting it each frame */
+.page {
+    position: relative;
+    isolation: isolate;
+    background-color: var(--mtt-color-body);
+}
+
+.app {
+    display: grid;
+    grid-template-columns: var(--nav-width) minmax(0, 1fr);
+    min-height: 100dvh;
+}
+
+.app:has(> header:not(.mobile)) {
+    grid-template-rows: auto minmax(0, 1fr);
+}
+
+.app:has(> footer) {
+    grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.app:has(> header:not(.mobile)):has(> footer) {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.app > header {
+    grid-column: 1 / -1;
+    min-height: calc(var(--element-height) + var(--margin-tight) * 2);
+    margin: 0;
+    padding: var(--margin-tight) var(--margin);
+}
+
+.app > :is(aside, aside + *) {
+    flex-direction: column;
+    gap: var(--margin);
+    min-width: 0;
+    padding: var(--margin);
+}
+
+.app > :is(aside:not([popover]), aside[popover]:popover-open, aside + *) {
+    display: flex;
+}
+
+.app > aside + * {
+    --page-inset-top: 0px;
+    --page-inset-start: 0px;
+    padding-block-start: calc(var(--margin) + var(--page-inset-top));
+    padding-inline-start: calc(var(--margin) + var(--page-inset-start));
+}
+
+/* drop top page padding when a sticky header starts the scrollport so top: 0 sticks at the actual top and starts unstuck */
+.app > aside + :has(> header.sticky) {
+    padding-block-start: var(--page-inset-top);
+}
+
+.app > footer {
+    justify-content: flex-start;
+    margin: 0;
+    padding: var(--margin-tight) var(--margin) var(--margin);
+    min-width: 0;
+}
+
+@media (width >= 600px) {
+    .mobile,
+    .app > aside[popover] > button[popovertargetaction=hide] {
+        display: none !important;
+    }
+
+    /* zero specificity overrides UA [popover] defaults while letting geometry styles win */
+    :where(.app > aside[popover]) {
+        display: flex;
+        position: static;
+        inset: auto;
+        width: auto;
+        height: auto;
+        margin: 0;
+        border-style: none;
+        color: inherit;
+        background: transparent;
+        overflow: visible;
+        translate: none;
+    }
+
+    .app:has(> .page) {
+        height: 100dvh;
+
+        > :is(aside, .page) {
+            min-height: 0;
+            overflow-y: auto;
+        }
+    }
+
+    .app:has(> footer) {
+        > aside {
+            grid-column: 1;
+            grid-row: 1;
+        }
+
+        > footer {
+            grid-column: 1;
+            grid-row: 2;
+        }
+    }
+
+    .app > aside + :is(:has(~ footer), footer ~ *) {
+        grid-column: 2;
+        grid-row: 1 / -1;
+    }
+
+    .app:has(> header:not(.mobile)):has(> footer) {
+        > aside {
+            grid-row: 2;
+        }
+
+        > footer {
+            grid-row: 3;
+        }
+    }
+
+    .app > header:not(.mobile) ~ aside + :is(:has(~ footer), footer ~ *) {
+        grid-row: 2 / -1;
+    }
+}
+
+.page:has(> header.sticky) {
+    scroll-padding-top: calc(var(--element-height) + var(--margin) + var(--page-inset-top, 0px));
+}
+
+.app > aside > :where(:last-child:not(:first-child, button[popovertargetaction=hide] + *, nav, button[popovertargetaction=hide])) {
+    margin-block-start: auto;
+}
+
+@media (width < 600px) {
+    dl {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 0;
+    }
+
+    dt:not(:last-of-type) {
+        padding-bottom: 0;
+    }
+
+    :root:has(.app > aside[popover]):has(.app > header) {
+        scroll-padding-top: calc(var(--element-height-small) + var(--margin) * 2);
+    }
+
+    body:has(.app > aside[popover]:popover-open) {
+        overflow: hidden;
+    }
+
+    .app {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .app > aside + * {
+        flex: 1 0 auto;
+    }
+
+    .app > footer {
+        padding: var(--margin);
+    }
+
+    /* inline horizontal sidebar when aside is not a popover drawer */
+    .app > aside:not([popover]) {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--margin-tight);
+        padding: var(--margin-tight) var(--margin);
+
+        > nav {
+            flex: 1 1 100%;
+            min-width: 0;
+        }
+
+        > nav:not(.tabs, .crumbs, .pages, :has(> :is(ul, ol))),
+        > nav:not(.tabs, .crumbs, .pages) > :is(ul, ol) {
+            flex-direction: row;
+            overflow-x: auto;
+            overscroll-behavior-x: contain;
+            padding: var(--overhang);
+            margin: calc(-1 * var(--overhang));
+        }
+
+        > nav > :is(ul, ol) > li,
+        > nav > a {
+            flex: none;
+        }
+
+        > nav:not(.tabs, .crumbs, .pages) a {
+            white-space: nowrap;
+            height: var(--element-height);
+            padding: 0 var(--margin);
+        }
+    }
+
+    /* native popover mobile drawer: slim sticky header + top-layer slide-in aside */
+    .app > header:has(~ aside[popover]) {
+        position: sticky;
+        top: 0;
+        z-index: 4;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        min-height: calc(var(--element-height-small) + var(--margin-tight) * 2);
+        padding: var(--margin-tight) var(--margin);
+    }
+
+    /* what follows a popover button is the title, unless it is the popover */
+    .app > header > button[popovertarget] + :not([popover]) {
+        margin-inline-end: auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* avoid stacking a second sticky bar underneath a sticky mobile app bar */
+    .app > header ~ aside[popover] + :has(> header.sticky) {
+        padding-block-start: calc(var(--margin) + var(--page-inset-top));
+    }
+
+    .app > header ~ aside[popover] + * > header.sticky {
+        position: static;
+        min-height: calc(var(--element-height-small) + var(--header-inset));
+        margin-inline: 0;
+        margin-block: 0;
+        padding: 0 0 var(--header-inset);
+        container-type: normal;
+
+        &::before {
+            content: none;
+        }
+    }
+
+    :where(.app > aside[popover]) {
+        margin: 0;
+        border-style: none;
+        color: var(--mtt-color-text);
+    }
+
+    .app > aside[popover] {
+        position: fixed;
+        inset-block: 0;
+        inset-inline-start: 0;
+        inset-inline-end: auto;
+        width: min(85vw, calc(var(--nav-width) * 1.35));
+        max-width: 100%;
+        height: auto;
+        gap: var(--margin-tight);
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        translate: -100% 0;
+        transition:
+            translate var(--transition),
+            overlay var(--transition) allow-discrete,
+            display var(--transition) allow-discrete;
+
+        &::backdrop {
+            opacity: 0;
+            transition:
+                opacity var(--transition),
+                overlay var(--transition) allow-discrete,
+                display var(--transition) allow-discrete;
+        }
+
+        &:popover-open {
+            translate: 0 0;
+
+            &::backdrop {
+                opacity: 1;
+            }
+
+            @starting-style {
+                translate: -100% 0;
+
+                &::backdrop {
+                    opacity: 0;
+                }
+            }
+        }
+
+        > button[popovertargetaction=hide] {
+            position: absolute;
+            top: var(--margin-tight);
+            inset-inline-end: var(--margin-tight);
+            z-index: 1;
+        }
+
+        > button[popovertargetaction=hide] + * {
+            padding-inline-end: var(--element-height);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            &,
+            &::backdrop {
+                transition: none;
+            }
+        }
+    }
+}

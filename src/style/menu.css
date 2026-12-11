@@ -1,0 +1,92 @@
+/* Menus: toolbars and dropdowns, and how a popover sits by its invoker. */
+
+menu {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    > li {
+        display: flex;
+    }
+
+    > [role=separator] {
+        align-self: stretch;
+        inline-size: 1px;
+        background-color: var(--mtt-color-line-dimmed);
+    }
+}
+
+/* toolbar; inside a nav it is a top bar */
+menu:not([popover], menu[popover] *) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--margin-tight);
+}
+
+/* dropdown: closed popovers keep the UA display: none */
+menu[popover] {
+    min-inline-size: var(--column-width);
+    max-inline-size: calc(100vw - var(--margin) * 2);
+    max-block-size: calc(100dvh - var(--margin) * 2);
+    overscroll-behavior: contain;
+
+    &:popover-open {
+        display: flex;
+        flex-direction: column;
+    }
+
+    li {
+        flex-direction: column;
+    }
+
+    [role=separator] {
+        inline-size: auto;
+        block-size: 1px;
+        margin-block: var(--margin-minimal);
+    }
+
+    /* submenus list inline and indented below 600px or without anchor-scope */
+    li > menu {
+        padding-inline-start: var(--margin-tight);
+    }
+}
+
+/* the invoker is the implicit anchor: every trigger anchors its own menu or swatches, and a combobox its list;
+   without anchor positioning they fall back to UA centering */
+@supports (position-anchor: auto) {
+    menu[popover],
+    .swatches[popover],
+    [role=listbox][popover],
+    [popover=hint] {
+        position-anchor: auto;
+        position-area: block-end span-inline-end;
+        position-try: flip-block, flip-inline, flip-block flip-inline;
+        inset: auto;
+        margin: var(--margin-minimal) 0;
+    }
+
+    [popover=hint] {
+        position-area: block-start;
+        position-try: flip-block;
+        /* and hides while its anchor is scrolled out of sight */
+        position-visibility: anchors-visible;
+    }
+
+    menu[popover] {
+        /* natural width: a menu near the edge flips rather than squeezing its items onto two lines */
+        inline-size: max-content;
+        min-inline-size: max(var(--column-width), anchor-size(width));
+    }
+
+    [role=listbox][popover] {
+        position-try: most-block-size flip-block, flip-inline, flip-block flip-inline;
+        /* at least as wide as the field, growing to the longest option, as menus do */
+        inline-size: max-content;
+        min-inline-size: anchor-size(width);
+        max-inline-size: min(max(anchor-size(width), var(--column-width) * 3), 100vw - var(--margin) * 2);
+        max-height: min(calc(var(--element-height) * 8), 100% - 2 * var(--margin-minimal));
+        /* enforce at least 3 rows so flip-block triggers instead of collapsing the list */
+        min-height: calc-size(max-content, min(size, var(--element-height) * 3));
+    }
+}

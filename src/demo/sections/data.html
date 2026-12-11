@@ -13,12 +13,14 @@
                 <div class="warning" role="meter" aria-label="Warning meter at 84" aria-valuenow="84" aria-valuemin="0" aria-valuemax="100"></div>
                 <div class="row between small"><span><code>.success</code> · of 8</span><code>aria-valuetext="2 of 8 seats"</code></div>
                 <div class="success" role="meter" aria-label="Meter at 2 of 8" aria-valuenow="2" aria-valuemin="0" aria-valuemax="8" aria-valuetext="2 of 8 seats" data-label="Seats"></div>
+                <!-- full -->
                 <div class="row between small"><span>Tone stops</span><code>data-warning="75" data-danger="90"</code></div>
                 <div role="meter" aria-label="Meter at 60, below its stops" aria-valuenow="60" data-warning="75" data-danger="90"></div>
                 <div role="meter" aria-label="Meter at 80, past its warning stop" aria-valuenow="80" data-warning="75" data-danger="90"></div>
                 <div role="meter" aria-label="Meter at 95, past its danger stop" aria-valuenow="95" data-warning="75" data-danger="90"></div>
                 <div class="row between small"><span>Zones · optimum 0</span><code>data-low="30" data-high="70"</code></div>
                 <div role="meter" aria-label="Meter at 50, one zone from its optimum" aria-valuenow="50" data-low="30" data-high="70" data-optimum="0"></div>
+                <!-- /full -->
                 <div class="row between small"><span>Sliver</span><code>1 of 500</code></div>
                 <div role="meter" aria-label="Meter at 1 of 500" aria-valuenow="1" aria-valuemax="500"></div>
             </div>
@@ -28,6 +30,11 @@
                 <div class="row between"><small><code>.spark.success</code></small><div class="spark success" aria-label="Rising" data-values="40,45,44,55,62,70,66,77,85,81,91,100"></div></div>
                 <div class="row between"><small><code>.spark.danger</code></small><div class="spark danger" aria-label="Falling" data-values="96,93,100,88,80,83,75,70,74,64,67,59"></div></div>
                 <small>Bars from <code>data-values="45,50,43,…"</code>, scaled to the highest<!-- full -->; <code>data-labels="Jan,Feb,…"</code> names them in the value tip<!-- /full --></small>
+                <!-- full -->
+                <div class="row between"><small>Two series</small><div class="spark" aria-label="Opened rising, clicked rising slower" data-labels="Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec"><i class="info" data-label="Opened" data-values="45,50,43,59,69,65,79,75,84,90,81,100"></i><i class="priority" data-label="Clicked" data-values="20,18,25,22,31,36,33,41,38,47,52,49"></i></div></div>
+                <div class="row between"><small>Three, with a <code>width</code></small><div class="spark" style="width: 160px" aria-label="Sent rising, deferred steady, bounced falling" data-labels="Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec"><i class="success" data-label="Sent" data-values="40,45,44,55,62,70,66,77,85,81,91,100"></i><i class="warning" data-label="Deferred" data-values="30,34,28,36,31,38,33,40,35,37,32,39"></i><i class="danger" data-label="Bounced" data-values="26,22,24,18,20,15,17,12,14,9,10,6"></i></div></div>
+                <small>Lines from an <code>&lt;i class="info" data-label="Opened" data-values="45,50,43,…"&gt;</code> per series, on one scale; the value tip says them all</small>
+                <!-- /full -->
             </div>
             <div class="stack tight">
                 <span class="label">Share bar · .share</span>

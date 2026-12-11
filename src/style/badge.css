@@ -1,0 +1,62 @@
+/* Toned text, badges, tags, swatches and figures. */
+
+:is(.info, .signature, .success, .priority, .warning, .danger) {
+    color: var(--shine-color);
+}
+
+.badge, .tag {
+    display: inline-block;
+    width: fit-content;
+    min-width: 0;
+    max-width: 100%;
+    overflow: clip;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+    white-space: nowrap;
+    line-height: var(--element-height-tiny);
+    color: var(--shine-color);
+    background-color: var(--background);
+}
+
+/* in the label's line, so a label too long for its marker ends in an ellipsis after them */
+.badge::before,
+:is(.badge, .tag) > .icon {
+    display: inline-block;
+    vertical-align: top;
+}
+
+:is(.badge, .tag) > .icon {
+    height: 100%;
+}
+
+.swatch {
+    --background-color: var(--color, var(--mtt-color-line-highlight));
+    display: inline-block;
+    flex: none;
+    width: var(--box-size);
+    height: var(--box-size);
+    vertical-align: middle;
+    background-color: var(--background-color);
+}
+
+.swatch.small {
+    width: var(--bar-thickness);
+    height: var(--bar-thickness);
+}
+
+.swatch.quiet {
+    background-color: color-mix(in srgb, var(--background-color) var(--glow-strength), #0000);
+    background-image: none;
+    box-shadow: none;
+}
+
+.num,
+input[type=number] {
+    font-variant-numeric: tabular-nums;
+}
+
+/* figures, dates and IDs stay whole */
+.num {
+    text-align: end;
+    white-space: nowrap;
+}

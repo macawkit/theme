@@ -4,14 +4,14 @@
     --mtt-color-panel: #ffdbba;
     --mtt-color-panel-name: "Afterglow";
 
-    --mtt-color-main-dimmed: #a5d6b8;
-    --mtt-color-main-dimmed-name: "Jade";
-    --mtt-color-button: #b8e5d0;
-    --mtt-color-button-name: "Mint";
-    --mtt-color-main: #047057;
-    --mtt-color-main-name: "Malachite";
-    --mtt-color-main-highlight: #118568;
-    --mtt-color-main-highlight-name: "Viridian";
+    --mtt-color-main-dimmed: #f5ad77;
+    --mtt-color-main-dimmed-name: "Apricot";
+    --mtt-color-button: #f09c62;
+    --mtt-color-button-name: "Nectarine";
+    --mtt-color-main: #ad4513;
+    --mtt-color-main-name: "Sienna";
+    --mtt-color-main-highlight: #c05319;
+    --mtt-color-main-highlight-name: "Paprika";
 
     --mtt-color-text-muted: #63403a;
     --mtt-color-text-muted-name: "Nutmeg";
@@ -33,8 +33,8 @@
     --mtt-color-line-decorated: #0c7b60;
     --mtt-color-line-decorated-name: "Emerald";
 
-    --color-info: var(--mtt-color-main-dimmed);
-    --color-info-name: var(--mtt-color-main-dimmed-name);
+    --color-info: #a5d6b8;
+    --color-info-name: "Jade";
     --color-info-highlight: var(--mtt-color-line-decorated);
     --color-info-highlight-name: var(--mtt-color-line-decorated-name);
     --color-info-text: var(--mtt-color-text-decorated);
@@ -85,8 +85,8 @@
     --color-category-4-name: "Poppy";
     --color-category-5: #f57404;
     --color-category-5-name: "Clementine";
-    --color-category-6: #f7d22a;
-    --color-category-6-name: "Sunflower";
+    --color-category-6: #e3aa00;
+    --color-category-6-name: "Marigold";
     --color-category-7: #93c05a;
     --color-category-7-name: "Pistachio";
     --color-category-8: #31c8c9;
@@ -118,6 +118,8 @@
 
     /* lift dark state highlights so bar fills stay bright against the warm ground */
     --fill-lift: 0.12;
+    /* the fills keep to the ground's orange: the green of the ink and the lines is the accent */
+    --color: var(--mtt-color-line-decorated);
 }
 
 html {

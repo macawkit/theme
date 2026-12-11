@@ -1,0 +1,272 @@
+/* The page, its headers and footers, details, dialogs and headings. */
+
+*, ::before, ::after {
+    box-sizing: border-box;
+}
+
+/* [hidden] wins over every display set below */
+[hidden]:not([hidden=until-found]) {
+    display: none !important;
+}
+
+html {
+    -webkit-font-smoothing: antialiased;
+    width: 100%;
+    height: 100%;
+}
+
+body {
+    background-color: var(--mtt-color-body);
+    color: var(--mtt-color-text);
+    font-family: var(--font);
+    line-height: var(--line-height);
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+header,
+summary {
+    --header-inset: var(--margin-tight);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--margin-tight);
+    min-height: calc(var(--element-height-small) + var(--header-inset));
+    padding-bottom: var(--header-inset);
+}
+
+:is(header, summary) > :is(h1, h2, h3, h4, h5, h6),
+:is(header, summary) > .title {
+    margin: 0;
+    flex: auto;
+}
+
+/* keep back link and heading together while allowing the heading to wrap */
+:is(header, summary) > .title {
+    display: flex;
+    align-items: center;
+    gap: var(--margin-tight);
+    min-width: 0;
+
+    > :is(h1, h2, h3, h4, h5, h6) {
+        flex: auto;
+        min-width: 0;
+        margin: 0;
+    }
+
+    > :not(:is(h1, h2, h3, h4, h5, h6)) {
+        flex: none;
+    }
+}
+
+summary {
+    justify-content: flex-start;
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--mtt-color-text-bright);
+    list-style: none;
+
+    &::-webkit-details-marker {
+        display: none;
+    }
+
+    &::after {
+        content: "";
+        flex: none;
+        width: var(--icon-size);
+        height: var(--icon-size);
+        margin-inline-start: auto;
+        background-color: var(--mtt-color-text-muted);
+        rotate: 90deg;
+        transition:
+            rotate var(--transition),
+            background-color var(--transition);
+    }
+
+    &:is(:hover, .hover)::after {
+        background-color: var(--mtt-color-text-bright);
+    }
+}
+
+details:not([open]) > summary {
+    --header-inset: 0px;
+}
+
+details[open] > summary::after {
+    rotate: -90deg;
+}
+
+@supports (interpolate-size: allow-keywords) {
+    details {
+        interpolate-size: allow-keywords;
+
+        > summary {
+            transition:
+                padding-bottom var(--transition),
+                margin-bottom var(--transition),
+                min-height var(--transition),
+                background-size var(--transition);
+        }
+
+        &::details-content {
+            display: flow-root;
+            min-block-size: 0;
+            block-size: 0;
+            opacity: 0;
+            overflow: clip;
+            transition:
+                block-size var(--transition),
+                opacity var(--transition),
+                content-visibility var(--transition) allow-discrete;
+        }
+
+        &[open]::details-content {
+            block-size: auto;
+            opacity: 1;
+        }
+
+        &:is(.card, .stack) {
+            transition: gap var(--transition);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            &,
+            > summary,
+            > summary::after,
+            &::details-content {
+                transition: none;
+            }
+        }
+    }
+}
+
+@keyframes mtt-stuck {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+/* sticky page head; bleeds across page padding (including geometry insets) and reveals a band once scrolled */
+header.sticky {
+    --sticky-start: calc(var(--margin) + var(--page-inset-start, 0px));
+    position: sticky;
+    top: var(--page-inset-top, 0px);
+    z-index: 2;
+    flex: none;
+    min-height: calc(var(--element-height-small) + var(--margin-tight) * 2);
+    margin-inline: calc(-1 * var(--sticky-start)) calc(-1 * var(--margin));
+    padding: var(--margin-tight) max(var(--margin), calc(100% - var(--page-width, 100%) + var(--margin))) var(--margin-tight) var(--sticky-start);
+    margin-block: var(--margin-tight) calc(var(--header-inset) - var(--margin-tight));
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset: calc(-1 * var(--page-inset-top, 0px)) 0 0;
+        z-index: -1;
+        pointer-events: none;
+    }
+}
+
+@supports (animation-timeline: scroll()) {
+    header.sticky::before {
+        opacity: 0;
+        animation: mtt-stuck linear both;
+        animation-timeline: scroll(nearest);
+        animation-range: 0px var(--margin-tight);
+    }
+}
+
+@supports (container-type: scroll-state) {
+    header.sticky {
+        container-type: scroll-state;
+
+        &::before {
+            opacity: 0;
+            animation: none;
+            transition: opacity var(--transition);
+        }
+    }
+
+    @container scroll-state(stuck: top) {
+        header.sticky::before {
+            opacity: 1;
+        }
+    }
+}
+
+footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--margin-tight);
+}
+
+:where(details > summary) {
+    margin-bottom: 0;
+}
+
+:where(header, details[open] > summary) {
+    margin-bottom: var(--margin);
+}
+
+:where(footer) {
+    margin-top: var(--margin);
+}
+
+/* sticky footer over scrolling dialog content; negative margin absorbs dialog padding, shadow masks the gap above
+   but for its top, where the focus halo of the last field lands */
+dialog > form > footer {
+    position: sticky;
+    z-index: 2;
+    bottom: calc(-1 * var(--margin));
+    margin-bottom: calc(-1 * var(--margin));
+    padding-bottom: var(--margin);
+    background-color: var(--mtt-color-panel);
+    box-shadow: 0 calc(var(--margin-tight) - var(--margin)) var(--mtt-color-panel);
+}
+
+/* UA stylesheet sets CanvasText on dialog, overriding inherited body color */
+dialog {
+    width: min(100%, var(--column-width) * 3);
+    color: var(--mtt-color-text);
+}
+
+h1, h2, h3, h4, h5, h6, b, strong {
+    color: var(--mtt-color-text-bright);
+}
+
+/* a small table keeps its columns whole and scrolls instead */
+h1, h2, h3, h4, h5, h6, .small:not(table, thead, tbody, tfoot, tr), small {
+    overflow-wrap: anywhere;
+}
+
+/* a sub-line in a title keeps body weight */
+:is(summary, h1, h2, h3, h4, h5, h6) small {
+    font-weight: normal;
+}
+
+h1, h2, h3, h4, small {
+    line-height: var(--heading-line-height);
+}
+
+body,
+:is(button, .button, input:is([type=submit], [type=reset], [type=button])),
+nav.tabs > a {
+    margin: 0;
+    padding: 0;
+}
+
+:is(button, .button), nav a, :is(nav:not(.tabs, .crumbs, .pages), menu[popover]) :is(a, button, label), .box, input, [role=option] {
+    position: relative;
+    isolation: isolate;
+}

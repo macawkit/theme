@@ -1,0 +1,107 @@
+/* Buttons, and what is sized as they are: tab and page links, the rows of a nav or a dropdown. */
+
+nav.tabs > a > svg,
+nav.tabs > a > img,
+nav.pages a > svg,
+nav.pages a > img,
+:is(button, .button) > svg,
+:is(button, .button) > img {
+    width: var(--icon-size);
+    height: var(--icon-size);
+    flex-shrink: 0;
+    display: block;
+}
+
+nav a,
+:is(nav:not(.tabs, .crumbs, .pages), menu[popover]) :is(a, button, label),
+:is(button:not(.picker, [data-mtt-clear], :where(nav:not(.tabs, .crumbs, .pages), menu[popover]) *), .button, input:is([type=submit], [type=reset], [type=button])) {
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    align-items: center;
+    gap: var(--margin-tight);
+    height: var(--element-height);
+}
+
+nav.tabs > a,
+nav.pages a,
+:is(button:not(.picker, [data-mtt-clear], :where(nav:not(.tabs, .crumbs, .pages), menu[popover]) *), .button, input:is([type=submit], [type=reset], [type=button])) {
+    --inset: var(--margin);
+    display: inline-flex;
+    justify-content: center;
+    padding: 0 var(--inset);
+    border-style: none;
+    color: var(--mtt-color-text-bright);
+    background-color: var(--mtt-color-button);
+}
+
+:is(nav:not(.tabs, .crumbs, .pages), menu[popover]) :is(a, button, label) {
+    display: flex;
+    min-height: var(--element-height);
+    height: auto;
+    padding: var(--margin-tight);
+    border-style: none;
+    background: none;
+    line-height: var(--heading-line-height);
+    text-align: start;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    color: var(--mtt-color-text);
+
+    /* toned items keep their tone like any toned text */
+    &:is(.info, .signature, .success, .priority, .warning, .danger) {
+        color: var(--shine-color);
+    }
+
+    > span {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    small {
+        flex: none;
+        font-family: var(--mono);
+    }
+
+    > small:last-child {
+        margin-inline-start: auto;
+    }
+}
+
+.small, small {
+    font-size: var(--decrease-font-size);
+}
+
+nav.tabs.small,
+.small[role=tablist],
+menu.small,
+nav.tabs > a.small,
+[role=tablist] > :is(button, .button)[role=tab].small,
+:is(button, .button, input:not([type=checkbox], [type=radio], [type=hidden]), select).small {
+    --element-height: var(--element-height-small);
+}
+
+nav.tabs > a.small,
+nav.tabs.small > a,
+menu.small > li > :is(button, .button),
+[role=tablist] > :is(button, .button)[role=tab].small,
+.small[role=tablist] > :is(button, .button)[role=tab],
+:is(button:not(.picker, [data-mtt-clear], :where(nav:not(.tabs, .crumbs, .pages), menu[popover]) *), .button, input:is([type=submit], [type=reset], [type=button])).small {
+    --inset: var(--margin-tight);
+}
+
+/* equalize icon horizontal and vertical inset so icon-only buttons are square */
+nav.tabs > a,
+nav.pages a,
+:is(button:not(.picker, [data-mtt-clear], :where(nav:not(.tabs, .crumbs, .pages), menu[popover]) *), .button) {
+    &:has(> :is(.icon, svg, img)) {
+        --trim: calc(var(--inset) - (var(--element-height) - var(--icon-size)) / 2);
+        gap: calc(var(--margin-tight) + var(--trim));
+    }
+
+    > :is(.icon, svg, img) {
+        margin-inline: calc(-1 * var(--trim));
+    }
+}

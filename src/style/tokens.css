@@ -1,0 +1,78 @@
+/* Tokens, tones and category colors. */
+
+:where(:root) {
+    --key-width: 120px;
+    --column-width: 150px;
+    --tile-width: calc(var(--column-width) * 2);
+    --table-min-width: calc(var(--column-width) * 3);
+    --textarea-min: 64px;
+    --textarea-max: 16lh;
+    --nav-width: calc(var(--column-width) * 1.5);
+    --color: var(--mtt-color-main-highlight);
+    --shine-color: var(--mtt-color-line-decorated);
+    --background: var(--mtt-color-main-dimmed);
+    /* keyboard focus mark; a negative --focus-gap keeps it inside the element */
+    --focus-width: 2px;
+    --focus-color: var(--mtt-color-line-decorated);
+    --focus-gap: calc(-1 * var(--focus-width));
+    /* round to even pixels so icons center cleanly in even-height controls */
+    --icon-size: 1.2em;
+
+    @supports (width: round(1em, 2px)) {
+        --icon-size: round(1.2em, 2px);
+    }
+}
+
+.info {
+    --background: var(--color-info);
+    --color: var(--color-info-highlight);
+    --shine-color: var(--color-info-text);
+}
+
+.signature {
+    --background: var(--color-signature);
+    --color: var(--color-signature-highlight);
+    --shine-color: var(--color-signature-text);
+}
+
+.success {
+    --background: var(--color-success);
+    --color: var(--color-success-highlight);
+    --shine-color: var(--color-success-text);
+}
+
+.priority {
+    --background: var(--color-priority);
+    --color: var(--color-priority-highlight);
+    --shine-color: var(--color-priority-text);
+}
+
+.warning {
+    --background: var(--color-warning);
+    --color: var(--color-warning-highlight);
+    --shine-color: var(--color-warning-text);
+}
+
+.danger {
+    --background: var(--color-danger);
+    --color: var(--color-danger-highlight);
+    --shine-color: var(--color-danger-text);
+}
+
+/* a category colour and its name from a class, for pages whose CSP drops inline styles */
+.category-1 { --color: var(--color-category-1); --name: var(--color-category-1-name); }
+.category-2 { --color: var(--color-category-2); --name: var(--color-category-2-name); }
+.category-3 { --color: var(--color-category-3); --name: var(--color-category-3-name); }
+.category-4 { --color: var(--color-category-4); --name: var(--color-category-4-name); }
+.category-5 { --color: var(--color-category-5); --name: var(--color-category-5-name); }
+.category-6 { --color: var(--color-category-6); --name: var(--color-category-6-name); }
+.category-7 { --color: var(--color-category-7); --name: var(--color-category-7-name); }
+.category-8 { --color: var(--color-category-8); --name: var(--color-category-8-name); }
+.category-9 { --color: var(--color-category-9); --name: var(--color-category-9-name); }
+.category-10 { --color: var(--color-category-10); --name: var(--color-category-10-name); }
+.category-11 { --color: var(--color-category-11); --name: var(--color-category-11-name); }
+.category-12 { --color: var(--color-category-12); --name: var(--color-category-12-name); }
+.category-13 { --color: var(--color-category-13); --name: var(--color-category-13-name); }
+.category-14 { --color: var(--color-category-14); --name: var(--color-category-14-name); }
+.category-15 { --color: var(--color-category-15); --name: var(--color-category-15-name); }
+.category-16 { --color: var(--color-category-16); --name: var(--color-category-16-name); }

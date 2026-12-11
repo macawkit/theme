@@ -148,7 +148,7 @@ button.picker {
 }
 
 @supports (position-anchor: auto) {
-    /* anchored to its trigger like menu[popover] in minimal.css; field-bound pickers stay within the trigger width */
+    /* anchored to its trigger like menu[popover] in menu.css; field-bound pickers stay within the trigger width */
     :root:has(label > button.picker[aria-expanded=true]) .swatches[popover] {
         max-inline-size: min(
             var(--swatch-grid-width),

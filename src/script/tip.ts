@@ -187,8 +187,8 @@ if (CSS.supports('position-anchor', 'auto') && sourced) {
     }, true);
 }
 
-// the tip sits over the whole spark, so it keeps still while scrubbing
-tips('.spark', { marks: spark => spark.children, anchor: (_bar, spark) => spark, axis: 'x' });
+// the tip sits over the whole spark, so it keeps still while scrubbing; a spark of series is pointed at by the column
+tips('.spark', { marks: spark => spark.querySelectorAll(':scope > i, :scope > [data-mtt-plot] > div'), anchor: (_bar, spark) => spark, axis: 'x' });
 tips('.share', { marks: share => share.children });
 tips('[role=meter]', {
     value: meter => meter.getAttribute('aria-valuetext')

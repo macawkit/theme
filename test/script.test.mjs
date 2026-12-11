@@ -1062,6 +1062,16 @@ test('Tabs, ResizeObserver, revealChosen, sparks, meters, ranges, dialogs', asyn
     const sRole = el('div', { class: 'spark', 'aria-labelledby': 'x', role: 'img', 'data-values': '0, 0' });
     const sUnlabeled = el('div', { class: 'spark', 'data-values': '   ' });
     const sHidden = el('div', { class: 'spark', 'aria-hidden': 'true' });
+    const sLines = el('div', { class: 'spark', 'aria-label': 'Sent and bounced', 'data-labels': 'Jan, Feb' }, [
+        el('i', { class: 'info', 'data-label': 'Sent', 'data-values': '10, 20, 40' }),
+        el('i', { class: 'danger', 'data-values': '5, foo' })
+    ]);
+    const sGaps = el('div', { class: 'spark' }, [
+        el('i', { style: '--color: var(--color-category-3)', 'data-label': 'Sent', 'data-values': ', 40, , 60, 20,' }),
+        el('i', { 'data-values': '80' }),
+        el('div', { class: 'placeholder' })
+    ]);
+    const sOwn = el('div', { class: 'spark' }, [el('div'), el('i', { style: 'height: 40%' })]);
 
     // Meters
     const m1 = el('div', { role: 'meter', 'aria-valuenow': '40', 'aria-valuemin': '0', 'aria-valuemax': '80' });
@@ -1097,7 +1107,7 @@ test('Tabs, ResizeObserver, revealChosen, sparks, meters, ranges, dialogs', asyn
 
     document.body.append(
         tablist, panel1, panel2, emptyTablist, fallbackTablist,
-        sLabeled, sRole, sUnlabeled, sHidden,
+        sLabeled, sRole, sUnlabeled, sHidden, sLines, sGaps, sOwn,
         m1, m2, mStop, mTie, mPlain, mBelow, mNear, mFar, mEdge, mHigh, mMid, mBoth, share, r1, r2, r3,
         opener, noopBtn, badCmd, dlg
     );
@@ -1120,6 +1130,68 @@ test('Tabs, ResizeObserver, revealChosen, sparks, meters, ranges, dialogs', asyn
     assert.deepEqual(sLabeled.children.map(bar => [bar.dataset.value, bar.dataset.label, bar.style.height]), [['5', 'A', '50%'], ['10', undefined, '100%']]);
     assert.equal(sRole.children[0].style.height, '0%');
     assert.equal(sUnlabeled.getAttribute('aria-hidden'), 'true');
+    // series are lines on one scale, drawn in a div beside them: a stroke each, then a column per value
+    const [sent, bounced, plot] = sLines.children;
+    assert.equal(sLines.getAttribute('role'), 'img');
+    assert.equal(sLines.children.length, 3);
+    assert.deepEqual(plot.children.map(child => child.tagName), ['SVG', 'SVG', 'DIV', 'DIV', 'DIV']);
+    assert.deepEqual(plot.children.slice(0, 2).map(stroke => [stroke.getAttribute('class'), stroke.getAttribute('viewBox'), stroke.getAttribute('preserveAspectRatio'), stroke.children[0].getAttribute('d')]),
+        [['info', '0 0 3 100', 'none', 'M0.5,75L1.5,50L2.5,0'], ['danger', '0 0 3 100', 'none', 'M0.5,87.5L1.5,100']]);
+    // a column holds a point per series that reaches it, and says them all with its label for the value tip
+    const columns = plot.children.slice(2);
+    assert.deepEqual(columns.map(column => column.children.map(point => [point.className, point.style.getPropertyValue('bottom')])),
+        [[['info', '25%'], ['danger', '12.5%']], [['info', '50%'], ['danger', '0%']], [['info', '100%']]]);
+    assert.deepEqual(columns.map(column => [column.dataset.label, column.dataset.value]), [['Jan', 'Sent 10 · 5'], ['Feb', 'Sent 20 · foo'], [undefined, 'Sent 40']]);
+    // a point is marked where its series ends
+    const ends = plot => plot.children.filter(child => child.tagName === 'DIV').map(column => column.children.map(point => point.hasAttribute('data-mtt-end')));
+    assert.deepEqual(ends(plot), [[false, false], [false, true], [true]]);
+    // new values keep the columns and the points that stay; a series added gets its stroke
+    const [point] = columns[0].children;
+    sent.dataset.values = '10, 20';
+    bounced.dataset.values = '80';
+    sLines.dataset.labels = 'A';
+    sLines.append(el('i', { 'data-label': 'Held', 'data-values': '40, 60' }));
+    globalThis.mtt.refresh(sLines);
+    assert.equal(sLines.children[2], plot);
+    assert.deepEqual(plot.children.map(child => child.tagName), ['SVG', 'SVG', 'DIV', 'DIV', 'SVG']);
+    assert.deepEqual(plot.children.slice(2, 4), columns.slice(0, 2));
+    assert.equal(columns[0].children[0], point);
+    assert.deepEqual(plot.children.slice(2, 4).map(column => [column.dataset.label, column.dataset.value, ...column.children.map(point => point.style.getPropertyValue('bottom'))]),
+        [['A', 'Sent 10 · 80 · Held 40', '12.5%', '100%', '50%'], [undefined, 'Sent 20 · Held 60', '25%', '75%']]);
+    assert.deepEqual(plot.children.filter(child => child.tagName === 'SVG').map(stroke => stroke.children[0].getAttribute('d')), ['M0.5,87.5L1.5,75', 'M0.5,0h0', 'M0.5,50L1.5,25']);
+    assert.deepEqual(ends(plot), [[false, true, false], [true, true]]);
+    // left without values, the series have nothing drawn
+    for (const line of [sent, bounced, sLines.children[3]])
+        line.dataset.values = ' ';
+    globalThis.mtt.refresh(sLines);
+    assert.deepEqual(sLines.children.map(child => child.tagName), ['I', 'I', 'I']);
+    // an empty entry is a gap: the stroke starts anew after it, a value between gaps is a dot, and neither a point nor the tip has it;
+    // the marks take the series' own --color, and a div that is not the script's is left alone
+    const [gapped, single, placeholder, gaps] = sGaps.children;
+    assert.equal(sGaps.children.length, 4);
+    assert.equal(placeholder.children.length, 0);
+    assert.equal(gaps.dataset.mttPlot, '');
+    assert.deepEqual(gaps.children.slice(0, 2).map(stroke => [stroke.style.getPropertyValue('--color'), stroke.children[0].getAttribute('d')]),
+        [['var(--color-category-3)', 'M1.5,50h0M3.5,25L4.5,75'], ['', 'M0.5,0h0']]);
+    assert.deepEqual(gaps.children.slice(2).map(column => [column.dataset.value, ...column.children.map(point => [point.style.getPropertyValue('--color'), point.style.getPropertyValue('bottom')])]),
+        [['80', ['', '100%']], ['Sent 40', ['var(--color-category-3)', '50%']], [''], ['Sent 60', ['var(--color-category-3)', '75%']], ['Sent 20', ['var(--color-category-3)', '25%']], ['']]);
+    assert.deepEqual(ends(gaps), [[true], [false], [], [false], [true], []]);
+    // given values of its own, a spark draws bars in place of its series, and lines again without them
+    const bars = () => sGaps.children.slice(3).map(child => [child.tagName, child.dataset.value, child.style.height]);
+    sGaps.dataset.values = '1, 2';
+    globalThis.mtt.refresh(sGaps);
+    assert.deepEqual(sGaps.children.slice(0, 3), [gapped, single, placeholder]);
+    assert.deepEqual(bars(), [['I', '1', '50%'], ['I', '2', '100%']]);
+    delete sGaps.dataset.values;
+    globalThis.mtt.refresh(sGaps);
+    assert.deepEqual(sGaps.children.slice(0, 3), [gapped, single, placeholder]);
+    assert.deepEqual(sGaps.children.slice(3).map(child => child.dataset.mttPlot), ['']);
+    // empty values of its own take the bars and the lines, not the series
+    sGaps.dataset.values = '';
+    globalThis.mtt.refresh(sGaps);
+    assert.deepEqual(sGaps.children, [gapped, single, placeholder]);
+    // with neither values nor series, a spark keeps what it holds
+    assert.deepEqual(sOwn.children.map(child => [child.tagName, child.style.height]), [['DIV', ''], ['I', '40%']]);
     assert.equal(m1.style.getPropertyValue('--value'), '50%');
     assert.equal(share1.style.getPropertyValue('--value'), '23');
     assert.equal(share2.style.getPropertyValue('--value'), '0');

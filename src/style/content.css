@@ -1,0 +1,94 @@
+/* Tables, description lists and code. */
+
+th {
+    text-align: start;
+}
+
+th, td {
+    padding: var(--margin-tight);
+}
+
+/* a grid of cells, not a list of rows: every cell is ruled and no row lights up */
+table.grid :is(th, td):not(:first-child) {
+    border-inline-start: 1px solid var(--mtt-color-line-dimmed);
+}
+
+/* cells of uneven content keep their first lines level */
+table.grid td {
+    vertical-align: top;
+}
+
+/* today's cell or column head takes a selected tab's flat ground: a chip or bar would fight the rules */
+table.grid :is(th, td)[aria-current] {
+    color: var(--mtt-color-text-bright);
+    background-color: var(--mtt-color-main-dimmed);
+}
+
+/* sortable column heads: the link reads as the header, aria-sort lights the sorted one and adds the mark */
+thead th > a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--margin-minimal);
+    vertical-align: top;
+
+    [aria-sort]:not([aria-sort=none]) > & {
+        color: var(--mtt-color-text-bright);
+    }
+}
+
+/* the mark leads in end-aligned columns so the label stays flush with its numbers */
+thead th.num > a {
+    flex-direction: row-reverse;
+}
+
+thead th[aria-sort] > a::after {
+    content: "";
+    flex: none;
+    width: var(--icon-size);
+    height: var(--icon-size);
+    background-color: currentColor;
+    rotate: 90deg;
+}
+
+thead th[aria-sort=ascending] > a::after {
+    rotate: -90deg;
+}
+
+dl {
+    display: grid;
+    grid-template-columns: var(--key-width) minmax(0, 1fr);
+    gap: var(--margin);
+}
+
+dt, dd {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: var(--margin-tight) 0;
+    overflow-wrap: anywhere;
+}
+
+dd {
+    margin-inline-start: 0;
+}
+
+:is(dt, dd) > code {
+    align-self: start;
+}
+
+code {
+    font-family: var(--mono);
+    color: var(--mtt-color-text-decorated);
+}
+
+/* code inside a toned element takes the text color around it; a tone class on the code itself still wins */
+:where(.info, .signature, .success, .priority, .warning, .danger) code {
+    color: inherit;
+}
+
+.hero {
+    line-height: var(--heading-line-height);
+    font-size: 250%;
+    color: var(--mtt-color-text-bright);
+    font-weight: 700;
+}

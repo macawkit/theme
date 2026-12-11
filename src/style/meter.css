@@ -1,0 +1,53 @@
+/* The tone a meter takes from its value (README, Meter): tone stops and zones. Browsers without typed attr() fall back
+   to meter.ts. An extra: the minimal builds leave both out, and there a meter keeps its own tone. */
+@supports (width: calc(attr(data-mtt type(<number>), 0) * 1%)) {
+    [role=meter] {
+        /* where data-optimum sits: -1 below data-low, 1 above data-high, 0 between; midpoint by default, as in <meter> */
+        --optimum-zone: calc(
+            clamp(0, (attr(data-optimum type(<number>), calc((attr(aria-valuemin type(<number>), 0) + attr(aria-valuemax type(<number>), 100)) / 2)) - attr(data-high type(<number>), 1e9)) * 1e6, 1)
+            - clamp(0, (attr(data-low type(<number>), -1e9) - attr(data-optimum type(<number>), calc((attr(aria-valuemin type(<number>), 0) + attr(aria-valuemax type(<number>), 100)) / 2))) * 1e6, 1)
+        );
+
+        /* zones from the optimum to the value, signed; a boundary value belongs to the optimum's side, as in <meter> */
+        --zone: calc(
+            clamp(0, (var(--now) - attr(data-high type(<number>), 1e9)) * 1e6 + var(--optimum-zone), 1)
+            - clamp(0, (attr(data-low type(<number>), -1e9) - var(--now)) * 1e6 - var(--optimum-zone), 1)
+            - var(--optimum-zone)
+        );
+
+        /* each --at-<tone> is its data-<tone> stop once the value reaches it and far below otherwise; one zone
+           from the optimum counts as a warning stop and two as a danger stop, just above the floor of --at */
+        --at-plain: calc(attr(data-plain type(<number>), 1e9) + min(0, (var(--now) - attr(data-plain type(<number>), 1e9)) * 1e12));
+        --at-info: calc(attr(data-info type(<number>), 1e9) + min(0, (var(--now) - attr(data-info type(<number>), 1e9)) * 1e12));
+        --at-signature: calc(attr(data-signature type(<number>), 1e9) + min(0, (var(--now) - attr(data-signature type(<number>), 1e9)) * 1e12));
+        --at-success: calc(attr(data-success type(<number>), 1e9) + min(0, (var(--now) - attr(data-success type(<number>), 1e9)) * 1e12));
+        --at-priority: calc(attr(data-priority type(<number>), 1e9) + min(0, (var(--now) - attr(data-priority type(<number>), 1e9)) * 1e12));
+        --at-warning: max(
+            attr(data-warning type(<number>), 1e9) + min(0, (var(--now) - attr(data-warning type(<number>), 1e9)) * 1e12),
+            min(max(var(--zone), -1 * var(--zone)), 2 - max(var(--zone), -1 * var(--zone))) * 2 - 1000001
+        );
+        --at-danger: max(
+            attr(data-danger type(<number>), 1e9) + min(0, (var(--now) - attr(data-danger type(<number>), 1e9)) * 1e12),
+            max(var(--zone), -1 * var(--zone)) * 2 - 1000003
+        );
+
+        /* the highest stop reached wins; data-plain has no color of its own, so it falls through to the meter's own */
+        --at: max(-1e6, var(--at-plain), var(--at-info), var(--at-signature), var(--at-success), var(--at-priority), var(--at-warning), var(--at-danger));
+        --tone-color:
+            color-mix(in srgb, var(--color-danger-highlight) clamp(0%, (var(--at-danger) - var(--at)) * 1e6% + 100%, 100%),
+            color-mix(in srgb, var(--color-warning-highlight) clamp(0%, (var(--at-warning) - var(--at)) * 1e6% + 100%, 100%),
+            color-mix(in srgb, var(--color-priority-highlight) clamp(0%, (var(--at-priority) - var(--at)) * 1e6% + 100%, 100%),
+            color-mix(in srgb, var(--color-success-highlight) clamp(0%, (var(--at-success) - var(--at)) * 1e6% + 100%, 100%),
+            color-mix(in srgb, var(--color-signature-highlight) clamp(0%, (var(--at-signature) - var(--at)) * 1e6% + 100%, 100%),
+            color-mix(in srgb, var(--color-info-highlight) clamp(0%, (var(--at-info) - var(--at)) * 1e6% + 100%, 100%),
+            var(--color)))))));
+        --tone-background:
+            color-mix(in srgb, var(--color-danger) clamp(0%, (var(--at-danger) - var(--at)) * 1e6% + 100%, 100%),
+            color-mix(in srgb, var(--color-warning) clamp(0%, (var(--at-warning) - var(--at)) * 1e6% + 100%, 100%),
+            color-mix(in srgb, var(--color-priority) clamp(0%, (var(--at-priority) - var(--at)) * 1e6% + 100%, 100%),
+            color-mix(in srgb, var(--color-success) clamp(0%, (var(--at-success) - var(--at)) * 1e6% + 100%, 100%),
+            color-mix(in srgb, var(--color-signature) clamp(0%, (var(--at-signature) - var(--at)) * 1e6% + 100%, 100%),
+            color-mix(in srgb, var(--color-info) clamp(0%, (var(--at-info) - var(--at)) * 1e6% + 100%, 100%),
+            var(--background)))))));
+    }
+}

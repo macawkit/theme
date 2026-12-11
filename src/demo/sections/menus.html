@@ -26,9 +26,9 @@
                 <span class="label">Dropdown · menu[popover]</span>
                 <div class="row">
                     <button type="button" class="alt" popovertarget="menu-toolbar">Headings, hints, radios</button>
-                    <button type="button" class="alt" popovertarget="menu-header">Checkbox, submenus, .danger</button>
+                    <button type="button" class="alt" popovertarget="menu-header">Checkbox, <!-- full -->submenus, <!-- /full -->.danger</button>
                 </div>
-                <small>Opens from any <code>button[popovertarget]</code> and anchors to it. A <code>menu</code> nested in an item is a submenu. No script; with the script an action closes the menu, a toggle keeps it open.</small>
+                <small>Opens from any <code>button[popovertarget]</code> and anchors to it. <!-- full -->A <code>menu</code> nested in an item is a submenu. <!-- /full -->No script; with the script an action closes the menu, a toggle keeps it open.</small>
             </div>
         </div>
         <menu popover id="menu-toolbar" aria-label="Dropdown with headings">
@@ -41,11 +41,12 @@
             <li><label><input type="radio" name="menu-radio" checked>Radio one</label></li>
             <li><label><input type="radio" name="menu-radio">Radio two</label></li>
         </menu>
-        <menu popover id="menu-header" aria-label="Dropdown with submenus">
+        <menu popover id="menu-header" aria-label="Dropdown with a checkbox">
             <li role="presentation">Heading</li>
             <li><button type="button"><i class="icon i-send"></i>Action<small>Ctrl ↵</small></button></li>
             <li><button type="button" disabled><i class="icon i-pause"></i>Disabled action<small>H</small></button></li>
             <li><label><input type="checkbox" checked>Checkbox item</label></li>
+            <!-- full -->
             <li>
                 <button type="button"><i class="icon i-arrow"></i>Submenu</button>
                 <menu>
@@ -59,6 +60,7 @@
                     </li>
                 </menu>
             </li>
+            <!-- /full -->
             <li role="separator"></li>
             <li><button type="button" class="danger"><i class="icon i-trash"></i>Action .danger<small>Del</small></button></li>
         </menu>

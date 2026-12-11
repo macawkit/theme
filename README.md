@@ -50,6 +50,9 @@ Or link the built files directly without a bundler:
 | [Comboboxes](#combobox) | `select[data-dropdown]` stays a native select |
 | The [swatch picker](#swatch-picker)'s `button.picker` | inline `.swatches` work |
 | [Value tips](#data-visualizations) and `mtt.tips` | the marks show without them |
+| A spark's [series](#data-visualizations) | a spark draws only bars, from its own `data-values` |
+| A meter's [tone stops and zones](#data-visualizations) | a meter keeps its own tone |
+| [Submenus](#toolbars-menus-and-top-navigation) | a dropdown is one level deep |
 
 The builds come in pairs: `minimal.css` with `minimal.js`, `index.css` with `index.js`. Mixing them, or a left-out component on a minimal page, is not supported: nothing stops it, but it renders broken.
 
@@ -127,7 +130,7 @@ Gap-spaced containers (`.stack`, `.row`, `.tiles`, `.card`, `.alert`, `.empty`, 
   ```
 
 - **`.card`** — nested surface inside a panel. `a.card` is interactive.
-- **`.card.row`** — a card laid out as a row, for lists of records. The first child takes the room and wraps; the last child (a value, a badge, a `menu` of buttons) sits at the end of the first line. Where the card is too narrow for both, the last child drops under the first, still at the end; that happens once the first child would get narrower than `--card-row-width` (default `--column-width`). A `ul` or `ol` of `li.card` drops its bullets and padding:
+- **`.card.row`** — a card laid out as a row, for lists of records. The first child takes the room and wraps; the last child (a value, a badge, a `menu` of buttons) sits at the end of the first line. Where the card is too narrow for both, the last child drops under the first, still at the end; that happens once the first child would get narrower than `--card-row-width` (default `--column-width`). A `ul` or `ol` of `li.card`, or one with a layout class (`.stack`, `.row`, `.cols`, `.tiles`), drops its bullets and padding; with the class, the card can be a link inside the `li` (`<li><a class="card row" href="…">`):
 
   ```html
   <ul class="stack tight">
@@ -195,7 +198,7 @@ A `<menu>` is a toolbar. A `<menu popover>` is a dropdown that opens from whiche
 - **Dropdown and top-bar items** are bare `<a>`, `<button>`, or `<label>` around a checkbox or radio. They look like sidebar links: a flat fill on hover, the accent on `aria-current`, and tones such as `.danger` tint them. Inside a `nav` or a dropdown, a `<button>` is an item without button chrome, so keep `.button` calls to action outside them.
 - **Headings and dividers:** `<li role="presentation">` is a sticky category heading. `<li role="separator">` is a divider, vertical in a toolbar and horizontal in a dropdown. A trailing `<small>` hint aligns to the end.
 - **Dropdowns** anchor to their trigger and flip at the viewport edge. Light-dismiss, `Escape`, and focus return are native. Popover triggers don't hop or squeeze when pressed, so the open menu stays put.
-- **Submenus** open on hover or keyboard focus, as many levels deep as you need. A chevron marks the item. They open a beat late and close a beat late, so the pointer can cut across sibling items on its way in. Each level flips against the viewport edge on its own. Below `600px`, or without `anchor-scope`, they show inline, indented.
+- **Submenus** (not in the [minimal builds](#minimal-builds)) open on hover or keyboard focus, as many levels deep as you need. A chevron marks the item. They open a beat late and close a beat late, so the pointer can cut across sibling items on its way in. Each level flips against the viewport edge on its own. Below `600px`, or without `anchor-scope`, they show inline, indented.
 - **Closing:** with the script, a link or action closes its dropdown, while toggles, submenu triggers, and disabled items keep it open. Without the script, add `commandfor="…" command="hide-popover"` to an item.
 - **Accessibility:** give icon-only items `title` or `aria-label`. Don't add `role="menu"`: it promises arrow-key navigation, while `<menu>` is announced as a plain list that Tab moves through.
 
@@ -237,12 +240,14 @@ A `<menu>` is a toolbar. A `<menu popover>` is a dropdown that opens from whiche
 
 - **Meter**: `<div role="meter" aria-label="Storage" aria-valuenow="37" aria-valuemin="0" aria-valuemax="100"></div>` (`aria-valuemin` / `aria-valuemax` default to `0` and `100`). Browsers with typed CSS `attr()` update purely in CSS; others fall back to the script (call `mtt.refresh()` after script updates).
   - A value above the minimum always shows at least a sliver, so a small value is not mistaken for none.
-  - **Tone stops**: `data-<tone>="N"` gives the meter that tone from `N` up, for any tone name: `data-warning="75" data-danger="90"`. The highest stop reached wins; below the first stop the meter keeps its own tone, and `data-plain="N"` returns to it. A meter that empties toward danger starts from a stop at its minimum: `data-danger="0" data-warning="10" data-plain="25"`.
+  - **Tone stops** (not in the [minimal builds](#minimal-builds), nor are zones): `data-<tone>="N"` gives the meter that tone from `N` up, for any tone name: `data-warning="75" data-danger="90"`. The highest stop reached wins; below the first stop the meter keeps its own tone, and `data-plain="N"` returns to it. A meter that empties toward danger starts from a stop at its minimum: `data-danger="0" data-warning="10" data-plain="25"`.
   - **Zones**: `data-low`, `data-high`, and `data-optimum` work as `low`, `high`, and `optimum` do on `<meter>`. The meter keeps its own tone in the zone that holds the optimum, is `warning` in the adjacent zone and `danger` two zones away: `data-low="75" data-high="90" data-optimum="0"`. Without `data-optimum` the optimum is the midpoint. A reached tone stop outranks zones.
   - Stops and zones use the units of `aria-valuenow`, within ±1 000 000 and about six significant digits.
 - **Sparkline**: `<div class="spark" aria-label="Delivered, rising" data-values="40,45,44,55"></div>` renders proportional bars scaled to the highest value. It sizes to `width: fit-content`; set a `width` to stretch it. Without `aria-label` or `aria-labelledby`, it is marked `aria-hidden="true"` so adjacent text carries the meaning.
+  - **Series**: not in the [minimal builds](#minimal-builds). With an `<i data-values>` per series in place of its own `data-values`, a spark draws them as lines: `<div class="spark" aria-label="Opened and clicked, both rising"><i class="info" data-label="Opened" data-values="45,50,43,59"></i><i class="priority" data-label="Clicked" data-values="20,18,25,22"></i></div>`. A tone or `.category-N` class or a `--color` on the `<i>` colors its line, which otherwise takes the spark's tone, and `data-label` names it in the value tip. One `<i>` makes a single line.
+  - The lines share one scale, from zero to the highest value of them all, and a point marks where each ends; a series with fewer values ends earlier, and an empty entry (`,,40,60`) is a gap. The spark is as wide as bars of as many values, and a `width` on it stretches the lines to it.
 - **Share bar**: `<div class="share"><i class="success" data-value="23"></i><i class="warning" data-value="37"></i></div>` splits a bar into proportional segments. Like meters, `data-value` is read in CSS where typed `attr()` is supported and by the script elsewhere; `style="--value: 23"` works too.
-- **Value tip**: not in the [minimal builds](#minimal-builds). With the script, pointing at a spark bar, a share segment or a meter shows its value in a hint over it, and marks the mark `data-mtt-shown` and what holds it, up to its chart, `data-mtt-showing`. `data-label` names the value (a spark takes `data-labels="Jan,Feb,…"`); the value is the bar's entry in `data-values`, the segment's `data-value`, or the meter's `aria-valuetext`, else `now / max`.
+- **Value tip**: not in the [minimal builds](#minimal-builds). With the script, pointing at a spark bar, a share segment or a meter shows its value in a hint over it, and marks the mark `data-mtt-shown` and what holds it, up to its chart, `data-mtt-showing`. `data-label` names the value (a spark takes `data-labels="Jan,Feb,…"`); the value is the bar's entry in `data-values`, the segment's `data-value`, or the meter's `aria-valuetext`, else `now / max`. A spark of series shows what all of them have at the value pointed at, each after its `data-label`: `Opened 59 · Clicked 22`.
   - A mouse or pen shows the nearest mark, a tap toggles it, and keyboard focus shows a focused mark. `Escape`, a press, a scroll or the mark going (see Script) closes it.
   - `data-no-tip` on a chart or any ancestor turns it off.
   - **Custom charts**: `mtt.tips(selector, { marks, label, value })`. Without `marks` the matched element is the mark; `marks(chart)` returns the chart's marks. `label` and `value` default to `data-label` and `data-value`. A later registration wins. For a `<table>`: `mtt.tips('table.report tbody tr', { label: row => row.cells[0].textContent, value: row => row.cells[1].textContent })`.
@@ -392,7 +397,7 @@ Code is MIT. Bundled fonts (Space Grotesk, Nunito, JetBrains Mono) are licensed 
 
 ## Develop
 
-Sources are in `src/` (the script in `src/script/`, the demo in `src/demo/`); the build writes `dist/`, with the demo as `dist/index.html` and, on the minimal builds, `dist/minimal.html`. Wrap what one of them leaves out in `<!-- full -->…<!-- /full -->` or `<!-- minimal -->…<!-- /minimal -->`.
+Sources are in `src/` (the stylesheet's parts in `src/style/`, the script's in `src/script/`, the demo in `src/demo/`); `minimal.css` and `minimal.ts` list what the minimal builds hold, and `index.css` and `index.ts` add the rest; the build writes `dist/`, with the demo as `dist/index.html` and, on the minimal builds, `dist/minimal.html`. Wrap what one of them leaves out in `<!-- full -->…<!-- /full -->` or `<!-- minimal -->…<!-- /minimal -->`.
 
 ```sh
 npm run build          # dist/ (build:release minifies)

@@ -1,0 +1,55 @@
+/* Submenus that cascade beside their item (README, Menus): fixed, so one escapes the dropdown's overflow and flips
+   against the viewport. An extra: the minimal builds leave it out, and there a dropdown is one level deep. */
+@supports (anchor-scope: --mtt-item) {
+    @media (width >= 600px) {
+        menu[popover] li > :first-child:has(~ menu) {
+            anchor-name: --mtt-item;
+
+            &::before {
+                content: "";
+                order: 1;
+                flex: none;
+                width: var(--icon-size);
+                height: var(--icon-size);
+                margin-inline-start: auto;
+                background-color: currentColor;
+            }
+        }
+
+        menu[popover] li:has(> menu) {
+            anchor-scope: --mtt-item;
+
+            > menu {
+                position: fixed;
+                position-anchor: --mtt-item;
+                position-area: inline-end span-block-end;
+                position-try: flip-inline, flip-block, flip-block flip-inline;
+                inset: auto;
+                z-index: 1;
+                inline-size: max-content;
+                min-inline-size: var(--column-width);
+                margin: 0;
+                padding: 0;
+                visibility: hidden;
+                /* close late so the pointer can cut across siblings; fixed so reduced motion keeps it */
+                transition: visibility 0s 200ms;
+            }
+
+            /* open a beat late so passing over a sibling doesn't open it */
+            &:is(:hover, :focus-within) > menu {
+                visibility: visible;
+                transition-delay: 100ms;
+            }
+
+            /* keyboard focus opens at once so Tab can enter */
+            &:has(> :focus-visible) > menu {
+                transition-delay: 0s;
+            }
+        }
+
+        /* the pointer wins over a focused branch it has left */
+        menu[popover]:has(li:hover) li:not(:hover) > menu {
+            visibility: hidden;
+        }
+    }
+}

@@ -1,0 +1,86 @@
+/* The series of a spark (README, Sparkline), drawn as lines by lines.ts in a [data-mtt-plot] beside them.
+   An extra: the minimal builds leave both out. */
+
+/* a series is read by the script and not shown */
+.spark > i[data-values] {
+    display: none;
+}
+
+/* half a gap past either end, the plot is as wide as bars would be, and its points stand where they would */
+.spark > [data-mtt-plot] {
+    display: flex;
+    flex: 1;
+    align-self: stretch;
+    position: relative;
+    isolation: isolate;
+    margin-inline: calc(var(--gap, 0px) / -2);
+}
+
+/* a line is one stroke across the columns, kept even as the spark stretches */
+.spark svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--fill-color);
+    stroke-width: var(--highlight-thickness);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+}
+
+/* drawn from x and y, a stroke does not turn with the text */
+.spark svg:dir(rtl) {
+    scale: -1 1;
+}
+
+.spark path {
+    vector-effect: non-scaling-stroke;
+}
+
+/* a column per value takes the room of a bar and its gap, and its share of a spark made wider */
+.spark > [data-mtt-plot] > div {
+    flex: 1;
+    min-width: calc(var(--width, 0px) + var(--gap, 0px));
+    position: relative;
+}
+
+/* every column carries a point per series, over the strokes; --pill, --gloss and --transition-bounce are Candy's, and
+   missing they leave it sharp */
+.spark > [data-mtt-plot] > div > i {
+    --glow-source: var(--color);
+    position: absolute;
+    z-index: 1;
+    inset-inline-start: calc(50% - var(--highlight-thickness) * 1.5);
+    width: calc(var(--highlight-thickness) * 3);
+    height: calc(var(--highlight-thickness) * 3);
+    border-radius: var(--pill, 0);
+    background: var(--gloss, none), var(--fill-color);
+    box-shadow: 0 0 var(--glow-radius) var(--glow-color);
+    translate: 0 50%;
+    scale: .4;
+    opacity: 0;
+    transition:
+        opacity var(--transition),
+        scale var(--transition-bounce, var(--transition));
+}
+
+/* a point shows where its series ends, or in the column the value tip shows */
+.spark:not([data-mtt-showing]) > [data-mtt-plot] > div > i[data-mtt-end],
+.spark > [data-mtt-plot] > div[data-mtt-shown] > i {
+    scale: 1;
+    opacity: 1;
+}
+
+.spark > [data-mtt-plot] :is(i, svg) {
+    --fill-color: var(--color);
+    --glow-color: color-mix(in srgb, var(--glow-source, #0000) var(--glow-strength), #0000);
+}
+
+@supports (color: oklch(from red l c h)) {
+    .spark > [data-mtt-plot] :is(i, svg) {
+        --fill-color: oklch(from var(--color) calc(l + var(--fill-lift, 0)) c h);
+    }
+}

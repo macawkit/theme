@@ -1,5 +1,8 @@
 /* The whole stylesheet: minimal.css and what it leaves out. */
 @import "minimal.css";
-@import "picker.css";
-@import "tip.css";
-@import "chart.css";
+@import "style/submenu.css";
+@import "style/picker.css";
+@import "style/tip.css";
+@import "style/lines.css";
+@import "style/meter.css";
+@import "style/chart.css";
