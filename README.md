@@ -145,7 +145,8 @@ Gap-spaced containers (`.stack`, `.row`, `.tiles`, `.card`, `.alert`, `.empty`, 
       </li>
   </ul>
   ```
-- **`.card.compact`** — dense, color-tinted card (e.g. calendar events) controlled by `--color`: `<a class="card compact" href="…" style="--color: var(--color-category-3)">`. Add `.quiet` to mute completed/past items.
+- **`.card.tinted`** — a card tinted by `--color`, from a tone or `.category-N` class or set directly: a washed ground, a lit outline and a mark along its leading edge, the look of an `.alert`. `<li class="card row tinted category-3">`. Add `.quiet` to mute completed/past items.
+- **`.card.compact`** — a dense card, for tight spots. With `.tinted` it is the chip of a calendar event: `<a class="card compact tinted" href="…" style="--color: var(--color-category-3)">`.
 - **`.well`** — recessed container inside a panel.
 - **`.alert`** — toned banner: `<div class="alert warning" role="status"><i class="icon i-warn"></i><div class="stack">…</div><button class="ghost small">…</button></div>`.
 - **`.empty`** — empty-state layout: `<div class="well empty">` with an icon, `<strong>` headline, `<small>` note, and optional action button.
@@ -285,8 +286,8 @@ Not in the [minimal builds](#minimal-builds). A `.calendar` holds dated items, a
 
 ```html
 <div class="calendar" data-month="2026-12">
-    <a class="card compact category-5" href="…"><time datetime="2026-12-09">9 Dec</time><b>Release</b></a>
-    <a class="card compact category-1" href="…"><time datetime="2026-12-09T14:00">14:00</time><b>Retro</b></a>
+    <a class="card compact tinted category-5" href="…"><time datetime="2026-12-09">9 Dec</time><b>Release</b></a>
+    <a class="card compact tinted category-1" href="…"><time datetime="2026-12-09T14:00">14:00</time><b>Retro</b></a>
 </div>
 
 <label>Due <input type="date" data-dropdown name="due" min="2026-12-03" data-clear></label>
@@ -314,7 +315,7 @@ Not in the [minimal builds](#minimal-builds). A `.calendar` holds dated items, a
 
 Each palette also defines 16 non-semantic category colors (`--color-category-1` through `--color-category-16`) for distinguishing items. Every palette color has a matching human-readable `-name` string token (e.g. `--color-category-3-name: "Hot pink"` in Hyacinth, `"Peony"` in Cream), usable via `content: var(--color-category-3-name)` in CSS or inside `.swatches` pickers without JS resolution.
 
-`.category-1` through `.category-16` set `--color` and `--name` to those tokens, so `class="swatch category-3"`, `class="card compact category-3"` and `<input type="radio" class="category-3">` in `.swatches` do the same as the inline `style` shown elsewhere. Under a Content-Security-Policy without `'unsafe-inline'` in `style-src`, inline `style` attributes are dropped: use these classes, and set any other token (`--color`, sizes) from a class of your own.
+`.category-1` through `.category-16` set `--color` and `--name` to those tokens, so `class="swatch category-3"`, `class="card compact tinted category-3"` and `<input type="radio" class="category-3">` in `.swatches` do the same as the inline `style` shown elsewhere. Under a Content-Security-Policy without `'unsafe-inline'` in `style-src`, inline `style` attributes are dropped: use these classes, and set any other token (`--color`, sizes) from a class of your own.
 
 ## Forms
 

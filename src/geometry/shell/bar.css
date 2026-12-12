@@ -1,5 +1,5 @@
 .alert::after,
-.card.compact::after,
+.card.tinted::after,
 :is(button, .button).ghost::after,
 :is(nav:not(.tabs, .crumbs, .pages), menu[popover]) :is(a, button, label)::after,
 [role=option]::after,
@@ -20,7 +20,7 @@ table.grid :is(th, td)[aria-current]::after {
 }
 
 .alert::after,
-.card.compact::after,
+.card.tinted::after,
 :is(button, .button).ghost::after,
 :is(nav:not(.tabs, .crumbs, .pages), menu[popover]) :is(a, button, label)::after,
 [role=option]::after {

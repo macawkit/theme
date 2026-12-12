@@ -110,18 +110,39 @@
             </li>
         </ul>
         <small>The first child takes the room and wraps; the last sits at the end and drops under it where the card is narrow.</small>
-        <span class="label">.card.compact · tinted by --color</span>
+        <span class="label">.card.tinted · tinted by --color</span>
+        <ul class="stack tight">
+            <li class="card row tinted category-7">
+                <div class="row"><strong>Design review</strong><small>Thursday, 14:00, room 2</small></div>
+                <span class="badge">Confirmed</span>
+            </li>
+            <li class="card row tinted warning">
+                <div class="row"><strong>Invoice 1043</strong><small>Due on 19 December</small></div>
+                <menu class="small">
+                    <li><button type="button" class="alt">Remind</button></li>
+                </menu>
+            </li>
+            <li><a class="card row tinted category-3" href="#surfaces"><div class="row"><strong>Linked record</strong><small>The whole card is the link</small></div><span class="badge">Open</span></a></li>
+            <li class="card row tinted quiet category-12">
+                <div class="row"><strong>Kickoff</strong><small>30 November</small></div>
+                <span class="badge">Done</span>
+            </li>
+        </ul>
+        <small>A tone or <code>.category-N</code> class, or <code>--color</code>, tints any card; <code>.quiet</code> mutes past items.</small>
+        <span class="label">.card.compact · dense</span>
         <div class="tiles" style="--tile-width: 110px">
-            <a class="card compact" href="#surfaces" style="--color: var(--color-category-5)"><b>Rest</b><small>category 5</small></a>
-            <a class="card compact" href="#surfaces" style="--color: var(--color-category-3)"><b>Rest</b><small>category 3</small></a>
-            <a class="card compact" href="#surfaces" style="--color: var(--color-category-1)"><b>Rest</b><small>category 1</small></a>
-            <a class="card compact" href="#surfaces" style="--color: var(--color-category-7)"><b>Rest</b><small>category 7</small></a>
-            <a class="card compact hover" href="#surfaces" style="--color: var(--color-category-2)"><b>Hover</b><small>forced .hover</small></a>
-            <a class="card compact focus" href="#surfaces" style="--color: var(--color-category-8)"><b>Focus</b><small>forced .focus</small></a>
-            <a class="card compact quiet" href="#surfaces" style="--color: var(--color-category-12)"><b>Quiet</b><small>.quiet</small></a>
-            <a class="card compact quiet" href="#surfaces" style="--color: var(--color-category-15)"><b>Quiet</b><small>.quiet</small></a>
+            <div class="card compact"><b>Plain</b><small>no tint</small></div>
+            <a class="card compact" href="#surfaces"><b>Linked</b><small>a.card.compact</small></a>
+            <a class="card compact tinted" href="#surfaces" style="--color: var(--color-category-5)"><b>Rest</b><small>category 5</small></a>
+            <a class="card compact tinted" href="#surfaces" style="--color: var(--color-category-3)"><b>Rest</b><small>category 3</small></a>
+            <a class="card compact tinted" href="#surfaces" style="--color: var(--color-category-1)"><b>Rest</b><small>category 1</small></a>
+            <a class="card compact tinted" href="#surfaces" style="--color: var(--color-category-7)"><b>Rest</b><small>category 7</small></a>
+            <a class="card compact tinted hover" href="#surfaces" style="--color: var(--color-category-2)"><b>Hover</b><small>forced .hover</small></a>
+            <a class="card compact tinted focus" href="#surfaces" style="--color: var(--color-category-8)"><b>Focus</b><small>forced .focus</small></a>
+            <a class="card compact tinted quiet" href="#surfaces" style="--color: var(--color-category-12)"><b>Quiet</b><small>.quiet</small></a>
+            <a class="card compact tinted quiet" href="#surfaces" style="--color: var(--color-category-15)"><b>Quiet</b><small>.quiet</small></a>
         </div>
-        <small><code>a.card.compact</code> for dense spots such as calendar events; <code>.quiet</code> mutes past items.</small>
+        <small><code>a.card.compact.tinted</code> for dense spots such as calendar events.</small>
         <span class="label">details · folded surface</span>
         <div class="tiles" style="--tile-width: 220px">
             <details>

@@ -110,6 +110,6 @@ input[type=range],
 .badge::before,
 .swatch,
 .alert::after,
-.card.compact::after {
+.card.tinted::after {
     --glow-color: color-mix(in srgb, var(--glow-source, #0000) var(--glow-strength), #0000);
 }

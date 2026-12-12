@@ -27,34 +27,50 @@ a.card {
     }
 }
 
-.card.compact,
-a.card.compact:is(.hover, :hover) {
+.card.compact {
     padding: var(--card-padding) var(--margin-minimal);
-    padding-inline-start: calc(var(--card-edge) + var(--margin-minimal) + 3px);
-    border-color: var(--card-line);
     border-radius: calc(var(--radius-small) - var(--margin-minimal));
+}
+
+.card.compact.tinted {
+    padding-inline-start: calc(var(--card-edge) + var(--margin-minimal) + 3px);
+}
+
+/* a tinted surface lies flat, on its own ground and outline */
+.card.tinted,
+a.card.tinted:is(.hover, :hover),
+.alert {
+    border-color: var(--card-line);
+    background-color: var(--card-ground);
     box-shadow: none;
 }
 
-/* the accent pill of an alert and of a compact card, which lends it its mark as --color */
-:is(.alert, .card.compact)::after {
+.alert {
+    border-radius: var(--radius-small);
+}
+
+/* its accent pill, which takes the mark as --color */
+:is(.card.tinted, .alert)::after {
+    --color: var(--card-mark);
     --glow-source: var(--color);
     content: "";
     position: absolute;
+    inset-block: var(--margin-tight);
+    inset-inline-start: var(--margin-minimal);
+    width: 4px;
     pointer-events: none;
     border-radius: var(--pill);
     background: var(--gloss), var(--color);
     box-shadow: 0 0 var(--glow-radius) var(--glow-color);
 }
 
-.card.compact::after {
-    --color: var(--card-mark);
+.card.compact.tinted::after {
     inset-block: var(--margin-minimal);
     inset-inline-start: 3px;
     width: var(--card-edge);
 }
 
-.card.compact.quiet::after {
+.card.tinted.quiet::after {
     background: var(--card-mark);
     box-shadow: none;
 }
@@ -66,19 +82,6 @@ dialog {
 dialog::backdrop {
     background-color: color-mix(in srgb, var(--mtt-color-body) var(--glow-strength), #0000);
     backdrop-filter: blur(6px) var(--disabled-filter);
-}
-
-.alert {
-    border-color: color-mix(in srgb, var(--color) calc(var(--glow-strength) / 2), var(--background));
-    border-radius: var(--radius-small);
-    background-color: var(--background);
-    box-shadow: none;
-}
-
-.alert::after {
-    inset-block: var(--margin-tight);
-    inset-inline-start: var(--margin-minimal);
-    width: 4px;
 }
 
 .app > aside {

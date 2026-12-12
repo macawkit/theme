@@ -210,29 +210,33 @@ details:is(.card, .stack) {
 }
 
 .card.compact {
-    --card-wash: 16%;
-    --card-ground: color-mix(in srgb, var(--color) var(--card-wash), var(--mtt-color-panel));
-    --card-line: color-mix(in srgb, var(--color) calc(var(--glow-strength) / 2), var(--card-ground));
-    --card-mark: var(--color);
     --card-edge: 4px;
     --card-padding: calc(var(--margin-minimal) / 2);
-    --mtt-color-text-muted: var(--mtt-color-text);
     gap: 0;
-    background-color: var(--card-ground);
 }
 
 .card.compact.row {
     column-gap: var(--margin-minimal);
 }
 
-.card.compact.quiet {
+/* a tinted surface takes --color: washed into its ground, half lit along its outline, whole in the mark at its edge */
+.card.tinted,
+.alert {
+    --card-wash: 16%;
+    --card-ground: color-mix(in srgb, var(--color) var(--card-wash), var(--mtt-color-panel));
+    --card-line: color-mix(in srgb, var(--color) calc(var(--glow-strength) / 2), var(--card-ground));
+    --card-mark: var(--color);
+    --mtt-color-text-muted: var(--mtt-color-text);
+}
+
+.card.tinted.quiet {
     --card-wash: 5%;
     --card-line: var(--mtt-color-line-dimmed);
     --card-mark: color-mix(in srgb, var(--color) var(--glow-strength), var(--card-ground));
     --mtt-color-text-muted: inherit;
 }
 
-a.card.compact {
+a.card.tinted {
     transition:
         background-color var(--transition),
         border-color var(--transition),
@@ -248,8 +252,9 @@ a.card.compact {
     }
 }
 
+/* a tinted surface on its tone's own ground, laid out as an icon, the text and an action */
 .alert {
-    --mtt-color-text-muted: var(--mtt-color-text);
+    --card-ground: var(--background);
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;

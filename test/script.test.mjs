@@ -2197,7 +2197,7 @@ test('Charts: the table in a .chart is drawn as bars, lines and areas', () => {
 test('Calendar: a .calendar is drawn as a month of whole weeks, with its dated items on their days', t => {
     t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-11T12:00Z') });
     document.body.replaceChildren();
-    const item = (datetime, name) => el('a', { class: 'card compact' }, [...datetime ? [el('time', { datetime }, [datetime])] : [], el('b', {}, [name])]);
+    const item = (datetime, name) => el('a', { class: 'card compact tinted' }, [...datetime ? [el('time', { datetime }, [datetime])] : [], el('b', {}, [name])]);
     const calendar = el('div', { class: 'calendar', 'data-month': '2026-12', 'data-locale': 'en-GB', lang: 'en' },
         [item('2026-12-09', 'Release'), item('2026-12-09T14:00', 'Retro'), item('2026-11-30', 'Kickoff'), item('2027-02-01', 'Later'), item('', 'Undated')]);
     document.body.append(calendar);

@@ -140,7 +140,7 @@ input:is([type=checkbox], [type=radio], [type=range]) {
 }
 
 /* a border image hides the real border, so redraw it */
-:is(:is(button, .button, input).alt, nav.pages a[rel], .panel, .card:not(.compact), [role=listbox]:not(:has([role=option].focus))):is(:focus-visible, .focus, :has(> input:focus-visible)) {
+:is(:is(button, .button, input).alt, nav.pages a[rel], .panel, .card:not(.tinted), [role=listbox]:not(:has([role=option].focus))):is(:focus-visible, .focus, :has(> input:focus-visible)) {
     box-shadow: inset 0 0 0 1px var(--edge-color, var(--mtt-color-line));
 }
 
