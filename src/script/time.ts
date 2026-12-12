@@ -2,7 +2,7 @@
 // the locale's clock, of 12 hours or 24, and picks it on wheels, one for each part of the time. An extra: the minimal
 // builds leave it out.
 import { make, on, isDisabled } from './core.ts';
-import { langOf, localeOf } from './locale.ts';
+import { langOf, localeOf, wallClock } from './locale.ts';
 import { utc } from './calendar.ts';
 import { pickerField, live, show, commit, type Picker } from './field.ts';
 
@@ -84,8 +84,8 @@ function wheelsOf ({ field, native }: Picker) {
     const value = stamp(native.value);
     // text the field wrote may say less than the value it stands for
     const held = stamp(field.value === field.defaultValue ? native.value : typed(field.value, native) ?? native.value);
-    const now = new Date();
-    const at = isNaN(held) ? near(0, DAY - 1, (now.getHours() * 60 + now.getMinutes()) * MINUTE) || 0 : held;
+    // the wall clock's time of day, to the minute
+    const at = isNaN(held) ? near(0, DAY - 1, wallClock(native).getTime() % DAY) || 0 : held;
     const write = writer(native, at);
     const parts = write(at);
     // how long a value of each part lasts, and how many it has

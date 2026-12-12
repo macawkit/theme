@@ -94,6 +94,8 @@ for (const name of ['chromium', 'firefox'])
         const page = await launch(name);
         t.after(() => page.close());
         await page.preload(watch);
+        // today is the 11th of the month shown, whenever and wherever the tests run (data-time-zone)
+        await page.preload(`Date.now = () => Date.parse('2026-12-11T12:00Z')`);
         await page.open(url);
         const run = expression => page.eval(`(() => { ${expression}; return 0; })()`);
         await run(`window.field = due.previousElementSibling; window.seen = []; for (const type of ['input', 'change']) due.addEventListener(type, () => seen.push(type))`);
@@ -122,12 +124,39 @@ for (const name of ['chromium', 'firefox'])
         await t.test('with no room for seven columns, the days that hold items stack as an agenda', async () => {
             await run(`month.style.width = '400px'`);
             const { month, head, cells, shown, weekday, item, overflows } = await page.eval(MONTH);
-            // the day of a neighbouring month goes with the empty ones
-            assert.deepEqual([head, shown, weekday, overflows], [false, ['2026-12-09', '2026-12-19'], true, false]);
+            // the day of a neighbouring month goes with the empty ones, but today stays though it is free
+            assert.deepEqual([head, shown, weekday, overflows], [false, ['2026-12-09', '2026-12-11', '2026-12-19'], true, false]);
             for (const cell of cells.filter(cell => cell.width))
                 near(cell.width, month.width, 'a day takes the whole width');
             assert.ok(item.right <= month.right && item.width > 250, 'an item takes the room beside its day');
+
+            // a free today says nothing, or data-empty in muted text where an item would stand
+            const FREE = `(() => {
+                const cell = month.querySelector('td[aria-current=date]');
+                const time = cell.querySelector('time');
+                const after = getComputedStyle(time, '::after');
+                const box = element => element.getBoundingClientRect().toJSON();
+                return { content: after.content, color: after.color, bar: getComputedStyle(cell, '::after').content, tile: getComputedStyle(cell, '::before').content,
+                    cell: box(cell) };
+            })()`;
+            const bare = await page.eval(FREE);
+            assert.equal(bare.content, 'none');
+            await run(`month.dataset.empty = 'Nothing planned'; mtt.refresh(month)`);
+            const free = await page.eval(FREE);
+            // the geometry's mark of today is the cell's own still
+            assert.deepEqual([free.content, free.bar, free.tile], ['"Nothing planned"', bare.bar, bare.tile]);
+            assert.notEqual(free.color, await page.eval(`getComputedStyle(month).color`), 'the line is muted');
+            near(free.cell.height, bare.cell.height, 'the line takes no room of its own');
+            // the month says it no more while today stands in it, but says it once where no day stands
+            const NONE = `getComputedStyle(month, '::after').content`;
+            assert.equal(await page.eval(NONE), 'none');
+            await run(`month.dataset.month = '2027-03'; mtt.refresh(month)`);
+            assert.deepEqual([await page.eval(`[...month.querySelectorAll('td')].filter(cell => cell.checkVisibility()).length`), await page.eval(NONE)], [0, '"Nothing planned"']);
+            await run(`month.dataset.month = '2026-12'; mtt.refresh(month)`);
+            // but neither in a grid of seven columns
             await run(`month.style.width = '700px'`);
+            assert.deepEqual([(await page.eval(FREE)).content, await page.eval(NONE)], ['none', 'none']);
+            await run(`delete month.dataset.empty; mtt.refresh(month)`);
             assert.equal((await page.eval(MONTH)).shown.length, 35);
         });
 
@@ -145,7 +174,7 @@ for (const name of ['chromium', 'firefox'])
         await t.test('a day holds three items, or two and a button to the rest, and every week is as tall', async () => {
             const { full, even, made, more, rows } = await page.eval(BUSY);
             assert.deepEqual([full, even, made], [{ shown: 'One Two', cell: 'One Two', rest: 'Three Four Five' }, { shown: 'Six Seven Eight', cell: 'Six Seven Eight', rest: '' }, [1, 1, 1]]);
-            assert.deepEqual([more.text, more.class, more.seen], ['See 3 more', 'alt small', true]);
+            assert.deepEqual([more.text, more.class, more.seen], ['+3', 'alt small', true]);
             near(more.box.width, more.day.width - 20, 'the button takes a line of its day', 2);
             assert.deepEqual(rows, Array(5).fill(rows[0]));
 
@@ -229,7 +258,7 @@ for (const name of ['chromium', 'firefox'])
             // an item added or taken away moves only what it must
             await run(`busy.querySelector('td > a.card').remove(); mtt.refresh(busy)`);
             const fewer = await page.eval(BUSY);
-            assert.deepEqual([fewer.full, fewer.more.text], [{ shown: 'Two Three', cell: 'Two Three', rest: 'Four Five' }, 'See 2 more']);
+            assert.deepEqual([fewer.full, fewer.more.text], [{ shown: 'Two Three', cell: 'Two Three', rest: 'Four Five' }, '+2']);
             await run(`busy.querySelector('td > [popover] > a.card').remove(); mtt.refresh(busy)`);
             const three = await page.eval(BUSY);
             assert.deepEqual([three.full, three.made], [{ shown: 'Two Three Five', cell: 'Two Three Five', rest: '' }, [1, 0, 0]]);

@@ -42,7 +42,7 @@ function within ({ native }: Picker, day: string) {
     return at < dateOf(min) ? min : at > dateOf(max) ? max : day;
 }
 
-const monthOf = ({ calendar }: Picker) => calendar.dataset.month ?? today().slice(0, 7);
+const monthOf = ({ calendar, native }: Picker) => calendar.dataset.month ?? today(native).slice(0, 7);
 
 pickerField('date', {
     icon: 'i-calendar',
@@ -70,7 +70,7 @@ pickerField('date', {
     // the browser writes min or max into its message its own way
     bound: /\d+(\D{1,2}\d+){2}/,
     // the day typed, else the value, else today
-    home: date => within(date, typed(date.field.value, date.native) ?? (date.native.value || today())),
+    home: date => within(date, typed(date.field.value, date.native) ?? (date.native.value || today(date.native))),
     // a day's month, else the month shown: the chosen day and the days min and max leave out
     draw (date, at) {
         const { native, calendar } = date;

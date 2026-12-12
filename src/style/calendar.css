@@ -116,8 +116,8 @@
     }
 }
 
-/* the agenda: where seven columns have no room, the days that hold items stack as a list and the rest go; not the
-   picker, which answers to whatever container its field is in */
+/* the agenda: where seven columns have no room, the days that hold items stack as a list and the rest go, but today,
+   which stays to show where it is; not the picker, which answers to whatever container its field is in */
 @container (width < 600px) {
     .calendar:not([popover]) > table.grid {
         &,
@@ -130,7 +130,7 @@
         }
 
         thead,
-        td:is([data-mtt-other], :not(:has(> :not(time)))) {
+        td:is([data-mtt-other], :not([aria-current], :has(> :not(time)))) {
             display: none;
         }
 
@@ -190,6 +190,29 @@
         td > [popover] > * > * {
             white-space: normal;
         }
+
+        /* a free today says so in the calendar's data-empty, as a listbox says it has nothing: the script hands it to the
+           day's <time>, since each geometry marks the cell with its own pseudo-elements and makes it the place of this
+           one; it stands where an item would */
+        td > time[data-empty]:only-child::after {
+            content: attr(data-empty);
+            position: absolute;
+            inset-block-start: var(--margin-tight);
+            inset-inline: calc(var(--margin-tight) + var(--rail)) var(--margin-tight);
+            overflow: hidden;
+            font-weight: normal;
+            color: var(--mtt-color-text-muted);
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    }
+
+    /* and an agenda of no days says it once, under the month: where it shows no day of the month holding items, nor
+       today */
+    .calendar[data-empty]:not([popover], :has(> table td:not([data-mtt-other]):is([aria-current], :has(> :not(time)))))::after {
+        content: attr(data-empty);
+        display: block;
+        color: var(--mtt-color-text-muted);
     }
 }
 

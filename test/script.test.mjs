@@ -2250,6 +2250,27 @@ test('Calendar: a .calendar is drawn as a month of whole weeks, with its dated i
     assert.equal(month().cell('2026-12-09'), drawn.cell('2026-12-09'));
     assert.deepEqual(held(drawn.cell('2026-12-11')), ['time', 'Review']);
 
+    // today is the day in the nearest data-time-zone, else in the device's; a name Intl does not take counts as none
+    const current = () => month().cells.filter(cell => cell.getAttribute('aria-current') === 'date').map(cell => cell.children[0].dateTime);
+    document.body.setAttribute('data-time-zone', 'Pacific/Kiritimati');
+    globalThis.mtt.refresh(calendar);
+    assert.deepEqual(current(), ['2026-12-12']);
+    document.body.setAttribute('data-time-zone', 'Mars/Olympus');
+    globalThis.mtt.refresh(calendar);
+    assert.deepEqual(current(), ['2026-12-11']);
+    document.body.removeAttribute('data-time-zone');
+
+    // today, and only today, says the calendar's data-empty in its <time>, for an agenda that keeps it when it is free
+    const saying = () => month().cells.map(cell => cell.children[0]).filter(time => time.hasAttribute('data-empty')).map(time => [time.dateTime, time.getAttribute('data-empty')]);
+    globalThis.mtt.refresh(calendar);
+    assert.deepEqual(saying(), []);
+    calendar.setAttribute('data-empty', 'Nothing planned');
+    globalThis.mtt.refresh(calendar);
+    assert.deepEqual(saying(), [['2026-12-11', 'Nothing planned']]);
+    calendar.removeAttribute('data-empty');
+    globalThis.mtt.refresh(calendar);
+    assert.deepEqual(saying(), []);
+
     // the week starts where data-locale starts it, and the words are lang's
     const starts = (locale, lang = 'en') => {
         calendar.setAttribute('data-locale', locale);
@@ -2262,6 +2283,23 @@ test('Calendar: a .calendar is drawn as a month of whole weeks, with its dated i
     assert.deepEqual(starts('en-US', 'de'), ['So', '2026-11-29']);
     // a redrawn month keeps its items
     assert.deepEqual(held(month().cell('2026-12-09')), ['time', 'Release', 'Retro']);
+    // where the browser has no getWeekInfo(), the weekInfo getter tells, and an fw in the tag is read without either
+    const own = Object.getOwnPropertyDescriptor(Intl.Locale.prototype, 'getWeekInfo');
+    delete Intl.Locale.prototype.getWeekInfo;
+    try {
+        Object.defineProperty(Intl.Locale.prototype, 'weekInfo', { configurable: true, get: () => ({ firstDay: 3 }) });
+        assert.deepEqual(starts('en-GB'), ['Wed', '2026-11-25']);
+        assert.deepEqual(starts('en-US-u-fw-mon'), ['Mon', '2026-11-30']);
+        delete Intl.Locale.prototype.weekInfo;
+        assert.deepEqual(starts('en-US'), ['Mon', '2026-11-30']);
+        assert.deepEqual(starts('en-GB-u-ca-gregory-fw-sun'), ['Sun', '2026-11-29']);
+        assert.deepEqual(starts('en-GB-u-fw-wed'), ['Wed', '2026-11-25']);
+        // fw in private use is no week's start
+        assert.deepEqual(starts('en-GB-x-fw-sun'), ['Mon', '2026-11-30']);
+    } finally {
+        delete Intl.Locale.prototype.weekInfo;
+        Object.defineProperty(Intl.Locale.prototype, 'getWeekInfo', own);
+    }
     // a tag Intl does not take counts as none: the browser's own
     assert.equal(starts('en_GB', 'no such')[1].length, 10);
 
@@ -2313,7 +2351,7 @@ test('Calendar: a day is a link with data-day-href, and holds data-items items b
     assert.deepEqual(held('2026-12-09'), [['time', 'One', 'Two', 'button', 'div'], ['header', 'Three', 'Four', 'Five']]);
     const [more, rest] = cell('2026-12-09').children.slice(-2);
     assert.deepEqual([more.className, more.type, more.textContent, more.getAttribute('aria-description'), more.popoverTargetElement === rest, rest.popover, rest.children[0].textContent],
-        ['alt small', 'button', 'See 3 more', 'Wednesday, December 9, 2026', true, 'auto', 'Wednesday, December 9, 2026']);
+        ['alt small', 'button', '+3', 'Wednesday, December 9, 2026', true, 'auto', 'Wednesday, December 9, 2026']);
 
     // a refresh moves nothing, and a new item joins the rest
     const before = cell('2026-12-09').children.slice();
@@ -2811,6 +2849,15 @@ test('Time field: input[type=time][data-dropdown] gets a text field and a picker
     // a wheel turned while its picker is closing gives nothing
     turn('hour', '09');
     assert.equal(native.value, '13:15');
+    // now is the time in the nearest data-time-zone, with its daylight saving: Berlin keeps winter time in December
+    fire(clear, 'click');
+    wrap.setAttribute('data-time-zone', 'Europe/Berlin');
+    key('ArrowDown');
+    assert.deepEqual([cursor(), stands()], ['14', '14 15']);
+    key('Escape');
+    wrap.removeAttribute('data-time-zone');
+    native.value = '13:15';
+    globalThis.mtt.refresh(wrap);
 
     // text the field wrote itself is not read back: a value that says more than its text is kept, and nothing is reported
     set('en-GB', { value: '14:30:00' });

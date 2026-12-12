@@ -2,13 +2,14 @@
 // written in it; in a popover, the picker of a date field (date.ts). An extra: the minimal builds leave them out.
 import { upgrade, make, numberAttr } from './core.ts';
 import { anchors } from './guard.ts';
-import { langOf, localeOf } from './locale.ts';
+import { langOf, localeOf, wallClock } from './locale.ts';
 
 declare global {
     namespace Intl {
-        // week data, which TypeScript's Intl types don't know yet
+        // week data, which TypeScript's Intl types don't know yet: Safari before 18.4 has it as a getter
         interface Locale {
             getWeekInfo?: () => { firstDay: number };
+            weekInfo?: { firstDay: number };
         }
     }
 }
@@ -18,7 +19,8 @@ export const utc = { timeZone: 'UTC', calendar: 'gregory' } as const;
 export const dateOf = (day: string) => new Date(`${day}T00:00Z`);
 // less its time, whatever the length of its year
 export const dayOf = (date: Date) => date.toISOString().slice(0, -14);
-export const today = () => dayOf(new Date(Date.now() - new Date().getTimezoneOffset() * 60_000));
+// today where the user is (locale.ts)
+export const today = (element: Element) => dayOf(wallClock(element));
 
 // a day moved by months, held to the end of a shorter one, then by days
 export function shift (day: string, days: number, months = 0) {
@@ -31,9 +33,17 @@ export function shift (day: string, days: number, months = 0) {
     return dayOf(date);
 }
 
-// how far into its week a day is, the week starting where the locale starts it: on Monday where the browser can't tell
+// the days as a tag's fw names them, from Sunday as getUTCDay() counts
+const weekdays = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+
+// How far into its week a day is, the week starting where the locale starts it: on the day its tag names (fw), which
+// any browser reads so, else on the browser's day for it, else on Monday where the browser can't tell.
 export function weekday (day: string, locale: string) {
-    return (dateOf(day).getUTCDay() - (new Intl.Locale(locale).getWeekInfo?.().firstDay ?? 1) + 7) % 7;
+    // the u extension's keywords, before any private use (x)
+    const named = weekdays.indexOf(/-u-(?:\w+-)*?fw-(\w+)/.exec(locale.split('-x-')[0])?.[1] ?? '');
+    const intl = new Intl.Locale(locale);
+    const first = named < 0 ? (intl.getWeekInfo?.() ?? intl.weekInfo)?.firstDay ?? 1 : named;
+    return (dateOf(day).getUTCDay() - first + 7) % 7;
 }
 
 // what each table was last drawn as
@@ -53,7 +63,8 @@ export function draw (calendar: HTMLElement, field: Element = calendar) {
     const { month = '' } = calendar.dataset;
     // a picker's days are picked, never followed
     const href = picker ? '' : calendar.dataset.dayHref ?? '';
-    const first = `${/^\d{4}-(0[1-9]|1[0-2])$/.test(month) ? month : today().slice(0, 7)}-01`;
+    const now = today(field);
+    const first = `${/^\d{4}-(0[1-9]|1[0-2])$/.test(month) ? month : now.slice(0, 7)}-01`;
     const lang = langOf(field);
     const lead = weekday(first, localeOf(field));
     const from = shift(first, -lead);
@@ -71,7 +82,6 @@ export function draw (calendar: HTMLElement, field: Element = calendar) {
             calendar.prepend(table);
     }
 
-    const now = today();
     const key = [first, lang, from, weeks, now, href].join();
     const name = (options: Intl.DateTimeFormatOptions) => {
         const format = new Intl.DateTimeFormat(lang, { ...utc, ...options });
@@ -87,7 +97,7 @@ export function draw (calendar: HTMLElement, field: Element = calendar) {
     };
     // named by what it shows, so that a spoken name finds it, and described by the day in full, which the number alone
     // doesn't say
-    const described = (element: Element, day: string) => {
+    const described = <E extends Element>(element: E, day: string) => {
         element.setAttribute('aria-description', date(day));
         return element;
     };
@@ -130,6 +140,14 @@ export function draw (calendar: HTMLElement, field: Element = calendar) {
     if (picker)
         return cells;
 
+    // today stays in an agenda when it is free, its <time> saying the calendar's data-empty (calendar.css)
+    const { empty } = calendar.dataset;
+    const mark = cells.get(now)?.querySelector(':scope > time');
+    if (empty)
+        mark?.setAttribute('data-empty', empty);
+    else
+        mark?.removeAttribute('data-empty');
+
     // a day with more items than data-items shows one fewer, then the button of a popover that holds the rest under the
     // day's name; where a day changed, only the items that are out of place move
     const most = calendar.dataset.items === 'all' ? Infinity : Math.max(Math.floor(numberAttr(calendar, 'data-items', 3)), 1);
@@ -139,7 +157,7 @@ export function draw (calendar: HTMLElement, field: Element = calendar) {
         const shown = all.length > most ? most - 1 : all.length;
         let panel = cell.querySelector<HTMLElement>(rest);
         if (!panel && shown < all.length) {
-            const button = described(make('button', 'alt small'), day) as HTMLButtonElement;
+            const button = described(make('button', 'alt small'), day);
             button.type = 'button';
             button.toggleAttribute('data-mtt-more', true);
             panel = make('div', '', make('header', '', make('strong', '', href ? link(day, date(day)) : date(day))));
@@ -151,7 +169,7 @@ export function draw (calendar: HTMLElement, field: Element = calendar) {
         button?.before(...all.slice(0, shown).filter(item => item.parentElement === panel));
         panel?.firstElementChild?.after(...all.slice(shown).filter(item => item.parentElement === cell));
         if (button && shown < all.length)
-            button.textContent = (calendar.dataset.more || 'See {n} more').replaceAll('{n}', count.format(all.length - shown));
+            button.textContent = (calendar.dataset.more || '+{n}').replaceAll('{n}', count.format(all.length - shown));
         else {
             button?.remove();
             panel?.remove();

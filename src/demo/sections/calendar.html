@@ -8,7 +8,7 @@
         </nav>
     </header>
     <div class="stack">
-        <div class="calendar stack tight" data-month="2026-12" data-day-href="#day-{date}">
+        <div class="calendar stack tight" data-month="2026-12" data-day-href="#day-{date}" data-empty="Nothing planned">
             <a class="card compact tinted category-7" href="#calendar"><time datetime="2026-11-30">30 Nov</time><b>Kickoff</b></a>
             <a class="card compact tinted category-9 quiet" href="#calendar"><time datetime="2026-12-02">2 Dec</time><b>Audit</b></a>
             <a class="card compact tinted category-5" href="#calendar"><time datetime="2026-12-09">9 Dec</time><b>Release</b></a>
@@ -24,6 +24,6 @@
             <a class="card compact tinted category-12" href="#calendar"><time datetime="2026-12-24T18:00">18:00</time><b>Dinner</b></a>
             <a class="card compact tinted category-2" href="#calendar"><time datetime="2026-12-31">31 Dec</time><b>Year end</b></a>
         </div>
-        <small>The page writes only the dated items, each with a <code>time[datetime]</code>; the script draws the month named by <code>data-month</code> and puts each on its day. <code>data-day-href</code> makes each day a link. The weeks are as tall as each other: a day holds three items, or as many as <code>data-items</code> says, and a fuller one shows a button to the rest. Narrower than 600px, the days that hold items stack as an agenda, each in full. The week starts where <code>data-locale</code> or, without it, the browser starts it; the links to other months are the page's own.</small>
+        <small>The page writes only the dated items, each with a <code>time[datetime]</code>; the script draws the month named by <code>data-month</code> and puts each on its day. <code>data-day-href</code> makes each day a link. The weeks are as tall as each other: a day holds three items, or as many as <code>data-items</code> says, and a fuller one shows a button to the rest. Narrower than 600px, the days that hold items stack as an agenda, each in full, and so does today, with <code>data-empty</code> beside it when it holds nothing. Today is the day in <code>data-time-zone</code> or, without it, in the device's zone. The week starts where <code>data-locale</code> or, without it, the browser starts it; the links to other months are the page's own.</small>
     </div>
 </section>
