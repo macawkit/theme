@@ -2,6 +2,7 @@
 menu[popover],
 .swatches[popover],
 .calendar[popover],
+.calendar td > [popover],
 [popover=hint] {
     background-color: var(--mtt-color-body);
     /* longhands keep the focus border-image */

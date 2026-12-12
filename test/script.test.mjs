@@ -96,7 +96,11 @@ function matchSingleSelector (el, raw, scope = null) {
         let cur = el;
         for (let i = parts.length - 2; i >= 0; i--) {
             const { sel: partSel, comb } = parts[i];
-            if (comb === '>') {
+            if (comb === '+') {
+                cur = cur.previousElementSibling;
+                if (!(cur instanceof FakeElement) || !matchCompound(cur, partSel, scope))
+                    return false;
+            } else if (comb === '>') {
                 cur = cur.parentNode;
                 if (!(cur instanceof FakeElement) || !matchCompound(cur, partSel, scope))
                     return false;
@@ -162,9 +166,9 @@ function splitCombinators (sel) {
         else if (ch === '[') depthB++;
         else if (ch === ']') depthB--;
         if (depthP === 0 && depthB === 0) {
-            if (ch === '>') {
-                if (buf.trim()) tokens.push({ sel: buf.trim(), comb: '>' });
-                else if (tokens.length) tokens[tokens.length - 1].comb = '>';
+            if (ch === '>' || ch === '+') {
+                if (buf.trim()) tokens.push({ sel: buf.trim(), comb: ch });
+                else if (tokens.length) tokens[tokens.length - 1].comb = ch;
                 buf = '';
                 continue;
             }
@@ -351,8 +355,16 @@ class FakeElement {
     set id (v) { this.setAttribute('id', v); }
     get className () { return this.getAttribute('class') ?? ''; }
     set className (v) { this.setAttribute('class', v); }
+    get previousElementSibling () {
+        const sibs = this.parentNode?.children ?? [];
+        return sibs[sibs.indexOf(this) - 1] ?? null;
+    }
+    get firstElementChild () { return this.children[0] ?? null; }
     get popover () { return this.getAttribute('popover'); }
     set popover (v) { this.setAttribute('popover', v); }
+    // as a browser reflects it
+    get popoverTargetElement () { return this._popoverTarget ?? null; }
+    set popoverTargetElement (v) { this._popoverTarget = v; this.setAttribute('popovertarget', ''); }
     get dateTime () { return this.getAttribute('datetime') ?? ''; }
     set dateTime (v) { this.setAttribute('datetime', v); }
     // of a control: the label around it and those that name it
@@ -2278,6 +2290,81 @@ test('Calendar: a .calendar is drawn as a month of whole weeks, with its dated i
         globalThis.mtt.refresh();
         assert.equal(month().table.getAttribute('aria-label'), 'December 2026');
     }
+});
+
+test('Calendar: a day is a link with data-day-href, and holds data-items items before a popover of the rest', t => {
+    t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-11T12:00Z') });
+    document.body.replaceChildren();
+    const item = (datetime, name) => el('a', { class: 'card compact tinted' }, [el('time', { datetime }, [datetime]), el('b', {}, [name])]);
+    const names = ['One', 'Two', 'Three', 'Four', 'Five'];
+    const calendar = el('div', { class: 'calendar', 'data-month': '2026-12', 'data-locale': 'en-GB', lang: 'en' },
+        [...names.map(name => item('2026-12-09', name)), ...names.slice(0, 3).map(name => item('2026-12-10', name))]);
+    document.body.append(calendar);
+    globalThis.mtt.refresh();
+
+    const cell = day => calendar.querySelectorAll('td').find(cell => cell.children[0].dateTime === day);
+    const name = child => child.tagName === 'A' ? child.children[1].textContent : child.tagName.toLowerCase();
+    // what a day shows, and what its popover holds
+    const held = day => [cell(day).children.map(name), cell(day).children.find(child => child.popover)?.children.map(name)];
+
+    // no day is a link without data-day-href; a day of three shows them, and a fuller one two, a button and the rest
+    assert.equal(calendar.querySelector('td a:not(.card)'), null);
+    assert.deepEqual(held('2026-12-10'), [['time', 'One', 'Two', 'Three'], undefined]);
+    assert.deepEqual(held('2026-12-09'), [['time', 'One', 'Two', 'button', 'div'], ['header', 'Three', 'Four', 'Five']]);
+    const [more, rest] = cell('2026-12-09').children.slice(-2);
+    assert.deepEqual([more.className, more.type, more.textContent, more.getAttribute('aria-description'), more.popoverTargetElement === rest, rest.popover, rest.children[0].textContent],
+        ['alt small', 'button', 'See 3 more', 'Wednesday, December 9, 2026', true, 'auto', 'Wednesday, December 9, 2026']);
+
+    // a refresh moves nothing, and a new item joins the rest
+    const before = cell('2026-12-09').children.slice();
+    globalThis.mtt.refresh();
+    assert.deepEqual(cell('2026-12-09').children, before);
+    calendar.append(item('2026-12-09', 'Six'));
+    calendar.dataset.more = 'Ещё {n}';
+    globalThis.mtt.refresh(calendar);
+    assert.deepEqual(held('2026-12-09'), [['time', 'One', 'Two', 'button', 'div'], ['header', 'Three', 'Four', 'Five', 'Six']]);
+    assert.deepEqual([cell('2026-12-09').children.at(-1), more.textContent], [rest, 'Ещё 4']);
+
+    // data-items sets how many, either way, and "all" lifts the limit
+    const shows = items => {
+        calendar.dataset.items = items;
+        globalThis.mtt.refresh();
+        return ['2026-12-09', '2026-12-10'].map(day => held(day).map(list => list?.slice(1).join(' ')).join(' | '));
+    };
+    assert.deepEqual(shows('2'), ['One button div | Two Three Four Five Six', 'One button div | Two Three']);
+    assert.deepEqual(shows('6'), ['One Two Three Four Five Six | ', 'One Two Three | ']);
+    assert.deepEqual(shows('4'), ['One Two Three button div | Four Five Six', 'One Two Three | ']);
+    assert.deepEqual(shows('all'), ['One Two Three Four Five Six | ', 'One Two Three | ']);
+    assert.deepEqual(shows('2.5'), ['One button div | Two Three Four Five Six', 'One button div | Two Three']);
+    assert.deepEqual(shows('none'), ['One Two button div | Three Four Five Six', 'One Two Three | ']);
+
+    // with data-day-href each day is a link in its <time>, named in full; a redrawn month keeps every item on its day
+    calendar.dataset.dayHref = '/week?date={date}&to={date}';
+    globalThis.mtt.refresh();
+    const time = cell('2026-12-09').children[0];
+    const link = time.children[0];
+    assert.deepEqual([time.dateTime, time.children.length, link.tagName, link.href, link.getAttribute('aria-description'), link.childNodes.map(node => node.textContent)],
+        ['2026-12-09', 1, 'A', '/week?date=2026-12-09&to=2026-12-09', 'Wednesday, December 9, 2026', ['Wed', '9']]);
+    assert.equal(cell('2026-11-30').children[0].children[0].href, '/week?date=2026-11-30&to=2026-11-30');
+    assert.deepEqual(held('2026-12-09'), [['time', 'One', 'Two', 'button', 'div'], ['header', 'Three', 'Four', 'Five', 'Six']]);
+    const head = cell('2026-12-09').children.at(-1).children[0].children[0];
+    assert.deepEqual([head.tagName, head.children[0].href, head.textContent], ['STRONG', '/week?date=2026-12-09&to=2026-12-09', 'Wednesday, December 9, 2026']);
+
+    // an item taken away leaves the rest in their order, and the button goes with the last of them
+    calendar.querySelectorAll('a.card').find(card => name(card) === 'One').remove();
+    assert.deepEqual(shows('5'), ['Two Three Four Five Six | ', 'One Two Three | ']);
+    assert.equal(calendar.querySelectorAll('[popover], [popovertarget]').length, 0);
+
+    // an item that is a page's own popover button is an item like any other, counted and kept
+    const own = el('button', { class: 'card', popovertarget: 'details' }, [el('time', { datetime: '2026-12-10' }, ['10 Dec']), el('b', {}, ['Own'])]);
+    calendar.append(own);
+    // (the test names any element but a link by its tag: the page's button is last in the popover)
+    assert.deepEqual(shows('3').at(-1), 'One Two button div | Three button');
+
+    // another month takes them all out, in the order they were written
+    calendar.dataset.month = '2027-03';
+    globalThis.mtt.refresh();
+    assert.deepEqual(calendar.children.map(name), ['table', 'Two', 'Three', 'Four', 'Five', 'Six', 'One', 'Two', 'Three', 'button']);
 });
 
 test('Date field: input[type=date][data-dropdown] gets a text field and a picker, and stays as the value carrier', t => {

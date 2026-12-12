@@ -285,7 +285,7 @@ Not in the [minimal builds](#minimal-builds). A `.chart` holds a plain `<table>`
 Not in the [minimal builds](#minimal-builds). A `.calendar` holds dated items, and the script draws the month around them. The same month is the picker of a date field, and a time field opens the same popover on wheels of hours and minutes.
 
 ```html
-<div class="calendar" data-month="2026-12">
+<div class="calendar" data-month="2026-12" data-day-href="/day?date={date}">
     <a class="card compact tinted category-5" href="…"><time datetime="2026-12-09">9 Dec</time><b>Release</b></a>
     <a class="card compact tinted category-1" href="…"><time datetime="2026-12-09T14:00">14:00</time><b>Retro</b></a>
 </div>
@@ -295,8 +295,10 @@ Not in the [minimal builds](#minimal-builds). A `.calendar` holds dated items, a
 ```
 
 - **Month view**: `data-month="YYYY-MM"` names the month; without it, it is this month. Each item goes on the day of its first `<time datetime>`. A date-only `<time>` is hidden there, since the cell names the day; one with a time of day stays. Items outside the weeks shown are hidden. The seven columns are equal whatever the days hold, and today is marked.
-  - A `.calendar` narrower than 600px becomes an agenda: the days that hold items, stacked as a list.
-  - Links to other months are yours; a `<header>` written first in the `.calendar` stays above the month. After changing `data-month` or the items, call `mtt.refresh()`.
+  - `data-day-href="/day?date={date}"` makes each day's number a link, `{date}` standing for the day as `YYYY-MM-DD`; it is named by the number it shows and described by the date in full, as is the button to the rest of a full day. Without it the days are plain.
+  - The weeks are as tall as each other, and a day holds three items; this is new after 0.6.0, where each week grew with its days. `data-items="5"` sets another number, and `data-items="all"` brings the growing weeks back. A day with more shows one item fewer and a button, "See 4 more", that opens the rest in a popover headed by the date. `data-more="Ещё {n}"` words the button, `{n}` standing for the count.
+  - A `.calendar` narrower than 600px becomes an agenda: the days that hold items, stacked as a list, each in full.
+  - Links to other months are yours; a `<header>` written first in the `.calendar` stays above the month. After changing `data-month`, another of these attributes or the items, call `mtt.refresh()`.
   - Without the script the items show as written; `class="calendar stack tight"` spaces them.
 - **Date field**: `data-dropdown` on an `<input type="date">` puts a text field before it, with the calendar to pick from. The date input stays, hidden, as the value carrier: `name`, `value`, `min`, `max`, `required`, `disabled`, `readonly` and `form.reset()` work as on any date input, and it fires `input` and `change` when the date changes.
   - The field writes the date in digits, in the locale's order, and reads what is typed the same way, with any separators: `25/12/2026`, `25.12.26`, `25122026`, and `2026-12-25` in every locale. Text that names no date gives way to the last value when the field is left.

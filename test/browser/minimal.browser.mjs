@@ -8,10 +8,10 @@ import { browsers, launch, until, wait, watch } from './driver.mjs';
 const demo = new URL('../../dist/minimal.html', import.meta.url).href;
 
 // the extras' own hooks; the field and button rules a picker or combobox shares with other controls stay, as do the
-// lists that name a date field's calendar among the popovers, and the geometries
+// lists that name a date field's calendar, or the rest of a calendar's full day, among the popovers, and the geometries
 test('minimal.css holds none of the extras\' own rules', () => {
     const css = readFileSync(new URL('../../dist/minimal.css', import.meta.url), 'utf8');
-    assert.deepEqual(css.match(/data-mtt-(chart|tip|lead|value|name|empty|plot|end|other)|\.calendar(?!\)?\[popover\][,)])|data-optimum|anchor-scope|button\.picker\s*[{>&[]|inputmode=|\[data-mtt-clear\][^,)]*\{/g), null);
+    assert.deepEqual(css.match(/data-mtt-(chart|tip|lead|value|name|empty|plot|end|other)|\.calendar(?!\)?\[popover\][,)]| td\)? ?> ?\[popover\][,)])|data-optimum|anchor-scope|button\.picker\s*[{>&[]|inputmode=|\[data-mtt-clear\][^,)]*\{/g), null);
 });
 
 for (const name of ['chromium', 'firefox'])

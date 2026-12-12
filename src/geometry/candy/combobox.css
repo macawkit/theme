@@ -2,6 +2,7 @@
 menu[popover],
 .swatches[popover],
 .calendar[popover],
+.calendar td > [popover],
 [popover=hint] {
     font-weight: 500;
     background-color: var(--mtt-color-panel);

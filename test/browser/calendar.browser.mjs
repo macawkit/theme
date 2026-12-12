@@ -12,7 +12,7 @@ const MONTH = `(() => {
     const cells = [...month.querySelectorAll('td')];
     return {
         month: box(month),
-        head: month.querySelector('thead').checkVisibility(),
+        head: month.querySelector('th').checkVisibility(),
         cells: cells.map(box),
         shown: cells.filter(cell => cell.checkVisibility()).map(cell => cell.querySelector('time').dateTime),
         weekday: month.querySelector('td:has(#release) > time > small').checkVisibility(),
@@ -21,6 +21,30 @@ const MONTH = `(() => {
         item: box(release),
         day: box(release.parentElement),
         overflows: month.scrollWidth > month.clientWidth
+    };
+})()`;
+// the busy month: what each of two days shows and what waits in its popover, the button to it, and the rows' heights
+const BUSY = `(() => {
+    const box = element => element.getBoundingClientRect().toJSON();
+    const name = item => item.querySelector('b').textContent;
+    const day = date => {
+        const cell = busy.querySelector('td:has(> time[datetime="' + date + '"])');
+        return {
+            shown: [...cell.querySelectorAll('a.card')].filter(item => item.checkVisibility()).map(name).join(' '),
+            cell: [...cell.querySelectorAll(':scope > a.card')].map(name).join(' '),
+            rest: [...cell.querySelectorAll(':scope > [popover] > a.card')].map(name).join(' ')
+        };
+    };
+    const more = busy.querySelector('td > button');
+    const rest = busy.querySelector('td > [popover]');
+    return {
+        full: day('2026-12-09'),
+        even: day('2026-12-10'),
+        made: [busy.querySelectorAll('table').length, busy.querySelectorAll('td > button').length, busy.querySelectorAll('td > [popover]').length],
+        more: more && { text: more.textContent, class: more.className, seen: more.checkVisibility(), box: box(more), day: box(more.parentElement), focused: document.activeElement === more },
+        rest: rest && { open: rest.matches(':popover-open'), box: box(rest), head: rest.querySelector('header').textContent, href: rest.querySelector('header a')?.getAttribute('href') ?? null },
+        rows: [...busy.querySelectorAll('tbody tr')].map(row => Math.round(box(row.cells[0]).height)),
+        links: [...busy.querySelectorAll('td > time > a')].map(link => [link.getAttribute('href'), link.getAttribute('aria-description'), link.parentElement.dateTime])
     };
 })()`;
 const PICKER = `(() => {
@@ -105,6 +129,111 @@ for (const name of ['chromium', 'firefox'])
             assert.ok(item.right <= month.right && item.width > 250, 'an item takes the room beside its day');
             await run(`month.style.width = '700px'`);
             assert.equal((await page.eval(MONTH)).shown.length, 35);
+        });
+
+        await t.test('a day is plain without data-day-href, and with it a link named in full', async () => {
+            assert.equal(await page.eval(`month.querySelectorAll('td > time a, td > button, td > [popover]').length`), 0);
+            const { links } = await page.eval(BUSY);
+            assert.equal(links.length, 35);
+            // a day of a neighbouring month is one too
+            assert.deepEqual([links[0], links[9]], [['/week?date=2026-11-30', 'Monday, November 30, 2026', '2026-11-30'], ['/week?date=2026-12-09', 'Wednesday, December 9, 2026', '2026-12-09']]);
+            assert.deepEqual(await page.eval(`[...busy.querySelectorAll('td > time')].map(time => time.textContent).slice(0, 3)`), ['Mon30', 'Tue1', 'Wed2']);
+            // the picker's days never are
+            assert.equal(await page.eval(`document.querySelectorAll('.calendar[popover] a').length`), 0);
+        });
+
+        await t.test('a day holds three items, or two and a button to the rest, and every week is as tall', async () => {
+            const { full, even, made, more, rows } = await page.eval(BUSY);
+            assert.deepEqual([full, even, made], [{ shown: 'One Two', cell: 'One Two', rest: 'Three Four Five' }, { shown: 'Six Seven Eight', cell: 'Six Seven Eight', rest: '' }, [1, 1, 1]]);
+            assert.deepEqual([more.text, more.class, more.seen], ['See 3 more', 'alt small', true]);
+            near(more.box.width, more.day.width - 20, 'the button takes a line of its day', 2);
+            assert.deepEqual(rows, Array(5).fill(rows[0]));
+
+            // data-more words the button, data-items sets how many a day holds, and "all" lets the weeks grow
+            await run(`busy.dataset.more = 'Ещё {n}'; busy.dataset.items = '4'; mtt.refresh(busy)`);
+            const four = await page.eval(BUSY);
+            assert.deepEqual([four.full, four.more.text, four.made, four.rows], [{ shown: 'One Two Three', cell: 'One Two Three', rest: 'Four Five' }, 'Ещё 2', [1, 1, 1], Array(5).fill(four.rows[0])]);
+            await run(`delete busy.dataset.more; busy.dataset.items = 'all'; mtt.refresh(busy)`);
+            const all = await page.eval(BUSY);
+            assert.deepEqual([all.full, all.made], [{ shown: 'One Two Three Four Five', cell: 'One Two Three Four Five', rest: '' }, [1, 0, 0]]);
+            assert.ok(all.rows[1] > all.rows[0] + 50 && all.rows[0] === all.rows[4], `only the full week grows: ${all.rows}`);
+            await run(`delete busy.dataset.items; mtt.refresh(busy)`);
+            assert.deepEqual(await page.eval(BUSY), { ...await page.eval(BUSY), full, even, made, rows });
+        });
+
+        await t.test('the button opens the rest of the day in a popover by it, headed by the day', async () => {
+            // the busy month is under the fold
+            await run('busy.scrollIntoView()');
+            await click('#busy td > button');
+            assert.equal(await until(page, `${BUSY}.rest.open`, true), true);
+            const { full, more, rest } = await page.eval(BUSY);
+            assert.deepEqual([full.shown, rest.head, rest.href], ['One Two Three Four Five', 'Wednesday, December 9, 2026', '/week?date=2026-12-09']);
+            if (await page.eval(`CSS.supports('position-anchor: auto')`)) {
+                near(rest.box.left, more.box.left, 'the popover starts where its button does');
+                assert.ok(rest.box.top >= more.box.bottom, 'the popover is under its button');
+            }
+            // its text is its own, in a day of a neighbouring month too, and an item is whole in it
+            assert.equal(await page.eval(`getComputedStyle(busy.querySelector('td > [popover] a.card')).overflow`), 'visible');
+            // a click elsewhere closes it
+            await page.click(900, 20);
+            assert.equal(await until(page, `${BUSY}.rest.open`, false), false);
+        });
+
+        // headless Firefox has no focus, so no keys reach the page
+        await t.test('Escape closes the popover of a day, and the focus is back on its button', { skip: name === 'firefox' && 'needs the focus' }, async () => {
+            await run(`busy.querySelector('td > button').focus()`);
+            await page.key('Enter');
+            assert.equal(await until(page, `${BUSY}.rest.open`, true), true);
+            await page.key('Tab');
+            assert.equal(await page.eval(`document.activeElement === busy.querySelector('td > [popover] > header a')`), true);
+            await page.key('Escape');
+            const { more, rest } = await page.eval(BUSY);
+            assert.deepEqual([rest.open, more.focused], [false, true]);
+        });
+
+        await t.test('an agenda shows the whole of a day, and no button', async () => {
+            await run(`busy.style.width = '400px'`);
+            const { full, more, rest, links } = await page.eval(BUSY);
+            assert.deepEqual([full.shown, more.seen, rest.open], ['One Two Three Four Five', false, false]);
+            assert.equal(await page.eval(`busy.querySelector('td > [popover] > header').checkVisibility()`), false);
+            // the items of the rest stand under the others, beside the day, whose number and weekday are the link
+            const lefts = await page.eval(`[...busy.querySelectorAll('td:has(> [popover]) a.card')].map(item => Math.round(item.getBoundingClientRect().left))`);
+            assert.deepEqual(lefts, Array(5).fill(lefts[0]));
+            assert.deepEqual(await page.eval(`[...busy.querySelector('time[datetime="2026-12-09"] > a').childNodes].map(node => node.textContent)`), ['Wed', '9']);
+            assert.equal(links.length, 35);
+            // an open popover closes as its button goes
+            await run(`busy.style.width = '700px'`);
+            await click('#busy td > button');
+            assert.equal(await until(page, `${BUSY}.rest.open`, true), true);
+            await run(`busy.style.width = '400px'`);
+            assert.equal(await until(page, `${BUSY}.rest.open`, false), false);
+            await run(`busy.style.width = '700px'`);
+        });
+
+        await t.test('a month drawn again keeps one button and one popover, and each item on its day in its place', async () => {
+            const first = await page.eval(BUSY);
+            await run(`window.kept = [...busy.querySelectorAll('td > *')]; mtt.refresh(); mtt.refresh(busy)`);
+            assert.deepEqual([await page.eval(BUSY), await page.eval(`kept.every((child, at) => child === busy.querySelectorAll('td > *')[at])`)], [first, true]);
+            // another month and back, then other links, then none: the table is drawn anew each time
+            await run(`busy.dataset.month = '2027-01'; mtt.refresh(busy)`);
+            assert.deepEqual(await page.eval(`[busy.querySelectorAll('td a.card, td > button, td > [popover]').length, [...busy.querySelectorAll(':scope > a.card b')].map(name => name.textContent).join(' ')]`),
+                [0, 'One Two Three Four Five Six Seven Eight']);
+            await run(`busy.dataset.month = '2026-12'; mtt.refresh(busy)`);
+            assert.deepEqual(await page.eval(BUSY), first);
+            await run(`busy.dataset.dayHref = '/day/{date}'; mtt.refresh(busy)`);
+            const other = await page.eval(BUSY);
+            assert.deepEqual([other.links[9][0], other.rest.href, other.full, other.made], ['/day/2026-12-09', '/day/2026-12-09', first.full, [1, 1, 1]]);
+            await run(`delete busy.dataset.dayHref; mtt.refresh(busy)`);
+            const plain = await page.eval(BUSY);
+            assert.deepEqual([plain.links, plain.rest.href, plain.rest.head, plain.full, plain.made], [[], null, 'Wednesday, December 9, 2026', first.full, [1, 1, 1]]);
+            // an item added or taken away moves only what it must
+            await run(`busy.querySelector('td > a.card').remove(); mtt.refresh(busy)`);
+            const fewer = await page.eval(BUSY);
+            assert.deepEqual([fewer.full, fewer.more.text], [{ shown: 'Two Three', cell: 'Two Three', rest: 'Four Five' }, 'See 2 more']);
+            await run(`busy.querySelector('td > [popover] > a.card').remove(); mtt.refresh(busy)`);
+            const three = await page.eval(BUSY);
+            assert.deepEqual([three.full, three.made], [{ shown: 'Two Three Five', cell: 'Two Three Five', rest: '' }, [1, 0, 0]]);
+            await run('scrollTo(0, 0)');
         });
 
         await t.test('the picker opens under its field, with even square days, and keeps its size from month to month', async () => {
