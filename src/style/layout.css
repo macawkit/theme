@@ -210,7 +210,6 @@ details:is(.card, .stack) {
 }
 
 .card.compact {
-    --card-edge: 4px;
     --card-padding: calc(var(--margin-minimal) / 2);
     gap: 0;
 }
@@ -229,11 +228,21 @@ details:is(.card, .stack) {
     --mtt-color-text-muted: var(--mtt-color-text);
 }
 
+/* the mark takes its colour as --color, like any other lit mark */
+.card.tinted::after,
+.alert::after {
+    --color: var(--card-mark);
+}
+
 .card.tinted.quiet {
     --card-wash: 5%;
     --card-line: var(--mtt-color-line-dimmed);
     --card-mark: color-mix(in srgb, var(--color) var(--glow-strength), var(--card-ground));
     --mtt-color-text-muted: inherit;
+}
+
+.card.tinted.quiet::after {
+    box-shadow: none;
 }
 
 a.card.tinted {

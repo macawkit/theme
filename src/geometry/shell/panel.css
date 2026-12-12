@@ -82,27 +82,19 @@ dialog,
         box-shadow: inset 0 0 0 1px var(--card-line);
         transition: inherit;
     }
-
-    /* the mark is a glowing bar (bar.css), which takes its --color */
-    &::after {
-        --color: var(--card-mark);
-    }
 }
 
-/* the chip's line follows the outline on a card, which lights it under the pointer, and is lit on an alert */
-.card.tinted {
+/* the chip's line follows the outline on a card, which lights it under the pointer, and is lit on an alert;
+   set on the layer, so a surface inside keeps its own */
+.card.tinted::before {
     --corner-line: var(--card-line);
-
-    &.quiet::after {
-        box-shadow: none;
-    }
 }
 
-.alert {
+.alert::before {
     --corner-line: var(--color);
 }
 
-/* a dense card has the small chip, and a wider bar where it is tinted */
+/* a dense card has the small chip */
 .card.compact {
     padding: var(--card-padding) var(--margin-minimal);
 
@@ -118,12 +110,9 @@ dialog,
         height: var(--chip-small);
     }
 
+    /* the text clears the bar */
     &.tinted {
-        padding-inline-start: calc(var(--card-edge) + var(--margin-minimal));
-
-        &::after {
-            --highlight-thickness: var(--card-edge);
-        }
+        padding-inline-start: calc(var(--highlight-thickness) + var(--margin-minimal));
     }
 }
 

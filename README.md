@@ -131,7 +131,7 @@ Gap-spaced containers (`.stack`, `.row`, `.tiles`, `.card`, `.alert`, `.empty`, 
   </header>
   ```
 
-- **`.card`** — nested surface inside a panel. `a.card` is interactive.
+- **`.card`** — nested surface inside a panel. `a.card` is interactive. Its modifiers are independent and combine freely: `.row` sets the layout, `.tinted` the color, `.compact` the density.
 - **`.card.row`** — a card laid out as a row, for lists of records. The first child takes the room and wraps; the last child (a value, a badge, a `menu` of buttons) sits at the end of the first line. Where the card is too narrow for both, the last child drops under the first, still at the end; that happens once the first child would get narrower than `--card-row-width` (default `--column-width`). A `ul` or `ol` of `li.card`, or one with a layout class (`.stack`, `.row`, `.cols`, `.tiles`), drops its bullets and padding; with the class, the card can be a link inside the `li` (`<li><a class="card row" href="…">`):
 
   ```html
@@ -145,10 +145,10 @@ Gap-spaced containers (`.stack`, `.row`, `.tiles`, `.card`, `.alert`, `.empty`, 
       </li>
   </ul>
   ```
-- **`.card.tinted`** — a card tinted by `--color`, from a tone or `.category-N` class or set directly: a washed ground, a lit outline and a mark along its leading edge, the look of an `.alert`. `<li class="card row tinted category-3">`. Add `.quiet` to mute completed/past items.
-- **`.card.compact`** — a dense card, for tight spots. With `.tinted` it is the chip of a calendar event: `<a class="card compact tinted" href="…" style="--color: var(--color-category-3)">`.
+- **`.card.tinted`** — a card in a color: a washed ground, a lit outline and a mark along its leading edge. The color is `--color`, from a tone class, a `.category-N` class or set directly: `<li class="card row tinted warning">`, `<a class="card tinted category-3" href="…">`. Without `.tinted`, a tone class on a card colors only what is inside it. Add `.quiet` to a tinted card to mute a completed or past item.
+- **`.card.compact`** — a dense card, for tight spots. Tinted, it is the chip of a calendar event: `<a class="card compact tinted category-3" href="…">`.
+- **`.alert`** — a banner with the look of a tinted card, in a tone: `<div class="alert warning" role="status"><i class="icon i-warn"></i><div class="stack">…</div><button class="ghost small">…</button></div>`. It lays out an icon, the text and an action, and needs no `.tinted`. It takes the tones only; for a category color use a tinted card.
 - **`.well`** — recessed container inside a panel.
-- **`.alert`** — toned banner: `<div class="alert warning" role="status"><i class="icon i-warn"></i><div class="stack">…</div><button class="ghost small">…</button></div>`.
 - **`.empty`** — empty-state layout: `<div class="well empty">` with an icon, `<strong>` headline, `<small>` note, and optional action button.
 - **`dialog`** — styled like a panel, with `<footer>` actions aligned to the end.
 
@@ -311,7 +311,7 @@ Not in the [minimal builds](#minimal-builds). A `.calendar` holds dated items, a
 
 ### Tones and category colors
 
-`.info`, `.signature`, `.success`, `.priority`, `.warning`, and `.danger` apply a semantic tone to text and nested badges, tags, alerts, meters, sparks, and ghost buttons. On a button the class tones the button itself (see Buttons).
+`.info`, `.signature`, `.success`, `.priority`, `.warning`, and `.danger` apply a semantic tone to text and nested badges, tags, alerts, tinted cards, meters, sparks, and ghost buttons. On a button the class tones the button itself (see Buttons).
 
 Each palette also defines 16 non-semantic category colors (`--color-category-1` through `--color-category-16`) for distinguishing items. Every palette color has a matching human-readable `-name` string token (e.g. `--color-category-3-name: "Hot pink"` in Hyacinth, `"Peony"` in Cream), usable via `content: var(--color-category-3-name)` in CSS or inside `.swatches` pickers without JS resolution.
 

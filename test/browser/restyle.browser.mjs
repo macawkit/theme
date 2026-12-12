@@ -7,6 +7,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { browsers, launch } from './driver.mjs';
 
+// the geometry named in the address arrives after the first paint, and the transitions it starts are restyles of their own
+const settled = `Promise.all(document.getAnimations()
+    .filter(animation => Number.isFinite(animation.effect.getComputedTiming().endTime))
+    .map(animation => animation.finished.catch(() => {}))).then(() => true)`;
+
 const demo = new URL('../../dist/index.html', import.meta.url).href;
 const changes = {
     'an element added': `document.querySelector('main section').append(document.createElement('div'))`,
@@ -23,6 +28,7 @@ for (const geometry of ['shell', 'candy'])
             const page = await launch('chromium', { width });
             t.after(() => page.close());
             await page.open(`${demo}?geometry=${geometry}`);
+            await page.eval(settled);
             const all = await page.eval('document.querySelectorAll("*").length');
             for (const [name, change] of Object.entries(changes)) {
                 const restyled = await page.restyled(change);

@@ -33,7 +33,7 @@ a.card {
 }
 
 .card.compact.tinted {
-    padding-inline-start: calc(var(--card-edge) + var(--margin-minimal) + 3px);
+    padding-inline-start: calc(var(--highlight-thickness) + var(--margin-minimal) + 3px);
 }
 
 /* a tinted surface lies flat, on its own ground and outline */
@@ -49,15 +49,14 @@ a.card.tinted:is(.hover, :hover),
     border-radius: var(--radius-small);
 }
 
-/* its accent pill, which takes the mark as --color */
+/* its accent pill */
 :is(.card.tinted, .alert)::after {
-    --color: var(--card-mark);
     --glow-source: var(--color);
     content: "";
     position: absolute;
     inset-block: var(--margin-tight);
     inset-inline-start: var(--margin-minimal);
-    width: 4px;
+    width: var(--highlight-thickness);
     pointer-events: none;
     border-radius: var(--pill);
     background: var(--gloss), var(--color);
@@ -67,12 +66,10 @@ a.card.tinted:is(.hover, :hover),
 .card.compact.tinted::after {
     inset-block: var(--margin-minimal);
     inset-inline-start: 3px;
-    width: var(--card-edge);
 }
 
 .card.tinted.quiet::after {
     background: var(--card-mark);
-    box-shadow: none;
 }
 
 dialog {
