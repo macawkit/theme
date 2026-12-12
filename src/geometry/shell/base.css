@@ -236,6 +236,11 @@ thead {
     border-bottom: 1px solid var(--mtt-color-line-dimmed);
 }
 
+/* rows grouped in several tbody: a stronger rule between the groups */
+tbody + tbody {
+    border-top: 1px solid var(--mtt-color-line);
+}
+
 fieldset small {
     font-family: var(--font);
     font-size: inherit;

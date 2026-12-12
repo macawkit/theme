@@ -8,6 +8,11 @@ th, td {
     padding: var(--margin-tight);
 }
 
+/* a cell that a card fills may be tighter; a head keeps its room */
+td {
+    padding: var(--cell-padding, var(--margin-tight));
+}
+
 /* a grid of cells, not a list of rows: every cell is ruled and no row lights up */
 table.grid :is(th, td):not(:first-child) {
     border-inline-start: 1px solid var(--mtt-color-line-dimmed);

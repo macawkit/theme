@@ -95,21 +95,14 @@ function textOfOption (option: HTMLElement) {
     return option.dataset.value ?? option.textContent.trim();
 }
 
-// A native control gets a combobox before it and stays, hidden, as its value carrier: the field takes its class, its
-// labels, its form and the attributes that name it, and opens the popup, which goes after the control's label; id is the
-// popup's.
+// A native control gets a combobox before it and stays, hidden, as its value carrier: the field takes its labels and
+// opens the popup, which goes after the control's label; id is the popup's.
 export function fieldFor (control: HTMLSelectElement | HTMLInputElement, id: string, popup: HTMLElement) {
     const field = document.createElement('input');
     field.id = `${id}-field`;
-    field.className = control.className;
     field.autocomplete = 'off';
     for (const [name, value] of [['role', 'combobox'], ['aria-controls', id], ['aria-expanded', 'false']])
         field.setAttribute(name, value);
-    for (const name of ['aria-label', 'aria-labelledby', 'aria-describedby', 'data-clear', 'placeholder', 'form']) {
-        const value = control.getAttribute(name);
-        if (value !== null)
-            field.setAttribute(name, value);
-    }
 
     for (const label of control.labels ?? [])
         if (label.htmlFor)
@@ -120,6 +113,19 @@ export function fieldFor (control: HTMLSelectElement | HTMLInputElement, id: str
     (control.closest('label') ?? control).after(popup);
     control.hidden = true;
     return field;
+}
+
+// The field takes its control's class, its form and the attributes that name it, describe it and mark it invalid: at
+// each refresh, as the page may change them on the control, which is the one it knows.
+export function mirror (field: HTMLInputElement, control: HTMLSelectElement | HTMLInputElement) {
+    field.className = control.className;
+    for (const name of ['aria-label', 'aria-labelledby', 'aria-describedby', 'aria-invalid', 'aria-errormessage', 'data-clear', 'placeholder', 'form']) {
+        const value = control.getAttribute(name);
+        if (value === null)
+            field.removeAttribute(name);
+        else
+            field.setAttribute(name, value);
+    }
 }
 
 // its field speaks for a hidden carrier, which the browser can't report on: it could only log that it can't focus it
@@ -161,6 +167,7 @@ function dropdownOf (select: HTMLSelectElement) {
         return row;
     }));
 
+    mirror(field, select);
     field.disabled = select.disabled;
     return field;
 }

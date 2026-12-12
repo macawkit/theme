@@ -3,35 +3,58 @@
         <h2>Grid table</h2>
         <span class="note">table.grid</span>
     </header>
-    <div class="scroll">
-        <table class="grid">
-            <thead>
-                <tr><th></th><th scope="col">Dev</th><th scope="col">Staging</th><th scope="col" aria-current="true">Canary</th><th scope="col">Production</th></tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <th scope="row">API</th>
-                    <td><a class="card compact tinted category-1" href="#grid"><b>2.5.0</b></a></td>
-                    <td><a class="card compact tinted category-5" href="#grid"><b>2.4.1</b></a></td>
-                    <td><a class="card compact tinted category-5" href="#grid"><b>2.4.1</b></a></td>
-                    <td><a class="card compact tinted category-7" href="#grid"><b>2.4.0</b></a></td>
-                </tr>
-                <tr>
-                    <th scope="row">Web</th>
-                    <td><a class="card compact tinted category-3" href="#grid"><b>3.1.0</b></a></td>
-                    <td><a class="card compact tinted category-3" href="#grid"><b>3.1.0</b></a></td>
-                    <td aria-current="true"><a class="card compact tinted category-3" href="#grid"><b>3.1.0</b></a></td>
-                    <td><a class="card compact tinted category-9" href="#grid"><b>3.0.2</b></a></td>
-                </tr>
-                <tr>
-                    <th scope="row">Worker</th>
-                    <td><a class="card compact tinted category-11" href="#grid"><b>1.9.0</b></a></td>
-                    <td><a class="card compact tinted category-13" href="#grid"><b>1.8.3</b></a></td>
-                    <td></td>
-                    <td><a class="card compact tinted category-13" href="#grid"><b>1.8.3</b></a></td>
-                </tr>
-            </tbody>
-        </table>
+    <div class="stack">
+        <div class="scroll">
+            <table class="grid">
+                <thead>
+                    <tr><th></th><th scope="col">Dev</th><th scope="col">Staging</th><th scope="col" aria-current="true">Canary</th><th scope="col">Production</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">API</th>
+                        <td><a class="card compact tinted category-1" href="#grid"><b>2.5.0</b></a></td>
+                        <td><a class="card compact tinted category-5" href="#grid"><b>2.4.1</b></a></td>
+                        <td><a class="card compact tinted category-5" href="#grid"><b>2.4.1</b></a></td>
+                        <td><a class="card compact tinted category-7" href="#grid"><b>2.4.0</b></a></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Web</th>
+                        <td><a class="card compact tinted category-3" href="#grid"><b>3.1.0</b></a></td>
+                        <td><a class="card compact tinted category-3" href="#grid"><b>3.1.0</b></a></td>
+                        <td aria-current="true"><a class="card compact tinted category-3" href="#grid"><b>3.1.0</b></a></td>
+                        <td><a class="card compact tinted category-9" href="#grid"><b>3.0.2</b></a></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Worker</th>
+                        <td><a class="card compact tinted category-11" href="#grid"><b>1.9.0</b></a></td>
+                        <td><a class="card compact tinted category-13" href="#grid"><b>1.8.3</b></a></td>
+                        <td></td>
+                        <td><a class="card compact tinted category-13" href="#grid"><b>1.8.3</b></a></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <small>A grid of cells, not a list of rows: every cell is ruled and no row lights up. <code>aria-current</code> on a <code>td</code> or <code>th</code> marks the current cell or column head; the cards keep their own hover.</small>
+        <span class="label">A timetable · a tbody for each hour, --cell-padding</span>
+        <div class="scroll">
+            <table class="grid" style="--cell-padding: var(--margin-minimal)">
+                <thead>
+                    <tr><th></th><th scope="col">Mon</th><th scope="col">Tue</th><th scope="col" aria-current="true">Wed</th><th scope="col">Thu</th><th scope="col">Fri</th></tr>
+                </thead>
+                <tbody>
+                    <tr><th scope="row">09:00</th><td><a class="card compact tinted category-7" href="#grid"><b>Algebra 3A</b></a></td><td></td><td></td><td><a class="card compact tinted category-3" href="#grid"><b>Physics</b></a></td><td></td></tr>
+                    <tr><th scope="row">09:30</th><td><a class="card compact tinted category-7" href="#grid"><b>Algebra 3A</b></a></td><td></td><td></td><td></td><td></td></tr>
+                </tbody>
+                <tbody>
+                    <tr><th scope="row">10:00</th><td></td><td><a class="card compact tinted category-5" href="#grid"><b>Chemistry lab</b></a></td><td></td><td></td><td><a class="card compact tinted category-9" href="#grid"><b>Choir</b></a></td></tr>
+                    <tr><th scope="row">10:30</th><td></td><td><a class="card compact tinted category-5" href="#grid"><b>Chemistry lab</b></a></td><td><a class="card compact tinted category-11" href="#grid"><b>History</b></a></td><td></td><td></td></tr>
+                </tbody>
+                <tbody>
+                    <tr><th scope="row">11:00</th><td></td><td></td><td></td><td><a class="card compact tinted category-1" href="#grid"><b>Geography</b></a></td><td></td></tr>
+                    <tr><th scope="row">11:30</th><td></td><td></td><td></td><td></td><td></td></tr>
+                </tbody>
+            </table>
+        </div>
+        <small>Rows in several <code>tbody</code> are groups, with a stronger rule between them. <code>--cell-padding</code> sets the padding of the <code>td</code> cells, here tighter around the cards.</small>
     </div>
-    <small>A grid of cells, not a list of rows: every cell is ruled and no row lights up. <code>aria-current</code> on a <code>td</code> or <code>th</code> marks the current cell or column head; the cards keep their own hover.</small>
 </section>

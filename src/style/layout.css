@@ -187,9 +187,11 @@ details > :where(summary + :not(dialog, [popover])) {
     align-items: baseline;
     gap: var(--margin-tight) var(--margin);
 
+    /* a name with no space in it breaks where the card ends: only here, as a figure in a card must stay whole */
     > :first-child {
         flex: 1 1 var(--card-row-width, var(--column-width));
         min-width: 0;
+        overflow-wrap: anywhere;
     }
 
     > :last-child:not(:first-child) {

@@ -161,6 +161,11 @@ dt:not(:last-of-type), dd:not(:last-of-type) {
     }
 }
 
+/* rows grouped in several tbody: a stronger rule between the groups */
+tbody:not(:last-of-type) > tr:last-of-type > :is(td, th) {
+    border-bottom: 1px solid var(--mtt-color-line);
+}
+
 tbody :is(td, th) {
     transition: background-color var(--transition);
 }

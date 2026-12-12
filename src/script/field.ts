@@ -4,7 +4,7 @@
 import { upgrade, on, emit, make, isDisabled } from './core.ts';
 import { anchors } from './guard.ts';
 import { clearable, syncClear } from './clear.ts';
-import { fieldFor } from './combobox.ts';
+import { fieldFor, mirror } from './combobox.ts';
 import { langOf } from './locale.ts';
 
 export type Kind = {
@@ -66,6 +66,7 @@ export function pickerField (type: string, kind: Kind) {
 
         const { field } = picker;
         const sample = kind.parts(native, '');
+        mirror(field, native);
         field.disabled = native.disabled;
         field.readOnly = native.readOnly;
         field.required = native.required;

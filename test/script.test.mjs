@@ -2112,6 +2112,43 @@ test('select[data-dropdown] upgrades to a dropdown with the select as value carr
     document.dispatchOn = realDispatch;
 });
 
+test('a field made for a native control takes its class and what names, describes and marks it, anew at each refresh', () => {
+    document.body.replaceChildren();
+    const select = el('select', { 'data-dropdown': '', 'aria-invalid': 'true', 'aria-describedby': 'error', 'aria-errormessage': 'error' }, [el('option', { value: 'a' }, ['A'])]);
+    const date = el('input', { type: 'date', 'data-dropdown': '', class: 'small', 'aria-label': 'Due', 'data-clear': '' });
+    const time = el('input', { type: 'time', 'data-dropdown': '', placeholder: 'When' });
+    document.body.append(el('form', { lang: 'en' }, [select, date, time].map(control => el('label', {}, [control]))));
+    globalThis.mtt.refresh();
+
+    const fieldOf = control => control.parentElement.querySelector(':scope > input[role=combobox]');
+    const names = ['aria-label', 'aria-describedby', 'aria-invalid', 'aria-errormessage', 'data-clear'];
+    const taken = control => [fieldOf(control).className, ...names.map(name => fieldOf(control).getAttribute(name))];
+    const cleared = control => Boolean(control.parentElement.querySelector(':scope > button[data-mtt-clear]'));
+
+    // what the server wrote is there from the start
+    assert.deepEqual(taken(select), ['', null, 'error', 'true', 'error', null]);
+    assert.deepEqual(taken(date), ['small', 'Due', null, null, null, '']);
+    assert.deepEqual([fieldOf(time).getAttribute('placeholder'), cleared(date), cleared(select)], ['When', true, false]);
+
+    // what is set on a control reaches its field, and what is taken from it leaves the field
+    select.removeAttribute('aria-invalid');
+    select.removeAttribute('aria-errormessage');
+    select.setAttribute('aria-describedby', 'hint');
+    select.setAttribute('data-clear', '');
+    date.className = 'small error';
+    date.setAttribute('aria-invalid', 'true');
+    date.setAttribute('aria-describedby', 'error');
+    date.removeAttribute('aria-label');
+    date.removeAttribute('data-clear');
+    time.removeAttribute('placeholder');
+    globalThis.mtt.refresh();
+    assert.deepEqual(taken(select), ['', null, 'hint', null, null, '']);
+    assert.deepEqual(taken(date), ['small error', null, 'error', 'true', null, null]);
+    // a placeholder taken away gives way to the one made from the locale
+    assert.deepEqual([fieldOf(time).placeholder, cleared(date), cleared(select)], ['hour:minute AM/PM', false, true]);
+    assert.equal(document.body.querySelectorAll('input[role=combobox]').length, 3);
+});
+
 test('Charts: the table in a .chart is drawn as bars, lines and areas', () => {
     document.body.replaceChildren();
     const table = (heads, rows) => el('table', {}, [
