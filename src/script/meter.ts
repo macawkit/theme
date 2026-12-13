@@ -1,6 +1,7 @@
 // The tone a meter takes from its value (README, Meter) where CSS can't read its attributes: meter.css does it elsewhere.
 // An extra: the minimal builds leave both out.
 import { upgrade, numberAttr } from './core.ts';
+import { typedAttr } from './marks.ts';
 
 // equal stops resolve in this order, as the color-mix chain in meter.css does
 const meterTones = ['danger', 'warning', 'priority', 'success', 'signature', 'info', 'plain'];
@@ -26,7 +27,7 @@ function meterTone (meter: Element, value: number, min: number, max: number) {
     return ['plain', 'warning', 'danger'][Math.abs(zone)];
 }
 
-if (!CSS.supports('width', 'calc(attr(data-mtt type(<number>), 0) * 1%)'))
+if (!typedAttr)
     upgrade('[role=meter]', HTMLElement, meter => {
         const tone = meterTone(meter, numberAttr(meter, 'aria-valuenow', 0), numberAttr(meter, 'aria-valuemin', 0), numberAttr(meter, 'aria-valuemax', 100));
         meter.style.setProperty('--tone-color', tone === 'plain' ? '' : `var(--color-${tone}-highlight)`);

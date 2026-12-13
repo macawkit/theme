@@ -7,11 +7,18 @@ import { browsers, launch, until, wait, watch } from './driver.mjs';
 
 const demo = new URL('../../dist/minimal.html', import.meta.url).href;
 
-// the extras' own hooks; the field and button rules a picker or combobox shares with other controls stay, as do the
-// lists that name a date field's calendar, or the rest of a calendar's full day, among the popovers, and the geometries
+// the extras' own hooks and rules; the field and button rules a picker or combobox shares with other controls stay, as do
+// the lists that name an extra's popover among the others (a calendar, the rest of its full day, a combobox's list, a
+// picker's swatches): there it is followed by a comma, as the kit's own popover ends each list
 test('minimal.css holds none of the extras\' own rules', () => {
     const css = readFileSync(new URL('../../dist/minimal.css', import.meta.url), 'utf8');
-    assert.deepEqual(css.match(/data-mtt-(chart|tip|lead|value|name|empty|plot|end|other)|\.calendar(?!\)?\[popover\][,)]| td\)? ?> ?\[popover\][,)])|data-optimum|anchor-scope|button\.picker\s*[{>&[]|inputmode=|\[data-mtt-clear\][^,)]*\{/g), null);
+    assert.deepEqual(css.match(/data-mtt-(chart|tip|lead|value|name|empty|plot|end|other|more|shown|showing|field)|\.calendar(?!\)?\[popover\][,)]| td\)? ?> ?\[popover\][,)])|data-optimum|anchor-scope|button\.picker\s*[{>&[]|inputmode=|\[data-mtt-clear\][^,)]*\{|\[role=listbox\]\[popover\](?!,)|\[role=option\] ?> ?input|data-empty|\.swatches\[popover\](?!,)|swatch-(columns|grid)|li ?> ?menu/g), null);
+});
+
+// the guard closes on a blurred window only the dropdowns each module registers: minimal.js names none of the extras'
+test('minimal.js names none of the extras\' popovers', () => {
+    const js = readFileSync(new URL('../../dist/minimal.js', import.meta.url), 'utf8');
+    assert.deepEqual(js.match(/swatches|listbox|calendar|picker|combobox/g), null);
 });
 
 for (const name of ['chromium', 'firefox'])
@@ -61,6 +68,16 @@ for (const name of ['chromium', 'firefox'])
             await run(`document.querySelector('main button[commandfor][command=show-modal]').click()`);
             assert.equal(await until(page, `document.querySelector('dialog:modal') !== null`, true), true);
             await run(`document.querySelector('dialog:modal').close()`);
+        });
+
+        await t.test('a listbox, inline swatches and a dropdown keep the rules the extras build on', async () => {
+            assert.deepEqual(await page.eval(`['main [role=listbox] > [role=option]:not(tr)', 'main .swatches'].map(selector => getComputedStyle(document.querySelector(selector)).display)`), ['flex', 'flex']);
+            await run(`document.querySelector('[popovertarget=bar-one]').click()`);
+            assert.deepEqual(await page.eval(`(() => {
+                const menu = document.querySelector('#bar-one'), box = menu.getBoundingClientRect(), by = document.querySelector('[popovertarget=bar-one]').getBoundingClientRect();
+                return [menu.matches(':popover-open'), getComputedStyle(menu).display, !CSS.supports('position-anchor: auto') || Math.abs(box.top - by.bottom) < 8 && box.width >= by.width];
+            })()`), [true, 'flex', true]);
+            await run(`document.querySelector('#bar-one').hidePopover()`);
         });
 
         assert.deepEqual(await page.eval('errors'), []);

@@ -236,7 +236,7 @@ details:is(.card, .stack) {
     --mtt-color-text-muted: var(--mtt-color-text);
 }
 
-/* the mark takes its colour as --color, like any other lit mark */
+/* the mark takes its color as --color, like any other lit mark */
 .card.tinted::after,
 .alert::after {
     --color: var(--card-mark);

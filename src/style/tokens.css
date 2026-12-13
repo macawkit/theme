@@ -62,7 +62,7 @@
     --shine-color: var(--color-danger-text);
 }
 
-/* a category colour and its name from a class, for pages whose CSP drops inline styles */
+/* a category color and its name from a class, for pages whose CSP drops inline styles */
 .category-1 { --color: var(--color-category-1); --name: var(--color-category-1-name); }
 .category-2 { --color: var(--color-category-2); --name: var(--color-category-2-name); }
 .category-3 { --color: var(--color-category-3); --name: var(--color-category-3-name); }

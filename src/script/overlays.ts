@@ -2,10 +2,12 @@
 import { upgrade, on } from './core.ts';
 import { anchors } from './guard.ts';
 
-anchors('menu[popover], .app > aside[popover], [popover=hint]:not([data-mtt-tip])');
+anchors('menu[popover]', undefined, { blur: true });
+anchors('.app > aside[popover], [popover=hint]:not([data-mtt-tip])');
 
 const dialogOpeners = new WeakMap<HTMLDialogElement, Element>();
-let lastPressed: Element | null = null;
+// held weakly, so a pressed control taken from the page can go
+let lastPressed: WeakRef<Element> | null = null;
 
 upgrade('dialog[data-open]', HTMLDialogElement, dialog => {
     dialog.removeAttribute('data-open');
@@ -14,14 +16,15 @@ upgrade('dialog[data-open]', HTMLDialogElement, dialog => {
 
     // Safari doesn't focus a clicked button or link, so the focus is on body; take the control pressed last
     const focused = document.activeElement;
-    const opener = focused && focused !== document.body ? focused : lastPressed;
+    const opener = focused && focused !== document.body ? focused : lastPressed?.deref();
     if (opener?.isConnected && !dialog.contains(opener))
         dialogOpeners.set(dialog, opener);
     dialog.showModal();
 });
 
 document.addEventListener('click', event => {
-    lastPressed = event.target instanceof Element ? event.target.closest('a[href], button, input, select, summary, [tabindex]') : null;
+    const pressed = event.target instanceof Element ? event.target.closest('a[href], button, input, select, summary, [tabindex]') : null;
+    lastPressed = pressed && new WeakRef(pressed);
 }, true);
 
 // dialogs opened via data-open have no native opener; return focus to the pre-open element, else an external commandfor trigger

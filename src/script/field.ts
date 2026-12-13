@@ -1,11 +1,11 @@
 // A date or time field (README, Calendar): data-dropdown on a date or time input puts a text field before it, which
 // writes the value the locale's way, and a .calendar to pick it from; the input stays, hidden, as their value carrier.
 // Each kind (date.ts, time.ts) says how its value is written, read and drawn. An extra: the minimal builds leave it out.
-import { upgrade, on, emit, make, isDisabled } from './core.ts';
+import { upgrade, on, emit, make, isDisabled, writeAttr } from './core.ts';
 import { anchors } from './guard.ts';
 import { clearable, syncClear } from './clear.ts';
-import { fieldFor, mirror } from './combobox.ts';
-import { langOf } from './locale.ts';
+import { fieldFor, mirror } from './dropdown.ts';
+import { intl, langOf } from './locale.ts';
 
 export type Kind = {
     // the icon that leads the field
@@ -67,14 +67,13 @@ export function pickerField (type: string, kind: Kind) {
         const { field } = picker;
         const sample = kind.parts(native, '');
         mirror(field, native);
-        field.disabled = native.disabled;
         field.readOnly = native.readOnly;
         field.required = native.required;
         // letters are typed only where a clock has its AM and PM
         field.inputMode = sample.some(({ type }) => type === 'dayPeriod') ? 'text' : 'numeric';
         if (!native.hasAttribute('placeholder')) {
             // what to type, in the page's words: day/month/year, Stunde:Minute
-            const words = new Intl.DisplayNames(langOf(native), { type: 'dateTimeField' });
+            const words = intl(Intl.DisplayNames, langOf(native), { type: 'dateTimeField' });
             field.placeholder = sample.map(({ type, value }) => type === 'literal' ? value : words.of(type)).join('');
         }
         // what is typed and not yet settled is the user's: a refresh leaves it
@@ -131,19 +130,30 @@ function settle (picker: Picker) {
 const timeOf = (cell: Element) => cell.closest('time') ?? cell.querySelector('time');
 
 // The calendar shows its cells: around `at`, else around the cursor, else as they were. Each is named by its key, and
-// the cursor is on one of them or on none.
+// the cursor is on one of them or on none. Only what changes is written: the arrows come here at each press.
 export function show (picker: Picker, at?: string, cursor?: string) {
     const { id, field, native, calendar, kind } = picker;
     // the calendar is not in the field's label, which may set either
-    calendar.lang = langOf(native);
-    calendar.dir = field.matches(':dir(rtl)') ? 'rtl' : 'ltr';
+    const [lang, dir] = [langOf(native), field.matches(':dir(rtl)') ? 'rtl' : 'ltr'];
+    if (calendar.lang !== lang)
+        calendar.lang = lang;
+    if (calendar.dir !== dir)
+        calendar.dir = dir;
     picker.cursor = cursor;
+    let on: Element | null = null;
     for (const [key, cell] of kind.draw(picker, at ?? cursor)) {
-        cell.id = `${id}-${key}`;
-        timeOf(cell)?.classList.toggle('focus', key === cursor);
+        if (cell.id !== `${id}-${key}`)
+            cell.id = `${id}-${key}`;
+        if (key === cursor)
+            on = timeOf(cell);
+    }
+    const was = calendar.querySelector('time.focus');
+    if (was !== on) {
+        was?.classList.remove('focus');
+        on?.classList.add('focus');
     }
     if (cursor)
-        field.setAttribute('aria-activedescendant', `${id}-${cursor}`);
+        writeAttr(field, 'aria-activedescendant', `${id}-${cursor}`);
     else
         field.removeAttribute('aria-activedescendant');
 }
@@ -178,7 +188,7 @@ function collapse (picker: Picker) {
     collapsed(picker);
 }
 
-anchors('.calendar[popover]', calendar => collapsed(pickers.get(calendar)));
+anchors('.calendar[popover]', calendar => collapsed(pickers.get(calendar)), { blur: true });
 
 clearable(fields, {
     can: field => Boolean(live(field)?.native.value),

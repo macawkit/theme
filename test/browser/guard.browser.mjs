@@ -95,6 +95,19 @@ for (const name of ['chromium', 'firefox'])
                 await clean(way);
             });
 
+        await t.test('two popovers guarded from one invoker both close as it scrolls out, though one observer watches it', async () => {
+            await fresh(`${combobox}<menu popover="manual" id="second"><li><button>One</button></li></menu>`);
+            await run(`field.setAttribute('aria-expanded', 'true'); list.popover = 'manual'; list.showPopover({ source: field })`);
+            await frames();
+            // the field is watched already when the menu's guard starts
+            await run('second.showPopover({ source: field })');
+            await frames();
+            await run('window.kept = { field, list, second }; scroller.scrollTop = 400');
+            assert.deepEqual(await until(page_, '[kept.list, kept.second].map(popover => popover.matches(":popover-open"))', [false, false]), [false, false]);
+            assert.equal(await collapsed(), 'false');
+            await clean();
+        });
+
         await t.test('a dropdown built from a select, removed with its list, collapses and leaves no error', async () => {
             await fresh(`<div id="wrap"><label>Plan <select data-dropdown><option>Free</option><option>Team</option></select></label></div>`);
             await expand('[role=combobox]');
@@ -189,6 +202,22 @@ for (const name of ['chromium', 'firefox'])
             await clean();
         });
 
+        // an extra's sheet comes after minimal.css's parts: its rules stand where they still give way to the shared rule
+        // meant to outrank them, or outrank the one they refine
+        await t.test('an extra\'s rules keep their place among the shared ones they build on', async () => {
+            await fresh(`${trigger('picker')}${combobox}<menu popover id="tree"><li><button>One</button><menu id="branch"><li><button>Two</button></li></menu></li></menu>`);
+            await run(`pop.showPopover({ source: button }); list.popover = 'manual'; list.showPopover({ source: field }); tree.popover = 'manual'; tree.showPopover()`);
+            const [anchored, scoped] = await page_.eval(`['position-anchor: auto', 'anchor-scope: --mtt-item'].map(rule => CSS.supports(rule))`);
+            const [margin, height, ...branch] = await page_.eval(`[getComputedStyle(pop).marginTop, getComputedStyle(list).maxHeight, getComputedStyle(branch).position, getComputedStyle(branch).paddingInlineStart]`);
+            // one comparison, so that each that fails is told: menu.css sets an anchored popover off its invoker, and the
+            // picker's own rule doesn't take that back; an anchored list is bounded by the room it has, past its bound
+            // unanchored; a cascading submenu drops the indent of an inline one
+            assert.deepEqual({ offset: !anchored || margin !== '0px', bounded: !anchored || height.includes('%'), branch: scoped ? branch : ['fixed', '0px'] },
+                { offset: true, bounded: true, branch: ['fixed', '0px'] }, `${margin} ${height}`);
+            await run('pop.hidePopover(); list.hidePopover(); tree.hidePopover()');
+            await clean();
+        });
+
         await t.test('a popover shown by script without a source is not guarded', async () => {
             await fresh(trigger('menu'));
             await run('button.hidden = true; pop.showPopover()');
@@ -234,21 +263,69 @@ for (const name of ['chromium', 'firefox'])
             assert.equal(await still('#pop'), true);
         });
 
-        await t.test('the window or tab leaving closes an open menu, picker or list', async t => {
-            for (const [markup, opener] of [[trigger('menu'), '#button'], [trigger('picker'), '#button'], [combobox, '#field']]) {
+        // the width is the anchored popover's: without anchor positioning the swatches are only placed in the page
+        await t.test('swatches keep to the width of a field\'s picker, and only of their own', async t => {
+            await fresh(`<label style="width: 120px">Color <button type="button" class="picker" id="field" popovertarget="pop">Pick</button></label>
+                <div class="swatches" id="pop" role="radiogroup" aria-label="Color" popover>${'<input type="radio" name="c" class="category-1">'.repeat(16)}</div>
+                <button type="button" class="picker" id="button" popovertarget="alone" aria-label="Alone"></button>
+                <div class="swatches" id="alone" role="radiogroup" aria-label="Alone" popover>${'<input type="radio" name="a" class="category-2">'.repeat(16)}</div>
+                <label style="width: 300px">Few <button type="button" class="picker" id="few-btn" popovertarget="few">Pick</button></label>
+                <div class="swatches" id="few" role="radiogroup" aria-label="Few" popover>${'<input type="radio" name="f" class="category-3">'.repeat(3)}</div>
+                <label style="width: 45px">Tiny <button type="button" class="picker" id="tiny-btn" popovertarget="tiny">Pick</button></label>
+                <div class="swatches" id="tiny" role="radiogroup" aria-label="Tiny" popover>${'<input type="radio" name="t" class="category-4">'.repeat(16)}</div>`);
+            const show = async (id, source) => {
+                await run(`document.getElementById('${id}').showPopover({ source: document.getElementById('${source}') })`);
+                assert.equal(await open(`#${id}`), true);
+                return page_.eval(`(() => {
+                    const sw = document.getElementById('${id}'), sb = sw.getBoundingClientRect();
+                    const kids = [...sw.children].map(c => c.getBoundingClientRect());
+                    const leftGap = Math.min(...kids.map(k => k.left)) - sb.left;
+                    const rightGap = sb.right - Math.max(...kids.map(k => k.right));
+                    return { width: sb.width, cols: new Set(kids.map(k => Math.round(k.left))).size, gapDiff: Math.abs(rightGap - leftGap) };
+                })()`);
+            };
+            if (!await page_.eval(`CSS.supports('position-anchor: auto')`))
+                return t.skip('no anchor positioning');
+            const alone = await show('alone', 'button');
+            const field = await show('pop', 'field');
+            assert.ok(field.width <= (await rect('#field')).width + 0.5, `field swatches ${field.width} wide`);
+            assert.ok(field.gapDiff < 1, `field swatches symmetric padding: diff ${field.gapDiff}`);
+            // a field's picker marked open elsewhere leaves the standalone swatches their own width
+            await run(`document.getElementById('pop').hidePopover(); document.getElementById('field').setAttribute('aria-expanded', 'true')`);
+            const after = await show('alone', 'button');
+            assert.ok(Math.abs(after.width - alone.width) < 0.5, `standalone swatches ${after.width} wide, not ${alone.width}`);
+            // fewer swatches than --swatch-columns shrink tightly to their own columns
+            const few = await show('few', 'few-btn');
+            assert.equal(few.cols, 3);
+            assert.ok(few.width < 150 && few.gapDiff < 1, `few swatches ${JSON.stringify(few)}`);
+            // a trigger narrower than one swatch still keeps at least one full column without clipping
+            const tiny = await show('tiny', 'tiny-btn');
+            assert.equal(tiny.cols, 1);
+            assert.ok(tiny.gapDiff < 1, `tiny swatches ${JSON.stringify(tiny)}`);
+        });
+
+        await t.test('the window or tab leaving closes an open menu, picker, list, date or time picker, and collapses its trigger', async t => {
+            const date = '<label>Due <input type="date" data-dropdown value="2026-12-25"></label>';
+            const time = '<label>At <input type="time" data-dropdown value="14:30"></label>';
+            const opened = `document.querySelector('[popover]:popover-open') === null && document.querySelector('[aria-expanded=true]') === null`;
+            for (const [markup, opener] of [[trigger('menu'), '#button'], [trigger('picker'), '#button'], [combobox, '#field'], [date, '[role=combobox]'], [time, '[role=combobox]']]) {
+                const show = async () => {
+                    await (opener === '#field' ? expand(opener) : click(opener));
+                    assert.equal(await until(page_, `document.querySelector('[popover]:popover-open') !== null`, true), true, markup);
+                };
                 await fresh(markup);
-                await (opener === '#field' ? expand(opener) : click(opener));
+                await show();
                 await page_.away();
-                const hidden = await until(page_, `document.querySelector('[popover]:popover-open') === null`, true, 300);
+                const hidden = await until(page_, opened, true, 300);
                 if (!hidden && name === 'firefox') {
                     t.skip('headless Firefox never has the window focus to lose, and keeps a background tab visible');
                     return;
                 }
                 assert.equal(hidden, true, markup);
                 // a headless window never loses the focus to another one, so that is only told
-                await (opener === '#field' ? expand(opener) : click(opener));
+                await show();
                 await run('dispatchEvent(new FocusEvent("blur"))');
-                assert.equal(await until(page_, `document.querySelector('[popover]:popover-open') === null`, true), true, markup);
+                assert.equal(await until(page_, opened, true), true, markup);
             }
         });
 

@@ -1,14 +1,12 @@
 /* Tables, description lists and code. */
 
+/* a head keeps its room */
 th {
     text-align: start;
-}
-
-th, td {
     padding: var(--margin-tight);
 }
 
-/* a cell that a card fills may be tighter; a head keeps its room */
+/* a cell that a card fills may be tighter */
 td {
     padding: var(--cell-padding, var(--margin-tight));
 }

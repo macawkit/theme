@@ -85,23 +85,21 @@
 
     .app:has(> .page) {
         height: 100dvh;
-
-        > :is(aside, .page) {
-            min-height: 0;
-            overflow-y: auto;
-        }
     }
 
-    .app:has(> footer) {
-        > aside {
-            grid-column: 1;
-            grid-row: 1;
-        }
+    .app > :is(.page, aside:has(~ .page)) {
+        min-height: 0;
+        overflow-y: auto;
+    }
 
-        > footer {
-            grid-column: 1;
-            grid-row: 2;
-        }
+    .app > aside:is(:has(~ footer), footer ~ *) {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .app > footer {
+        grid-column: 1;
+        grid-row: 2;
     }
 
     .app > aside + :is(:has(~ footer), footer ~ *) {
@@ -109,14 +107,12 @@
         grid-row: 1 / -1;
     }
 
-    .app:has(> header:not(.mobile)):has(> footer) {
-        > aside {
-            grid-row: 2;
-        }
+    .app > header:not(.mobile) ~ aside:is(:has(~ footer), footer ~ *) {
+        grid-row: 2;
+    }
 
-        > footer {
-            grid-row: 3;
-        }
+    .app > header:not(.mobile) ~ footer {
+        grid-row: 3;
     }
 
     .app > header:not(.mobile) ~ aside + :is(:has(~ footer), footer ~ *) {
@@ -205,7 +201,6 @@
         flex-wrap: nowrap;
         justify-content: flex-start;
         min-height: calc(var(--element-height-small) + var(--margin-tight) * 2);
-        padding: var(--margin-tight) var(--margin);
     }
 
     /* what follows a popover button is the title, unless it is the popover */
@@ -259,6 +254,11 @@
             overlay var(--transition) allow-discrete,
             display var(--transition) allow-discrete;
 
+        /* it leaves by the side it is on */
+        &:dir(rtl) {
+            translate: 100% 0;
+        }
+
         &::backdrop {
             opacity: 0;
             transition:
@@ -276,6 +276,10 @@
 
             @starting-style {
                 translate: -100% 0;
+
+                &:dir(rtl) {
+                    translate: 100% 0;
+                }
 
                 &::backdrop {
                     opacity: 0;

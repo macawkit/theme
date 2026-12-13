@@ -124,7 +124,7 @@ for (const name of ['chromium', 'firefox'])
         await t.test('with no room for seven columns, the days that hold items stack as an agenda', async () => {
             await run(`month.style.width = '400px'`);
             const { month, head, cells, shown, weekday, item, overflows } = await page.eval(MONTH);
-            // the day of a neighbouring month goes with the empty ones, but today stays though it is free
+            // the day of a neighboring month goes with the empty ones, but today stays though it is free
             assert.deepEqual([head, shown, weekday, overflows], [false, ['2026-12-09', '2026-12-11', '2026-12-19'], true, false]);
             for (const cell of cells.filter(cell => cell.width))
                 near(cell.width, month.width, 'a day takes the whole width');
@@ -152,6 +152,10 @@ for (const name of ['chromium', 'firefox'])
             assert.equal(await page.eval(NONE), 'none');
             await run(`month.dataset.month = '2027-03'; mtt.refresh(month)`);
             assert.deepEqual([await page.eval(`[...month.querySelectorAll('td')].filter(cell => cell.checkVisibility()).length`), await page.eval(NONE)], [0, '"Nothing planned"']);
+            // nor where a day holds items though today is not in the month
+            await run(`month.dataset.month = '2026-11'; mtt.refresh(month)`);
+            assert.deepEqual([await page.eval(`[...month.querySelectorAll('td')].filter(cell => cell.checkVisibility()).map(cell => cell.querySelector('time').dateTime)`), await page.eval(NONE)],
+                [['2026-11-30'], 'none']);
             await run(`month.dataset.month = '2026-12'; mtt.refresh(month)`);
             // but neither in a grid of seven columns
             await run(`month.style.width = '700px'`);
@@ -164,7 +168,7 @@ for (const name of ['chromium', 'firefox'])
             assert.equal(await page.eval(`month.querySelectorAll('td > time a, td > button, td > [popover]').length`), 0);
             const { links } = await page.eval(BUSY);
             assert.equal(links.length, 35);
-            // a day of a neighbouring month is one too
+            // a day of a neighboring month is one too
             assert.deepEqual([links[0], links[9]], [['/week?date=2026-11-30', 'Monday, November 30, 2026', '2026-11-30'], ['/week?date=2026-12-09', 'Wednesday, December 9, 2026', '2026-12-09']]);
             assert.deepEqual(await page.eval(`[...busy.querySelectorAll('td > time')].map(time => time.textContent).slice(0, 3)`), ['Mon30', 'Tue1', 'Wed2']);
             // the picker's days never are
@@ -201,7 +205,7 @@ for (const name of ['chromium', 'firefox'])
                 near(rest.box.left, more.box.left, 'the popover starts where its button does');
                 assert.ok(rest.box.top >= more.box.bottom, 'the popover is under its button');
             }
-            // its text is its own, in a day of a neighbouring month too, and an item is whole in it
+            // its text is its own, in a day of a neighboring month too, and an item is whole in it
             assert.equal(await page.eval(`getComputedStyle(busy.querySelector('td > [popover] a.card')).overflow`), 'visible');
             // a click elsewhere closes it
             await page.click(900, 20);
@@ -266,6 +270,9 @@ for (const name of ['chromium', 'firefox'])
         });
 
         await t.test('the picker opens under its field, with even square days, and keeps its size from month to month', async () => {
+            // the icon of the field lies over it, though icon.css comes later and positions an icon too
+            if (await page.eval(`CSS.supports('anchor-scope: --mtt-field-control')`))
+                assert.equal(await page.eval(`getComputedStyle(document.querySelector('label > i.icon[data-mtt-lead]')).position`), 'absolute');
             await expand();
             const first = await page.eval(PICKER);
             near(first.picker.left, first.field.left, 'the picker starts where the field does');
@@ -455,6 +462,45 @@ for (const name of ['chromium', 'firefox'])
             await page.key('ArrowDown');
             await page.key('Tab');
             assert.deepEqual(await page.eval(`[document.activeElement.matches('#month a'), ${CLOCK}.open]`), [true, false]);
+        });
+
+        // by scripted keys, which need no focus
+        await t.test('a move of the cursor writes only what changes, and wheels with seconds stand in their places', async () => {
+            await run(`window.press = (field, key) => field.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+                window.written = run => {
+                    const seen = new MutationObserver(() => {});
+                    seen.observe(document, { subtree: true, attributes: true, childList: true });
+                    run();
+                    const records = seen.takeRecords().map(record => record.target.localName + ' ' + record.attributeName);
+                    seen.disconnect();
+                    return records;
+                }`);
+            await run(`due.value = '2026-12-15'; mtt.refresh(due); press(field, 'ArrowDown')`);
+            assert.equal(await open(), true);
+            // within a month: the mark leaves one day for the next, and the field points at it
+            assert.deepEqual(await page.eval(`written(() => press(field, 'ArrowRight'))`), ['time class', 'time class', 'input aria-activedescendant']);
+            assert.deepEqual((({ cursor, title }) => [cursor, title])(await page.eval(PICKER)), ['2026-12-16', 'December 2026']);
+            // in a page written from the right, ← is the day after
+            await run(`document.documentElement.dir = 'rtl'; press(field, 'ArrowLeft')`);
+            assert.deepEqual(await page.eval(`[${PICKER}.cursor, document.querySelector('.calendar[popover]').dir]`), ['2026-12-17', 'rtl']);
+            await run(`document.documentElement.dir = 'ltr'; press(field, 'ArrowLeft'); press(field, 'Escape')`);
+            assert.deepEqual(await page.eval(`[${PICKER}.cursor, ${PICKER}.open, document.querySelector('.calendar[popover]').dir]`), [null, false, 'ltr']);
+            await run(`document.documentElement.removeAttribute('dir')`);
+
+            // a step of a second: four wheels, each standing on its part of the value, measured after all were written
+            await run(`at.parentElement.dataset.locale = 'en-US'; at.step = 1; at.value = '09:30:15'; mtt.refresh(at); press(at.previousElementSibling, 'ArrowDown')`);
+            assert.deepEqual(await stands(['9', '30', '15', 'AM']), ['9', '30', '15', 'AM']);
+            const clock = await page.eval(CLOCK);
+            assert.deepEqual([clock.open, clock.cursor, clock.chosen, clock.wheels.map(({ label, texts }) => [label, texts.split(' ').length])],
+                [true, '9', ['9', '30', '15', 'AM'], [['hour', 9], ['minute', 60], ['second', 60], ['AM/PM', 2]]]);
+            // from wheel to wheel nothing but the marks is written; a turn of the seconds moves no other wheel
+            assert.deepEqual(await page.eval(`[...new Set(written(() => { press(at.previousElementSibling, 'ArrowRight'); press(at.previousElementSibling, 'ArrowRight'); }))].sort()`),
+                ['div class', 'input aria-activedescendant', 'time class']);
+            await run(`press(at.previousElementSibling, 'ArrowDown')`);
+            assert.deepEqual(await stands(['9', '30', '16', 'AM']), ['9', '30', '16', 'AM']);
+            assert.deepEqual(await page.eval('[at.value, at.previousElementSibling.value]'), ['09:30:16', '9:30:16 AM']);
+            await run(`press(at.previousElementSibling, 'Escape'); at.step = 900; at.value = '09:30'; mtt.refresh(at)`);
+            assert.deepEqual(await page.eval(`[${CLOCK}.open, at.previousElementSibling.value]`), [false, '9:30 AM']);
         });
 
         await t.test('the picker closes as its field goes, and nothing is left watching', async () => {

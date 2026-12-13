@@ -20,6 +20,14 @@ export function refresh (root: Root = document) {
         init(root);
 }
 
+// the first refresh(), once the page is read: an entry calls it after all it holds has registered
+export function boot () {
+    if (document.readyState === 'loading')
+        document.addEventListener('DOMContentLoaded', () => refresh(), { once: true });
+    else
+        refresh();
+}
+
 // kinds claimed by selectors: of() gives the last one an element matches, selector joins them all
 export function kinds<Kind extends object> () {
     const list: (Kind & { selector: string })[] = [];
@@ -49,6 +57,12 @@ export function make<Tag extends keyof HTMLElementTagNameMap> (tag: Tag, classNa
         element.className = className;
     element.append(...children);
     return element;
+}
+
+// an attribute written only when it changes: a mutation observer hears every write, the same value or not
+export function writeAttr (element: Element, name: string, value: string) {
+    if (element.getAttribute(name) !== value)
+        element.setAttribute(name, value);
 }
 
 export function isDisabled (element: Element) {

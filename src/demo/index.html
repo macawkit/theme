@@ -191,7 +191,7 @@
     const seen = new Map();
     const spy = new IntersectionObserver(entries => {
         for (const entry of entries)
-            seen.set(entry.target.id, entry.intersectionRatio * entry.target.offsetHeight);
+            seen.set(entry.target.id, entry.intersectionRect.height);
 
         let best = null;
         for (const [id, amount] of seen)

@@ -19,11 +19,10 @@
   ],
   "scripts": {
     "clean": "rm -rf dist",
-    "prebuild": "npm run clean",
     "build": "node build.mjs",
     "build:release": "npm run build release",
     "watch": "node build.mjs watch",
-    "test": "tsc -p . && node --test test/",
+    "test": "tsc -p . && node --expose-gc --test test/",
     "test:browser": "node --test 'test/browser/*.browser.mjs'",
     "pretest:browser": "npm run build",
     "prepack": "tsc -p . && npm run build:release"

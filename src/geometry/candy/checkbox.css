@@ -97,7 +97,7 @@ input[type=radio] {
 input[type=checkbox].switch {
     &::before {
         top: var(--element-inner-margin);
-        left: var(--element-inner-margin);
+        inset-inline-start: var(--element-inner-margin);
         width: calc(var(--element-height-tiny) - var(--element-inner-margin) * 2);
         height: calc(var(--element-height-tiny) - var(--element-inner-margin) * 2);
         border-radius: 50%;
@@ -108,6 +108,10 @@ input[type=checkbox].switch {
     &:checked::before {
         transform: translateX(var(--element-height-tiny));
         background-color: var(--mtt-color-text-brightest);
+    }
+
+    &:checked:dir(rtl)::before {
+        transform: translateX(calc(-1 * var(--element-height-tiny)));
     }
 }
 

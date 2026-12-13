@@ -1,7 +1,8 @@
 // Comboboxes and dropdowns (README, Combobox), styled by picker.css. An extra: the minimal builds leave both out.
-import { upgrade, on, isDisabled, emit } from './core.ts';
+import { upgrade, on, isDisabled, emit, writeAttr } from './core.ts';
 import { anchors } from './guard.ts';
 import { clearable, syncClear } from './clear.ts';
+import { fieldFor, mirror } from './dropdown.ts';
 
 declare global {
     // scrolling only the nearest scroller, which TypeScript's DOM types don't know yet
@@ -11,6 +12,8 @@ declare global {
 }
 
 const dropdowns = new WeakMap<HTMLSelectElement, HTMLInputElement>();
+// by list, what its select's options said when it was last built
+const built = new WeakMap<Element, string>();
 let dropdownCount = 0;
 // letters typed into a dropdown, held until a pause or the list closes
 const typing = new WeakMap<HTMLInputElement, { text: string, at: number }>();
@@ -63,7 +66,7 @@ function checkedOf (field: Element, sync = true) {
     for (const option of optionsOf(field)) {
         const ticked = Boolean(boxOf(option)?.checked);
         if (sync)
-            option.setAttribute('aria-checked', String(ticked));
+            writeAttr(option, 'aria-checked', String(ticked));
         if (ticked)
             checked.push(option);
     }
@@ -95,45 +98,6 @@ function textOfOption (option: HTMLElement) {
     return option.dataset.value ?? option.textContent.trim();
 }
 
-// A native control gets a combobox before it and stays, hidden, as its value carrier: the field takes its labels and
-// opens the popup, which goes after the control's label; id is the popup's.
-export function fieldFor (control: HTMLSelectElement | HTMLInputElement, id: string, popup: HTMLElement) {
-    const field = document.createElement('input');
-    field.id = `${id}-field`;
-    field.autocomplete = 'off';
-    for (const [name, value] of [['role', 'combobox'], ['aria-controls', id], ['aria-expanded', 'false']])
-        field.setAttribute(name, value);
-
-    for (const label of control.labels ?? [])
-        if (label.htmlFor)
-            label.htmlFor = field.id;
-
-    popup.popover = 'manual';
-    control.before(field);
-    (control.closest('label') ?? control).after(popup);
-    control.hidden = true;
-    return field;
-}
-
-// The field takes its control's class, its form and the attributes that name it, describe it and mark it invalid: at
-// each refresh, as the page may change them on the control, which is the one it knows.
-export function mirror (field: HTMLInputElement, control: HTMLSelectElement | HTMLInputElement) {
-    field.className = control.className;
-    for (const name of ['aria-label', 'aria-labelledby', 'aria-describedby', 'aria-invalid', 'aria-errormessage', 'data-clear', 'placeholder', 'form']) {
-        const value = control.getAttribute(name);
-        if (value === null)
-            field.removeAttribute(name);
-        else
-            field.setAttribute(name, value);
-    }
-}
-
-// its field speaks for a hidden carrier, which the browser can't report on: it could only log that it can't focus it
-document.addEventListener('invalid', event => {
-    if (event.target instanceof Element && event.target.matches(':is(select, input)[data-dropdown][hidden]'))
-        event.preventDefault();
-}, true);
-
 // <select data-dropdown> gets a dropdown before it
 function dropdownOf (select: HTMLSelectElement) {
     if (select.multiple || select.size > 1)
@@ -150,8 +114,15 @@ function dropdownOf (select: HTMLSelectElement) {
     }
 
     const list = listOf(field);
-    const items = select.querySelectorAll<HTMLOptGroupElement | HTMLOptionElement>(':is(optgroup, option):not([hidden], optgroup[hidden] > *)');
-    list?.replaceChildren(...[...items].map((item, index) => {
+    const items = [...select.querySelectorAll<HTMLOptGroupElement | HTMLOptionElement>(':is(optgroup, option):not([hidden], optgroup[hidden] > *)')];
+    // a refresh rebuilds the list only if its options changed, so their state and the field's active one stay
+    const said = JSON.stringify(items.map(item => item instanceof HTMLOptionElement ? [item.label, item.value, item.matches(':disabled')] : item.label));
+    if (!list || built.get(list) === said) {
+        mirror(field, select);
+        return field;
+    }
+    built.set(list, said);
+    list.replaceChildren(...items.map((item, index) => {
         const row = document.createElement('li');
         row.textContent = item.label;
         if (!(item instanceof HTMLOptionElement)) {
@@ -168,7 +139,6 @@ function dropdownOf (select: HTMLSelectElement) {
     }));
 
     mirror(field, select);
-    field.disabled = select.disabled;
     return field;
 }
 
@@ -220,18 +190,18 @@ function nothingOf (field: Element) {
 function markCurrent (field: Element, option: Element | null) {
     for (const row of optionsOf(field))
         if (row === option)
-            row.setAttribute('aria-current', 'true');
+            writeAttr(row, 'aria-current', 'true');
         else
             row.removeAttribute('aria-current');
 }
 
 function activate (field: Element, option: HTMLElement | null | undefined) {
     for (const row of optionsOf(field))
-        row.setAttribute('aria-selected', String(row === option));
+        writeAttr(row, 'aria-selected', String(row === option));
 
     option?.scrollIntoView({ block: 'nearest', container: 'nearest' });
     if (option?.id)
-        field.setAttribute('aria-activedescendant', option.id);
+        writeAttr(field, 'aria-activedescendant', option.id);
     else
         field.removeAttribute('aria-activedescendant');
 }
@@ -242,22 +212,25 @@ function syncLead (field: HTMLInputElement, option: Element | null) {
     if (field.type === 'search' || !(label instanceof HTMLLabelElement))
         return;
 
-    label.querySelector(':scope > [data-mtt-lead]')?.remove();
+    const old = label.querySelector(':scope > [data-mtt-lead]');
     const marker = option?.querySelector(':scope > :is(.swatch, i.icon, svg, img):first-child');
-    if (!marker)
+    const lead = marker?.cloneNode(true);
+    if (!lead || !(lead instanceof HTMLElement || lead instanceof SVGElement)) {
+        old?.remove();
         return;
-
-    const lead = marker.cloneNode(true);
-    if (!(lead instanceof HTMLElement || lead instanceof SVGElement))
-        return;
+    }
     lead.dataset.mttLead = '';
     lead.setAttribute('aria-hidden', 'true');
+    // the same marker stays: a node added or taken restyles what has a :has() over it
+    if (old?.isEqualNode(lead))
+        return;
+    old?.remove();
     field.before(lead);
 }
 
 // a list closed by any means, the guard included, leaves its field collapsed
 function collapsed (field: HTMLInputElement) {
-    field.setAttribute('aria-expanded', 'false');
+    writeAttr(field, 'aria-expanded', 'false');
     activate(field, null);
     typing.delete(field);
 }
@@ -265,7 +238,7 @@ function collapsed (field: HTMLInputElement) {
 anchors('[role=listbox][popover]', (list, field) => {
     if (field instanceof HTMLInputElement && field.getAttribute('aria-controls') === list.id)
         collapsed(field);
-});
+}, { blur: true });
 
 // a manual popover, so a click on the field doesn't light-dismiss the list
 function expand (field: HTMLInputElement, open: boolean) {
@@ -279,7 +252,7 @@ function expand (field: HTMLInputElement, open: boolean) {
 
     if (list.popover !== 'manual' && !list.matches(':popover-open'))
         list.popover = 'manual';
-    field.setAttribute('aria-expanded', 'true');
+    writeAttr(field, 'aria-expanded', 'true');
     if (!list.matches(':popover-open'))
         list.showPopover({ source: field });
     if (!isMultiple(field))
@@ -298,7 +271,10 @@ function collapse (field: HTMLInputElement, option: HTMLElement | null = null) {
         markCurrent(field, option);
         syncLead(field, option);
     }
-    filterOptions(field, '');
+    // collapsing makes no option active, so only a filtered list is shown whole here
+    const list = listOf(field);
+    if (list?.querySelector(':scope > [hidden], mark'))
+        filterRows(list, '');
     expand(field, false);
     syncClear(field);
 }
@@ -337,12 +313,11 @@ function markHits (row: HTMLElement, needle: string) {
     }
 }
 
-function filterOptions (field: HTMLInputElement, query: string) {
-    const needle = query.trim().toLowerCase();
-    const list = listOf(field);
+// shows the rows that hold the needle, marked, and gives the first that can be chosen
+function filterRows (list: Element, needle: string) {
     let caption: HTMLElement | null = null;
     let firstShown: HTMLElement | null = null;
-    for (const row of list?.children ?? []) {
+    for (const row of list.children) {
         if (!(row instanceof HTMLElement))
             continue;
         if (row.getAttribute('role') === 'presentation') {
@@ -361,7 +336,13 @@ function filterOptions (field: HTMLInputElement, query: string) {
             markHits(row, needle);
         }
     }
+    return firstShown;
+}
 
+function filterOptions (field: HTMLInputElement, query: string) {
+    const needle = query.trim().toLowerCase();
+    const list = listOf(field);
+    const firstShown = list && filterRows(list, needle);
     activate(field, isChoice(field) && needle !== '' ? firstShown : null);
 }
 
@@ -556,8 +537,10 @@ document.addEventListener('input', event => {
 on('mousedown', '[role=listbox][popover]', HTMLElement, (list, event) => {
     if (event.target === list) {
         const box = list.getBoundingClientRect();
-        if (event.clientX >= box.left + list.clientLeft + list.clientWidth
-            || event.clientY >= box.top + list.clientTop + list.clientHeight)
+        // outside the client box is a border or a scrollbar, on either side
+        const x = event.clientX - box.left - list.clientLeft;
+        const y = event.clientY - box.top - list.clientTop;
+        if (x < 0 || x >= list.clientWidth || y < 0 || y >= list.clientHeight)
             return;
     }
 

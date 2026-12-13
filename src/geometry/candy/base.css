@@ -30,6 +30,9 @@
     --margin: 20px;
     --margin-tight: calc(var(--margin) / 2);
     --margin-minimal: calc(var(--margin) / 4);
+    /* the rounder field keeps its marker and clear button further in (picker.css) */
+    --field-inset: calc(var(--margin-tight) + 2px);
+    --clear-end: 34px;
     /* one step down from the root, never a step down from a step down */
     --decrease-font-size: max(75%, 0.75rem);
     --element-height: 40px;

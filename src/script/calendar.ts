@@ -2,7 +2,7 @@
 // written in it; in a popover, the picker of a date field (date.ts). An extra: the minimal builds leave them out.
 import { upgrade, make, numberAttr } from './core.ts';
 import { anchors } from './guard.ts';
-import { langOf, localeOf, wallClock } from './locale.ts';
+import { intl, langOf, localeOf, wallClock } from './locale.ts';
 
 declare global {
     namespace Intl {
@@ -41,13 +41,13 @@ const weekdays = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 export function weekday (day: string, locale: string) {
     // the u extension's keywords, before any private use (x)
     const named = weekdays.indexOf(/-u-(?:\w+-)*?fw-(\w+)/.exec(locale.split('-x-')[0])?.[1] ?? '');
-    const intl = new Intl.Locale(locale);
-    const first = named < 0 ? (intl.getWeekInfo?.() ?? intl.weekInfo)?.firstDay ?? 1 : named;
+    const told = intl(Intl.Locale, locale);
+    const first = named < 0 ? (told.getWeekInfo?.() ?? told.weekInfo)?.firstDay ?? 1 : named;
     return (dateOf(day).getUTCDay() - first + 7) % 7;
 }
 
-// what each table was last drawn as
-const drawn = new WeakMap<Element, string>();
+// what each table was last drawn as, and its cells by day
+const drawn = new WeakMap<Element, { key: string, cells: Map<string, HTMLTableCellElement> }>();
 
 // the button and the popover of a full day, and the items a day holds, from its cell: those in it, then those in that popover
 const more = ':scope > [data-mtt-more]', rest = `${more} + [popover]`;
@@ -57,7 +57,8 @@ const held = `:scope > :not(time, [data-mtt-more], [data-mtt-more] + [popover]),
 // The dated items of the calendar are put on their days, by the first <time datetime> of each. In a popover it is a picker:
 // narrow heads, and always six weeks, so that it keeps its height from month to month; its lang and data-locale are
 // those of its field. In the page, data-day-href makes a link of each day, and a day holds data-items items at most:
-// the rest of a fuller one wait in a popover, behind a button that takes the last line. Returns the cells by day.
+// the rest of a fuller one wait in a popover, behind a button that takes the last line. Returns the cells by day, the
+// same ones for as long as the table stays as it was drawn.
 export function draw (calendar: HTMLElement, field: Element = calendar) {
     const picker = calendar.matches('[popover]');
     const { month = '' } = calendar.dataset;
@@ -69,8 +70,8 @@ export function draw (calendar: HTMLElement, field: Element = calendar) {
     const lead = weekday(first, localeOf(field));
     const from = shift(first, -lead);
     const weeks = picker ? 6 : Math.ceil((lead + dateOf(shift(first, -1, 1)).getUTCDate()) / 7);
-    // every item: those not on a day, then those the days hold
-    const items = calendar.querySelectorAll(`:scope > :not(table, header), ${held.replaceAll(':scope', ':scope > table td')}`);
+    // every item: those not on a day, then those the days hold; a picker holds none
+    const items = picker ? [] : calendar.querySelectorAll(`:scope > :not(table, header), ${held.replaceAll(':scope', ':scope > table td')}`);
     let table = calendar.querySelector(':scope > table');
     if (!table) {
         table = make('table', 'grid');
@@ -84,7 +85,7 @@ export function draw (calendar: HTMLElement, field: Element = calendar) {
 
     const key = [first, lang, from, weeks, now, href].join();
     const name = (options: Intl.DateTimeFormatOptions) => {
-        const format = new Intl.DateTimeFormat(lang, { ...utc, ...options });
+        const format = intl(Intl.DateTimeFormat, lang, { ...utc, ...options });
         return (day: string) => format.format(dateOf(day));
     };
     // a day in full, and its link
@@ -101,10 +102,13 @@ export function draw (calendar: HTMLElement, field: Element = calendar) {
         element.setAttribute('aria-description', date(day));
         return element;
     };
-    if (drawn.get(table) !== key) {
+    const kept = drawn.get(table);
+    let cells = kept?.key === key ? kept.cells : undefined;
+    if (!cells) {
         const short = name({ weekday: picker ? 'narrow' : 'short' });
         const long = name({ weekday: 'long' });
         const week = Array.from({ length: 7 }, (_, at) => shift(from, at));
+        cells = new Map();
         table.replaceChildren(
             make('thead', '', make('tr', '', ...week.map(day => {
                 const head = make('th', '', short(day));
@@ -122,23 +126,23 @@ export function draw (calendar: HTMLElement, field: Element = calendar) {
                 cell.toggleAttribute('data-mtt-other', !day.startsWith(first.slice(0, 7)));
                 if (day === now)
                     cell.setAttribute('aria-current', 'date');
+                cells!.set(day, cell);
                 return cell;
             }))))
         );
         if (!picker)
             table.setAttribute('aria-label', name({ month: 'long', year: 'numeric' })(first));
-        drawn.set(table, key);
+        drawn.set(table, { key, cells });
     }
+    if (picker)
+        return cells;
 
-    const cells = new Map([...table.querySelectorAll('td')].map(cell => [cell.querySelector('time')?.dateTime ?? '', cell]));
     // an item with no day in these weeks waits after the table, unseen; one already on its day stays, focus and all
     for (const item of items) {
         const cell = cells.get(item.querySelector('time[datetime]')?.getAttribute('datetime')?.slice(0, 10) ?? '');
         if (cell ? item.closest('td') !== cell : item.parentElement !== calendar)
             (cell?.querySelector(':scope > [popover]') ?? cell ?? calendar).append(item);
     }
-    if (picker)
-        return cells;
 
     // today stays in an agenda when it is free, its <time> saying the calendar's data-empty (calendar.css)
     const { empty } = calendar.dataset;
@@ -151,7 +155,6 @@ export function draw (calendar: HTMLElement, field: Element = calendar) {
     // a day with more items than data-items shows one fewer, then the button of a popover that holds the rest under the
     // day's name; where a day changed, only the items that are out of place move
     const most = calendar.dataset.items === 'all' ? Infinity : Math.max(Math.floor(numberAttr(calendar, 'data-items', 3)), 1);
-    const count = new Intl.NumberFormat(lang);
     for (const [day, cell] of cells) {
         const all = [...cell.querySelectorAll(held)];
         const shown = all.length > most ? most - 1 : all.length;
@@ -169,7 +172,7 @@ export function draw (calendar: HTMLElement, field: Element = calendar) {
         button?.before(...all.slice(0, shown).filter(item => item.parentElement === panel));
         panel?.firstElementChild?.after(...all.slice(shown).filter(item => item.parentElement === cell));
         if (button && shown < all.length)
-            button.textContent = (calendar.dataset.more || '+{n}').replaceAll('{n}', count.format(all.length - shown));
+            button.textContent = (calendar.dataset.more || '+{n}').replaceAll('{n}', intl(Intl.NumberFormat, lang).format(all.length - shown));
         else {
             button?.remove();
             panel?.remove();

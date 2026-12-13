@@ -44,7 +44,9 @@
     --unlit: drop-shadow(0 0 0 color(srgb 0 0 0 / 0));
     --focus-line: none;
     --focus-gap: 4px;
-    /* the chip sits at the end of the bottom edge: --chip-side is that edge's x, --chip-turn the way back in */
+    /* the chip sits at the end of the bottom edge: --chip-side is that edge's x, --chip-turn the way back in. The turn is
+       also the sign of the inline direction for what else runs from start to end: the range's fill, the header's rule,
+       the drawer's shadow */
     --chip-side: 100%;
     --chip-turn: 1;
 }
@@ -119,7 +121,7 @@ input:is([type=checkbox], [type=radio], [type=range]) {
     );
 }
 
-/* a border image can't inset, so flush items paint their brackets as backgrounds, clear of neighbours;
+/* a border image can't inset, so flush items paint their brackets as backgrounds, clear of neighbors;
    a cursor option (.focus) is bracketed only while its listbox has focus, like the ring in minimal.css */
 :is(nav.tabs > a, nav.pages a:not([rel]), :is(button, .button)[role=tab], :is(nav:not(.tabs, .crumbs, .pages), menu[popover]) :is(a, button, label)):is(:focus-visible, .focus, :has(> input:focus-visible)),
 [role=option]:focus-visible,

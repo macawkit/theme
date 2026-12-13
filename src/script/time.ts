@@ -1,8 +1,8 @@
 // A time field (README, Calendar): the field (field.ts) of <input type="time" data-dropdown>, which writes the time on
 // the locale's clock, of 12 hours or 24, and picks it on wheels, one for each part of the time. An extra: the minimal
 // builds leave it out.
-import { make, on, isDisabled } from './core.ts';
-import { langOf, localeOf, wallClock } from './locale.ts';
+import { make, on, isDisabled, writeAttr } from './core.ts';
+import { intl, langOf, localeOf, wallClock } from './locale.ts';
 import { utc } from './calendar.ts';
 import { pickerField, live, show, commit, type Picker } from './field.ts';
 
@@ -16,10 +16,11 @@ const stamp = (time: string) => Date.parse(`1970-01-01T${time}Z`);
 const iso = (at: number) => new Date(at).toISOString().slice(11, 23).replace(/(:00)?\.000$/, '');
 // a text's runs of letters, with the marks that tell one from another
 const letters = (text: string) => text.toLowerCase().match(/[\p{L}\p{M}]+/gu) ?? [];
+const gcd = (a: number, b: number): number => b ? gcd(b, a % b) : a;
 
 // AM and PM in a language's words
 function halves (lang: string) {
-    const format = new Intl.DateTimeFormat(lang, { ...utc, hour: 'numeric', hour12: true });
+    const format = intl(Intl.DateTimeFormat, lang, { ...utc, hour: 'numeric', hour12: true });
     return [0, 12 * HOUR].map(at => format.formatToParts(at).find(({ type }) => type === 'dayPeriod')?.value ?? '');
 }
 
@@ -27,7 +28,7 @@ function halves (lang: string) {
 // words and in two halves, where a locale's own may split the day further. Seconds are written where the time has them
 // or the step asks for them.
 function writer (native: HTMLInputElement, time: number) {
-    const clock = new Intl.DateTimeFormat(localeOf(native), { ...utc, numberingSystem: 'latn', timeStyle: time % MINUTE || Number(native.step) % 60 ? 'medium' : 'short' });
+    const clock = intl(Intl.DateTimeFormat, localeOf(native), { ...utc, numberingSystem: 'latn', timeStyle: time % MINUTE || Number(native.step) % 60 ? 'medium' : 'short' });
     const half = halves(langOf(native));
     return (at: number) => clock.formatToParts(at).map(part => part.type === 'dayPeriod' ? { ...part, value: half[Number(at >= 12 * HOUR)] } : part);
 }
@@ -50,17 +51,18 @@ function typed (text: string, native: HTMLInputElement) {
 }
 
 // What a time input takes: the times within min and max, which run over midnight when min is the later, on a step from
-// min, else from the value the input was written with. Returns the one nearest `to` among those from `from` to `till`,
-// or NaN where there is none.
+// min, else from the value the input was written with. `near` gives the one nearest `to` among those from `from` to
+// `till`, or NaN where there is none; `values` gives the values a part of the time has in them.
 function taken (native: HTMLInputElement) {
     const [min, max, value] = [native.min, native.max, native.defaultValue].map(stamp);
     const seconds = Number(native.step);
     const step = /^any$/i.test(native.step) ? 0 : (seconds > 0 ? seconds : 60) * 1000;
     const base = isNaN(min) ? value || 0 : min;
     const spans = min > max ? [[0, max], [min, DAY - 1]] : [[min || 0, isNaN(max) ? DAY - 1 : max]];
+    const back = spans.toReversed();
     // the first it takes in a stretch, or the last
     const reach = (from: number, till: number, up: boolean) => {
-        for (const [low, high] of up ? spans : spans.toReversed()) {
+        for (const [low, high] of up ? spans : back) {
             const [start, end] = [Math.max(from, low), Math.min(till, high)];
             const edge = up ? start : end;
             const at = step ? base + (up ? Math.ceil : Math.floor)((edge - base) / step) * step : edge;
@@ -69,18 +71,34 @@ function taken (native: HTMLInputElement) {
         }
         return NaN;
     };
-    return (from: number, till: number, to = from) => {
+    const near = (from: number, till: number, to = from) => {
         const [after, before] = [reach(to, till, true), reach(from, to, false)];
         return isNaN(before) || to - before > after - to ? after : before;
     };
+    // A part has `count` values, each lasting `unit`. Each stretch is read from one value's time to the first taken
+    // after that value, and no further than the values come round: times a whole number of steps and of the part's
+    // turns apart have the same one.
+    const values = (unit: number, count: number) => {
+        const turn = unit * count;
+        const round = !step ? turn : Number.isInteger(step) ? step / gcd(step, turn) * turn : Infinity;
+        const found = new Set<number>();
+        for (const [low, high] of spans) {
+            const first = reach(low, high, true);
+            for (let at = first; at < first + round && found.size < count; at = reach(at - at % unit + unit, high, true))
+                found.add(Math.floor(at % turn / unit));
+        }
+        return found;
+    };
+    return { near, values };
 }
 
 // The wheels of a time field's picker, one for each part of the time, in the order the locale writes them. A wheel
 // lists the values of its part that the input takes at any time. Each gives the time nearest the one shown that has
 // that value and the same coarser parts, if the input takes one: an hour may move the minutes, a minute never the hour.
-// The time shown is the one typed, else the value, else, in an empty field, the one nearest now.
-function wheelsOf ({ field, native }: Picker) {
-    const near = taken(native);
+// The time shown is the one typed, else the value, else, in an empty field, the one nearest now. With `only`, the wheel
+// of that part alone.
+function wheelsOf ({ field, native }: Picker, only?: string) {
+    const { near, values } = taken(native);
     const value = stamp(native.value);
     // text the field wrote may say less than the value it stands for
     const held = stamp(field.value === field.defaultValue ? native.value : typed(field.value, native) ?? native.value);
@@ -93,31 +111,31 @@ function wheelsOf ({ field, native }: Picker) {
         dayPeriod: [12 * HOUR, 2], hour: [HOUR, parts.some(({ type }) => type === 'dayPeriod') ? 12 : 24], minute: [MINUTE, 60], second: [1000, 60]
     };
     return parts.flatMap(({ type }) => {
-        if (!Object.hasOwn(sizes, type))
+        if (!Object.hasOwn(sizes, type) || only && type !== only)
             return [];
 
         const [unit, count] = sizes[type];
         const turn = unit * count;
-        const turns = Array.from({ length: DAY / turn }, (_, each) => each * turn);
+        const listed = values(unit, count);
         const partOf = (time: number) => Math.floor(time % turn / unit);
         const from = at - at % turn;
         const here = partOf(at);
         const options = Array.from({ length: count }, (_, part) => part)
-            .filter(part => turns.some(start => !isNaN(near(start + part * unit, start + (part + 1) * unit - 1))))
+            .filter(part => listed.has(part))
             .map(part => {
                 const to = at + (part - here) * unit;
                 const gives = near(from + part * unit, from + (part + 1) * unit - 1, to);
                 return {
                     part,
+                    to,
                     key: `${type}-${part}`,
-                    text: write(to).find(each => each.type === type)?.value ?? '',
                     time: isNaN(gives) ? '' : iso(gives),
                     chosen: part === partOf(value)
                 };
             });
         // it stands on the part of the time shown, or on the nearest it lists; one with nothing to list is no wheel
         const rest = options.reduce((best, { part }, index) => Math.abs(part - here) < Math.abs(options[best].part - here) ? index : best, 0);
-        return options.length ? [{ type, options, rest }] : [];
+        return options.length ? [{ type, options, rest, label: (to: number) => write(to).find(each => each.type === type)?.value ?? '' }] : [];
     });
 }
 
@@ -142,23 +160,24 @@ pickerField('time', {
     stays: true,
     // on the hours, if there are any
     home (time) {
-        const hours = wheelsOf(time).find(({ type }) => type === 'hour');
-        return hours?.options[hours.rest]?.key ?? '';
+        const [hours] = wheelsOf(time, 'hour');
+        return hours?.options[hours.rest].key ?? '';
     },
     // Each wheel is a listbox of <time> options, named by its part in the page's words. The wheels are made anew only
-    // when what they list changes, so that one being turned is left alone.
+    // when what they list changes, so that one being turned is left alone, and an option is written only where it
+    // changes: the arrows come here at each press.
     draw (time) {
         const { id, field, native, calendar, cursor } = time;
         const lang = langOf(native);
-        const words = new Intl.DisplayNames(lang, { type: 'dateTimeField' });
         const wheels = wheelsOf(time);
-        const key = JSON.stringify([lang, wheels.map(({ type, options }) => [type, options.map(({ text }) => text)])]);
+        const key = JSON.stringify([lang, localeOf(native), wheels.map(({ type, options }) => [type, options.map(({ part }) => part)])]);
         // a wheel turns to its place, but stands in it when it is new or its picker opens (field.ts)
         const fresh = drawn.get(calendar) !== key || field.getAttribute('aria-expanded') !== 'true';
         if (drawn.get(calendar) !== key) {
-            calendar.replaceChildren(...wheels.map(({ type, options }) => {
-                const list = make('div', '', ...options.map(({ text }) => {
-                    const option = make('time', '', text);
+            const words = intl(Intl.DisplayNames, lang, { type: 'dateTimeField' });
+            calendar.replaceChildren(...wheels.map(({ type, options, label }) => {
+                const list = make('div', '', ...options.map(({ to }) => {
+                    const option = make('time', '', label(to));
                     option.setAttribute('role', 'option');
                     return option;
                 }));
@@ -171,25 +190,28 @@ pickerField('time', {
             }));
             drawn.set(calendar, key);
         }
-        field.setAttribute('aria-controls', wheels.map(({ type }) => `${id}-${type}`).join(' '));
+        writeAttr(field, 'aria-controls', wheels.map(({ type }) => `${id}-${type}`).join(' '));
 
-        return wheels.flatMap(({ type, options, rest }, at) => {
+        const lists = wheels.map(({ type, options, rest }, at) => {
             const list = calendar.children[at];
             // the kit marks a cursor option only in a listbox that has the focus
             list.classList.toggle('focus', Boolean(cursor?.startsWith(type)));
             const cells = options.map(({ key, time, chosen }, index) => {
-                const option = list.children[index] as HTMLTimeElement;
-                option.dateTime = time;
-                option.setAttribute('aria-selected', String(chosen));
-                option.setAttribute('aria-disabled', String(!time));
+                const option = list.children[index] as HTMLElement;
+                writeAttr(option, 'datetime', time);
+                writeAttr(option, 'aria-selected', String(chosen));
+                writeAttr(option, 'aria-disabled', String(!time));
                 return [key, option] as const;
             });
             const [, on] = cells[rest];
             rests.set(list, on);
             turned.delete(list);
-            list.scrollTo({ top: rest * on.offsetHeight, behavior: fresh ? 'instant' : 'auto' });
-            return cells;
+            return { list, cells, on, rest };
         });
+        // every wheel is written before any is measured: the layout is then worked out once, not once a wheel
+        const tops = lists.map(({ on, rest }) => rest * on.offsetHeight);
+        lists.forEach(({ list }, at) => list.scrollTo({ top: tops[at], behavior: fresh ? 'instant' : 'auto' }));
+        return lists.flatMap(({ cells }) => cells);
     },
     // ↑ and ↓ turn the cursor's wheel to the next value that can be picked, Home and End to its first and last, and the
     // time follows at once; ← and → take the cursor to the wheel beside it

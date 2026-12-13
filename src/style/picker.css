@@ -26,23 +26,24 @@
     label:has(> [data-mtt-lead]) {
         position: relative;
         anchor-scope: --mtt-field-control;
+    }
 
-        > [data-mtt-lead] {
-            position: absolute;
-            position-anchor: --mtt-field-control;
-            z-index: 1;
-            inset-inline-start: calc(anchor(start) + var(--field-inset));
-            inset-block-start: anchor(center);
-            margin: 0;
-            font-size: 1rem;
-            transform: translateY(-50%);
-            pointer-events: none;
-        }
+    /* aria-hidden as above, to outrank i.icon */
+    label > [data-mtt-lead][aria-hidden] {
+        position: absolute;
+        position-anchor: --mtt-field-control;
+        z-index: 1;
+        inset-inline-start: calc(anchor(start) + var(--field-inset));
+        inset-block-start: anchor(center);
+        margin: 0;
+        font-size: 1rem;
+        transform: translateY(-50%);
+        pointer-events: none;
+    }
 
-        > :is(svg, img)[data-mtt-lead] {
-            width: var(--icon-size);
-            height: var(--icon-size);
-        }
+    label > :is(svg, img)[data-mtt-lead][aria-hidden] {
+        width: var(--icon-size);
+        height: var(--icon-size);
     }
 
     /* the script puts the clear button after its field */
@@ -54,36 +55,36 @@
     label:has(> button[data-mtt-clear]:not([hidden])) {
         position: relative;
         anchor-scope: --mtt-field-control;
+    }
 
-        > button[data-mtt-clear] {
-            position: absolute;
-            position-anchor: --mtt-field-control;
-            z-index: 2;
-            inset-inline-end: calc(anchor(end) + var(--clear-end));
-            inset-block-start: anchor(center);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            inline-size: var(--element-height-tiny);
-            block-size: var(--element-height-tiny);
-            padding: 0;
-            border-width: 0;
-            background: transparent;
-            cursor: pointer;
-            transform: translateY(-50%);
+    label > button[data-mtt-clear] {
+        position: absolute;
+        position-anchor: --mtt-field-control;
+        z-index: 2;
+        inset-inline-end: calc(anchor(end) + var(--clear-end));
+        inset-block-start: anchor(center);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        inline-size: var(--element-height-tiny);
+        block-size: var(--element-height-tiny);
+        padding: 0;
+        border-width: 0;
+        background: transparent;
+        cursor: pointer;
+        transform: translateY(-50%);
 
-            &::before {
-                content: "";
-                display: block;
-                inline-size: var(--box-size);
-                block-size: var(--box-size);
-                background-color: var(--mtt-color-text-muted);
-                transition: background-color var(--transition);
-            }
+        &::before {
+            content: "";
+            display: block;
+            inline-size: var(--box-size);
+            block-size: var(--box-size);
+            background-color: var(--mtt-color-text-muted);
+            transition: background-color var(--transition);
+        }
 
-            &:is(:hover, .hover, :focus-visible)::before {
-                background-color: var(--mtt-color-text-bright);
-            }
+        &:is(:hover, .hover, :focus-visible)::before {
+            background-color: var(--mtt-color-text-bright);
         }
     }
 }
@@ -153,13 +154,96 @@ button.picker {
     }
 }
 
+/* a combobox's list: anchored to its field and its text its own, as a menu's is (menu.css, listbox.css) */
+[role=listbox][popover] {
+    max-inline-size: calc(100vw - var(--margin) * 2);
+    max-height: calc(var(--element-height) * 8);
+    overscroll-behavior: contain;
+}
+
+/* a filtered-out option keeps its width so an open list doesn't narrow while typing */
+[role=listbox][popover] > [role=option][hidden] {
+    display: flex !important;
+    visibility: hidden;
+    min-block-size: 0;
+    block-size: 0;
+    padding-block: 0;
+    overflow: hidden;
+}
+
+/* checkbox submits form values; the option row displays the checked state */
+[role=listbox] > [role=option] > input[type=checkbox] {
+    display: none;
+}
+
+[role=listbox][data-empty]:not(:has(> [role=option]:not([hidden])))::after {
+    content: attr(data-empty);
+    display: flex;
+    align-items: center;
+    min-height: var(--element-height);
+    padding: 0 var(--margin-tight);
+    color: var(--mtt-color-text-muted);
+}
+
+/* a picker's swatches: rows of columns in a popover, anchored to its trigger as a menu is (menu.css) */
+.swatches {
+    /* a rule of its own, as low as an author's .swatches, which it gives way to (README, Swatch picker) */
+    --swatch-columns: 8;
+}
+
+/* A wrapping row as wide as the whole columns that fit: --swatch-columns of them, fewer in the room it has (the
+   viewport, or a field's width below), and at least one. Content-box sizing keeps the column math independent of
+   geometry borders; not an auto-fit grid, which Firefox sizes to one column in a popover. */
+.swatches[popover] {
+    --swatch-room: calc(100vw - var(--margin) * 2);
+    box-sizing: content-box;
+    padding: var(--margin-tight);
+    /* its own width, so near an edge it flips rather than squeezing */
+    inline-size: max-content;
+    max-inline-size: calc(
+        round(
+            down,
+            max(
+                var(--swatch-size) + var(--swatch-gap),
+                min(
+                    var(--swatch-columns) * (var(--swatch-size) + var(--swatch-gap)),
+                    var(--swatch-room) - var(--margin-tight) * 2 - 2px + var(--swatch-gap)
+                )
+            ),
+            var(--swatch-size) + var(--swatch-gap)
+        )
+        - var(--swatch-gap)
+    );
+
+    &:popover-open {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--swatch-gap);
+    }
+}
+
+/* unanchored, it keeps its place in the page */
+@supports not (position-anchor: auto) {
+    .swatches[popover] {
+        inset: auto;
+        margin: 0;
+    }
+}
+
 @supports (position-anchor: auto) {
-    /* anchored to its trigger like menu[popover] in menu.css; field-bound pickers stay within the trigger width */
-    :root:has(label > button.picker[aria-expanded=true]) .swatches[popover] {
-        max-inline-size: min(
-            var(--swatch-grid-width),
-            anchor-size(width),
-            calc(100vw - var(--margin) * 2)
-        );
+    [role=listbox][popover] {
+        position-try: most-block-size flip-block, flip-inline, flip-block flip-inline;
+        /* at least as wide as the field, growing to the longest option, as menus do */
+        inline-size: max-content;
+        min-inline-size: anchor-size(width);
+        max-inline-size: min(max(anchor-size(width), var(--column-width) * 3), 100vw - var(--margin) * 2);
+        max-height: min(calc(var(--element-height) * 8), 100% - 2 * var(--margin-minimal));
+        /* enforce at least 3 rows so flip-block triggers instead of collapsing the list */
+        min-height: calc-size(max-content, min(size, var(--element-height) * 3));
+    }
+
+    /* field-bound pickers stay within the trigger width */
+    .swatches[popover][data-mtt-field] {
+        --swatch-room: min(anchor-size(width), 100vw - var(--margin) * 2);
     }
 }

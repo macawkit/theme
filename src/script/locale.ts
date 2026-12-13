@@ -9,8 +9,25 @@ function tag (element: Element, name: string) {
     }
 }
 
-// the conventions: the nearest data-locale, else the browser's own, which is where Firefox tells the system's regional settings
-export const localeOf = (element: Element) => tag(element, 'data-locale') ?? new Intl.DateTimeFormat().resolvedOptions().locale;
+// An Intl object is slow to make and says the same for as long as it lives, so one is kept for each kind, locale and
+// options, and none for what Intl does not take. A page has a few of each; one that goes through many starts over.
+const made = new Map<string, unknown>();
+export function intl<A extends unknown[], T> (Kind: new (...args: A) => T, ...args: A) {
+    const key = Kind.name + JSON.stringify(args);
+    if (!made.has(key)) {
+        const one = new Kind(...args);
+        if (made.size >= 64)
+            made.clear();
+        made.set(key, one);
+    }
+    return made.get(key) as T;
+}
+
+// the browser's own locale, which is where Firefox tells the system's regional settings: asked once, as a page keeps it
+let own: string | undefined;
+
+// the conventions: the nearest data-locale, else the browser's own
+export const localeOf = (element: Element) => tag(element, 'data-locale') ?? (own ??= new Intl.DateTimeFormat().resolvedOptions().locale);
 
 // the words: the nearest lang, else the same
 export const langOf = (element: Element) => tag(element, 'lang') ?? localeOf(element);
@@ -18,13 +35,17 @@ export const langOf = (element: Element) => tag(element, 'lang') ?? localeOf(ele
 // The wall clock where the user is: in the nearest data-time-zone, an IANA name that carries its zone's daylight saving,
 // else in the device's zone, which may not be the one an account keeps. Read in UTC, as the kit reads a day.
 export function wallClock (element: Element) {
-    const clock = (timeZone?: string) => new Intl.DateTimeFormat('en-US', { timeZone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' });
-    let format;
+    const now = new Date(Date.now());
+    const timeZone = element.closest('[data-time-zone]')?.getAttribute('data-time-zone');
     try {
-        format = clock(element.closest('[data-time-zone]')?.getAttribute('data-time-zone') || undefined);
+        if (timeZone) {
+            const clock = intl(Intl.DateTimeFormat, 'en-US', { timeZone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' });
+            const at = Object.fromEntries(clock.formatToParts(now).map(({ type, value }) => [type, Number(value)]));
+            return new Date(Date.UTC(at.year, at.month - 1, at.day, at.hour, at.minute));
+        }
     } catch {
-        format = clock();
+        // a zone Intl does not know counts as none
     }
-    const at = Object.fromEntries(format.formatToParts(Date.now()).map(({ type, value }) => [type, Number(value)]));
-    return new Date(Date.UTC(at.year, at.month - 1, at.day, at.hour, at.minute));
+    // the device's zone is the one a Date is read in, and may change under an open page
+    return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours(), now.getMinutes()));
 }

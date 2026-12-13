@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { load } from './scripts.mjs';
+import { transformSync } from 'esbuild';
+import { readFileSync } from 'node:fs';
 
 // a calendar's today is the local day: the same wherever the tests run
 process.env.TZ = 'UTC';
@@ -33,6 +35,8 @@ class TextNode {
         this.parentNode = null;
     }
     get textContent () { return this.data; }
+    get nodeValue () { return this.data; }
+    set nodeValue (v) { this.data = String(v); }
     before (...nodes) {
         const parent = this.parentNode;
         const idx = parent.childNodes.indexOf(this);
@@ -53,6 +57,9 @@ class TextNode {
     }
     cloneNode () {
         return new TextNode(this.data);
+    }
+    isEqualNode (other) {
+        return other instanceof TextNode && other.data === this.data;
     }
 }
 
@@ -507,6 +514,18 @@ class FakeElement {
             for (const c of this.childNodes) copy.append(c.cloneNode(true));
         return copy;
     }
+    get firstChild () {
+        return this.childNodes[0] ?? null;
+    }
+    get lastChild () {
+        return this.childNodes.at(-1) ?? null;
+    }
+    isEqualNode (other) {
+        const same = (a, b) => a.size === b.size && [...a].every(([k, v]) => b.get(k) === v);
+        return other instanceof FakeElement && other.tagName === this.tagName && other.hidden === this.hidden && same(this._attrs, other._attrs)
+            && same(this.style._map, other.style._map) && other.childNodes.length === this.childNodes.length
+            && this.childNodes.every((child, index) => child.isEqualNode(other.childNodes[index]));
+    }
     get isConnected () {
         return document.body.contains(this);
     }
@@ -670,7 +689,6 @@ class FakeDocument extends FakeElement {
         this.activeElement = this.body;
         this._listeners = new Map();
         this.fonts = { ready: Promise.resolve() };
-        this.documentElement = { lang: 'en' };
     }
     createElementNS (_, tag) {
         return new FakeElement(tag);
@@ -768,6 +786,7 @@ globalThis.CSS = {
 globalThis.ResizeObserver = class {
     constructor (cb) { this.cb = cb; }
     observe (el) { resizers.set(el, this.cb); }
+    unobserve (el) { resizers.delete(el); }
     disconnect () {}
 };
 globalThis.matchMedia = query => ({
@@ -787,9 +806,17 @@ globalThis.requestAnimationFrame = fn => { rafQueue.push(fn); return rafQueue.le
 // scrolling and the window are left to real browsers, in test/browser/
 globalThis.IntersectionObserver = globalThis.MutationObserver = class {
     observe () {}
+    unobserve () {}
     disconnect () {}
+    takeRecords () { return []; }
 };
-globalThis.addEventListener = () => {};
+// the window's own listeners, as the guard's blur; a test fires them itself
+const windowListeners = new Map();
+globalThis.addEventListener = (type, fn) => windowListeners.set(type, [...windowListeners.get(type) ?? [], fn]);
+const windowEvent = type => {
+    for (const fn of windowListeners.get(type) ?? [])
+        fn(new FakeEvent(type));
+};
 
 globalThis.document = new FakeDocument();
 
@@ -815,7 +842,115 @@ function el (tag, attrs = {}, children = []) {
     return node;
 }
 
-load();
+const whole = load();
+
+// a second script gets a document, and the media queries it listens to, of its own; the page is read by the time it loads
+function alone (entry, body, run) {
+    const page = document, script = mtt, queries = [...mediaListeners], windowed = [...windowListeners];
+    mediaListeners.clear();
+    windowListeners.clear();
+    globalThis.document = new FakeDocument();
+    try {
+        document.readyState = 'complete';
+        document.body.append(...body);
+        run(load(entry));
+    } finally {
+        globalThis.document = page;
+        globalThis.mtt = script;
+        mediaListeners.clear();
+        for (const [query, listeners] of queries)
+            mediaListeners.set(query, listeners);
+        windowListeners.clear();
+        for (const [type, listeners] of windowed)
+            windowListeners.set(type, listeners);
+    }
+}
+
+test('minimal.ts holds the script without its extras, and draws a page that is already read', () => {
+    const click = node => node.dispatchEvent(new FakeEvent('click', { bubbles: true }));
+    const panel = el('div', { id: 'min-panel', hidden: true });
+    const first = el('button', { role: 'tab', 'aria-selected': 'true' });
+    const second = el('button', { role: 'tab', 'aria-selected': 'false', 'aria-controls': 'min-panel' });
+    second.offsetLeft = 70; second.offsetWidth = 60;
+    const tablist = el('div', { role: 'tablist' }, [first, second]);
+    const range = el('input', { type: 'range', min: '0', max: '10', value: '5' });
+    const spark = el('div', { class: 'spark', 'data-values': '1, 2, 4' });
+    const meter = el('div', { role: 'meter', 'aria-valuenow': '40', 'aria-valuemax': '80', 'data-danger': '10' });
+    const part = el('i', { 'data-value': '23' });
+    const opened = el('dialog', { 'data-open': '' });
+    const close = el('button', { commandfor: 'min-dialog', command: 'close' });
+    const dialog = el('dialog', { id: 'min-dialog' }, [close]);
+    const show = el('button', { commandfor: 'min-dialog', command: 'show-modal' });
+    const action = el('button', { type: 'button' });
+    const menu = el('menu', { popover: '' }, [el('li', {}, [action])]);
+    const link = el('a', { href: '#one' });
+    const drawer = el('aside', { popover: '' }, [el('nav', {}, [link])]);
+    // what the extras would draw
+    const series = el('div', { class: 'spark' }, [el('i', { 'data-values': '1, 2' })]);
+    const select = el('select', { 'data-dropdown': '' }, [el('option', {}, ['One'])]);
+    const date = el('input', { type: 'date', 'data-dropdown': '' });
+    const chart = el('div', { class: 'chart' }, [el('table', {}, [
+        el('thead', {}, [el('tr', {}, [el('th'), el('th', {}, ['Sent'])])]),
+        el('tbody', {}, [el('tr', {}, [el('th', {}, ['Jan']), el('td', {}, ['4'])])])
+    ])]);
+    const calendar = el('div', { class: 'calendar', 'data-month': '2026-12' });
+    const picker = el('button', { class: 'picker', popovertarget: 'min-swatches' });
+    const swatches = el('div', { class: 'swatches', id: 'min-swatches', popover: '' }, [el('input', { type: 'radio', value: '1', checked: true })]);
+    const extras = [series, select, date, chart, calendar, picker, swatches];
+    const before = extras.map(extra => [extra.children.length, extra.hidden]);
+
+    alone('minimal', [tablist, panel, range, spark, meter, el('div', { class: 'share' }, [part]), opened, dialog, show, menu,
+        el('div', { class: 'app' }, [drawer]), ...extras], modules => {
+        assert.deepEqual(modules.sort(), ['base.ts', 'core.ts', 'guard.ts', 'marks.ts', 'minimal.ts', 'overlays.ts', 'range.ts', 'tabs.ts']);
+        assert.deepEqual(Object.keys(mtt), ['refresh', 'anchors']);
+
+        // drawn as it loads: the page was read already
+        assert.deepEqual([first.tabIndex, second.tabIndex, tablist.hasAttribute('data-mtt-tab')], [0, -1, true]);
+        assert.equal(range.style.getPropertyValue('--value'), '50%');
+        assert.deepEqual(spark.children.map(bar => bar.style.height), ['25%', '50%', '100%']);
+        assert.equal(meter.style.getPropertyValue('--value'), '50%');
+        assert.equal(part.style.getPropertyValue('--value'), '23');
+        assert.deepEqual([opened.open, opened.hasAttribute('data-open')], [true, false]);
+
+        click(second);
+        assert.deepEqual([second.getAttribute('aria-selected'), panel.hidden, tablist.style.getPropertyValue('--mtt-tab-left')], ['true', false, '70px']);
+        range.value = '8';
+        range.dispatchEvent(new FakeEvent('input', { bubbles: true }));
+        assert.equal(range.style.getPropertyValue('--value'), '80%');
+        click(show);
+        assert.equal(dialog.open, true);
+        click(close);
+        assert.equal(dialog.open, false);
+        menu.showPopover();
+        click(action);
+        assert.equal(menu._popoverOpen, false);
+        drawer.showPopover();
+        click(link);
+        assert.equal(drawer._popoverOpen, false);
+        drawer.showPopover();
+        mediaListeners.get('(width >= 600px)')[0].fn({ matches: true });
+        assert.equal(drawer._popoverOpen, false);
+        // a blurred window closes the menus it knows, and leaves the swatches to the full script, which owns them
+        menu.showPopover();
+        swatches.showPopover();
+        windowEvent('blur');
+        assert.deepEqual([menu._popoverOpen, swatches._popoverOpen], [false, true]);
+        swatches.hidePopover();
+
+        // a refresh draws what was added, and still none of the extras
+        const added = el('input', { type: 'range', value: '25' });
+        document.body.append(added);
+        mtt.refresh();
+        assert.equal(added.style.getPropertyValue('--value'), '25%');
+        assert.equal(meter.style.getPropertyValue('--tone-color'), '');
+        assert.deepEqual(extras.map(extra => [extra.children.length, extra.hidden]), before);
+        assert.equal(document.querySelectorAll('[role=combobox], [data-mtt-plot], [data-mtt-chart], [data-mtt-tip]').length, 0);
+    });
+
+    // the whole script is the same and the extras, which run after it (index.ts), so the inits every build has come first
+    assert.deepEqual(whole.slice(0, 7).sort(), ['base.ts', 'core.ts', 'guard.ts', 'marks.ts', 'overlays.ts', 'range.ts', 'tabs.ts']);
+    assert.deepEqual(Object.keys(mtt), ['refresh', 'anchors', 'tips']);
+});
 
 test('DOMContentLoaded boot and readyState != loading', async () => {
     document.body.replaceChildren();
@@ -830,11 +965,11 @@ test('DOMContentLoaded boot and readyState != loading', async () => {
     assert.equal(dlg.open, true);
 });
 
-test('DDL bug fixes: preselection hydration, swatch-only survival, settle, and form reset', () => {
+test('Dropdowns: preselection hydration, swatch-only survival, settle, and form reset', () => {
     document.body.replaceChildren();
     const form = el('form');
 
-    // 1. Preselected single-choice DDL with NO value attribute on visible input
+    // preselected single-choice dropdown without a value attribute on the visible input
     const ddl = el('input', { role: 'combobox', 'aria-controls': 'mc', inputMode: 'none' });
     const hidden = el('input', { type: 'hidden', name: 'marker', value: '3' });
     const label = el('label', {}, ['Marker', ddl, hidden]);
@@ -849,7 +984,7 @@ test('DDL bug fixes: preselection hydration, swatch-only survival, settle, and f
     ]);
     const list = el('ul', { role: 'listbox', id: 'mc', popover: 'manual' }, [optNone, opt1, opt3]);
 
-    // 2. Swatch-only DDL option (no textContent at all!)
+    // a swatch-only dropdown option without text content
     const ddlEmpty = el('input', { role: 'combobox', 'aria-controls': 'so', inputMode: 'none' });
     const hiddenEmpty = el('input', { type: 'hidden', name: 'so', value: '5' });
     const labelEmpty = el('label', {}, ['Swatch only', ddlEmpty, hiddenEmpty]);
@@ -858,7 +993,7 @@ test('DDL bug fixes: preselection hydration, swatch-only survival, settle, and f
     ]);
     const listEmpty = el('ul', { role: 'listbox', id: 'so', popover: 'manual' }, [opt5]);
 
-    // 3. Single-choice DDL with empty value and no nothing option
+    // single-choice dropdown with an empty value and no empty option
     const ddlNoNothing = el('input', { role: 'combobox', 'aria-controls': 'nn', inputMode: 'none' });
     const hiddenNoNothing = el('input', { type: 'hidden', name: 'nn', value: '' });
     const listNoNothing = el('ul', { role: 'listbox', id: 'nn', popover: 'manual' }, [
@@ -870,13 +1005,13 @@ test('DDL bug fixes: preselection hydration, swatch-only survival, settle, and f
 
     globalThis.mtt.refresh(form);
 
-    // Preselection hydrated visible input, aria-current, AND mirrored swatch!
+    // preselection hydrated visible input, aria-current, AND mirrored swatch
     assert.equal(ddl.value, 'Alerts');
     assert.equal(opt3.getAttribute('aria-current'), 'true');
     assert.equal(label.querySelector(':scope > [data-mtt-lead]')?.className, 'swatch');
     assert.equal(ddlNoNothing.value, '');
 
-    // Swatch-only DDL keeps value="5" on focusout AND submit!
+    // a swatch-only dropdown keeps its value on focusout and submit
     assert.equal(ddlEmpty.value, '');
     assert.equal(opt5.getAttribute('aria-current'), 'true');
     assert.equal(labelEmpty.querySelector(':scope > [data-mtt-lead]')?.className, 'swatch');
@@ -888,17 +1023,17 @@ test('DDL bug fixes: preselection hydration, swatch-only survival, settle, and f
     form.dispatchEvent(new FakeEvent('submit', { bubbles: true }));
     assert.equal(hiddenEmpty.value, '5');
 
-    // Selecting empty reset option works on dropdown and keeps label "None"
+    // selecting empty reset option works on dropdown and keeps label "None"
     optNone.dispatchEvent(new FakeEvent('click', { bubbles: true }));
     assert.equal(hidden.value, '');
     assert.equal(ddl.value, 'None');
     assert.equal(label.querySelector(':scope > [data-mtt-lead]'), null);
 
-    // Focusout on dropdown with no current option sets empty value
+    // focusout on dropdown with no current option sets empty value
     ddlNoNothing.dispatchEvent(new FakeEvent('focusout', { bubbles: true }));
     assert.equal(ddlNoNothing.value, '');
 
-    // Form reset re-hydrates single-choice DDL via refresh()
+    // form reset rehydrates the single-choice dropdown via refresh()
     hidden.value = '1';
     ddl.value = '';
     form.dispatchEvent(new FakeEvent('reset', { bubbles: true }));
@@ -1010,6 +1145,41 @@ test('Swatch picker (popover reusing .swatches) without CSS resolution in JS', (
     r3.checked = true;
     swatches.showPopover();
     assert.equal(document.activeElement, r3);
+
+    // swatches opened by a trigger in a <label> are marked as the field's, so they keep to its width; a standalone
+    // trigger's are not, nor are swatches without a trigger, and a trigger moved out of its label unmarks them
+    assert.equal(swatches.hasAttribute('data-mtt-field'), true);
+    const aloneBtn = el('button', { type: 'button', class: 'picker', popovertarget: 'alone' });
+    const alone = el('div', { class: 'swatches', id: 'alone', popover: '' }, [el('input', { type: 'radio', name: 'a', value: '1' })]);
+    document.body.append(aloneBtn, alone);
+    globalThis.mtt.refresh(aloneBtn);
+    alone.showPopover();
+    orphanSwatches.showPopover();
+    assert.deepEqual([alone.hasAttribute('data-mtt-field'), orphanSwatches.hasAttribute('data-mtt-field')], [false, false]);
+    swatches.hidePopover();
+    form.append(btn);
+    swatches.showPopover();
+    assert.equal(swatches.hasAttribute('data-mtt-field'), false);
+    swatches.hidePopover();
+    label.append(btn);
+    swatches.showPopover();
+    assert.equal(swatches.hasAttribute('data-mtt-field'), true);
+    alone.hidePopover();
+    orphanSwatches.hidePopover();
+    aloneBtn.remove();
+    alone.remove();
+
+    // when a second trigger opens the same swatches, aria-expanded, data-mtt-field and focus return follow that opener
+    swatches.hidePopover();
+    const secondTrigger = el('button', { type: 'button', class: 'picker', popovertarget: 'pal' });
+    document.body.append(secondTrigger);
+    globalThis.mtt.refresh(secondTrigger);
+    swatches.showPopover({ source: secondTrigger });
+    assert.deepEqual([btn.getAttribute('aria-expanded'), secondTrigger.getAttribute('aria-expanded'), swatches.hasAttribute('data-mtt-field')], ['false', 'true', false]);
+    r3.dispatchEvent(new FakeEvent('click', { bubbles: true, detail: 1 }));
+    assert.deepEqual([swatches._popoverOpen, secondTrigger.getAttribute('aria-expanded'), document.activeElement === secondTrigger], [false, 'false', true]);
+    secondTrigger.remove();
+    swatches.showPopover();
 
     // Non-swatches toggle/beforetoggle ignored
     otherPop.showPopover();
@@ -1372,6 +1542,73 @@ test('Tabs, ResizeObserver, revealChosen, sparks, meters, ranges, dialogs', asyn
     assert.equal(document.activeElement, document.body);
 });
 
+test('Tabs: what is measured is read before anything is written, and a row is revealed once when fonts are ready', async () => {
+    document.body.replaceChildren();
+    // what the tabs, the lists and the panels are asked, in order
+    const log = [];
+    const tablist = name => {
+        const tabs = [0, 1].map(at => {
+            const tab = el('button', { role: 'tab', 'aria-controls': `${name}${at}`, 'aria-selected': String(!at) });
+            Object.defineProperty(tab, 'offsetLeft', { get: () => (log.push(`read ${name}`), 10 + at * 60) });
+            return tab;
+        });
+        const panels = [0, 1].map(at => {
+            const panel = el('div', { id: `${name}${at}` });
+            Object.defineProperty(panel, 'hidden', { get: () => false, set: () => log.push(`hide ${name}`) });
+            return panel;
+        });
+        const list = el('div', { role: 'tablist' }, tabs);
+        const { setProperty } = list.style;
+        list.style.setProperty = (...args) => (log.push(`write ${name}`), setProperty.apply(list.style, args));
+        document.body.append(list, ...panels);
+        return { list, tabs };
+    };
+    const a = tablist('a'), b = tablist('b');
+    globalThis.mtt.refresh();
+    await document.fonts.ready;
+    const readFirst = () => {
+        const firstWrite = log.findIndex(entry => !entry.startsWith('read'));
+        return log.length > 0 && log.slice(firstWrite).every(entry => !entry.startsWith('read'));
+    };
+
+    // a click reads where the tab is before the panels change
+    log.length = 0;
+    a.tabs[1].dispatchEvent(new FakeEvent('click', { bubbles: true }));
+    assert.deepEqual([readFirst(), a.list.style.getPropertyValue('--mtt-tab-left')], [true, '70px']);
+    // lists resized together are all read before any is written
+    log.length = 0;
+    resizers.get(a.list)([{ target: a.list }, { target: b.tabs[0] }, { target: a.tabs[1] }]);
+    assert.deepEqual([readFirst(), log.filter(entry => entry.startsWith('read'))], [true, ['read a', 'read b']]);
+    assert.deepEqual([a.list, b.list].map(list => list.style.getPropertyValue('--mtt-tab-left')), ['70px', '10px']);
+
+    // a row that overflows scrolls its chosen item into view, and one that does not is left as it is
+    a.list.scrollWidth = 300;
+    a.tabs[0]._rect = { left: -30, right: 30 };
+    a.tabs[0].dispatchEvent(new FakeEvent('click', { bubbles: true }));
+    assert.equal(a.list.scrollLeft, -30);
+    b.list.scrollWidth = b.list.clientWidth;
+    b.tabs[1]._rect = { left: 150, right: 210 };
+    b.tabs[1].dispatchEvent(new FakeEvent('click', { bubbles: true }));
+    assert.equal(b.list.scrollLeft, 0);
+
+    // refreshed while fonts load, the rows wait for them once, then are revealed together
+    const { fonts } = document;
+    const waiting = [];
+    document.fonts = { ready: { then: fn => waiting.push(fn) } };
+    try {
+        b.list.scrollWidth = 300;
+        globalThis.mtt.refresh();
+        globalThis.mtt.refresh();
+        assert.equal(waiting.length, 1);
+        waiting[0]();
+        assert.equal(b.list.scrollLeft, 110);
+        globalThis.mtt.refresh();
+        assert.equal(waiting.length, 2);
+    } finally {
+        document.fonts = fonts;
+    }
+});
+
 test('Comboboxes: typed choice, free text, multiselect, filtering, marking, keyboard, submit, mousedown', () => {
     document.body.replaceChildren();
     const form = el('form');
@@ -1546,6 +1783,20 @@ test('Comboboxes: typed choice, free text, multiselect, filtering, marking, keyb
     const mdBody = new FakeEvent('mousedown', { bubbles: true, clientX: 10, clientY: 10 });
     tzList.dispatchEvent(mdBody);
     assert.equal(mdBody.defaultPrevented, true);
+    // outside the client box (including a left-side RTL scrollbar or top border) lets mousedown through
+    tzList.clientLeft = 20;
+    tzList.clientTop = 5;
+    const mdScrollRtl = new FakeEvent('mousedown', { bubbles: true, clientX: 10, clientY: 10 });
+    tzList.dispatchEvent(mdScrollRtl);
+    assert.equal(mdScrollRtl.defaultPrevented, false);
+    const mdTopBorder = new FakeEvent('mousedown', { bubbles: true, clientX: 30, clientY: 2 });
+    tzList.dispatchEvent(mdTopBorder);
+    assert.equal(mdTopBorder.defaultPrevented, false);
+    const mdBodyRtl = new FakeEvent('mousedown', { bubbles: true, clientX: 210, clientY: 10 });
+    tzList.dispatchEvent(mdBodyRtl);
+    assert.equal(mdBodyRtl.defaultPrevented, true);
+    tzList.clientLeft = 0;
+    tzList.clientTop = 0;
     plain.dispatchEvent(new FakeEvent('mousedown', { bubbles: true }));
 
     // Non-combobox events ignored
@@ -1616,7 +1867,7 @@ test('Comboboxes: typed choice, free text, multiselect, filtering, marking, keyb
     assert.equal(nCb.value, 'B');
 });
 
-test('Clear button (data-clear) for pickers, DDLs, comboboxes, and multiselect', () => {
+test('Clear button (data-clear) for pickers, dropdowns, comboboxes, and multiselect', () => {
     document.body.replaceChildren();
 
     // 1. Swatch popover picker WITHOUT a "None" radio (pure 2x8 palette)
@@ -1633,7 +1884,7 @@ test('Clear button (data-clear) for pickers, DDLs, comboboxes, and multiselect',
     const pr2 = el('input', { type: 'radio', name: 'pReset', value: '2', checked: true, style: '--color: var(--color-category-2)' });
     const pSwatches2 = el('div', { class: 'swatches', id: 'pReset', popover: '' }, [prNone, pr2]);
 
-    // 3. Single-choice DDL with data-clear (no empty option)
+    // 3. single-choice dropdown with data-clear (no empty option)
     const ddl = el('input', { role: 'combobox', inputMode: 'none', 'aria-controls': 'cdl', 'data-clear': '' });
     const ddlHid = el('input', { type: 'hidden', name: 'cdl', value: '3' });
     const ddlLabel = el('label', {}, ['Marker', ddl, ddlHid]);
@@ -1736,7 +1987,7 @@ test('Clear button (data-clear) for pickers, DDLs, comboboxes, and multiselect',
     assert.equal(prNone.checked, true);
     assert.equal(pClear2.hidden, true);
 
-    // Single-choice DDL: clear button sits AFTER hidden input (preserving valueOf) and clears both hidden + visible + swatch
+    // single-choice dropdown: clear button sits AFTER hidden input (preserving valueOf) and clears both hidden + visible + swatch
     const ddlClear = ddlLabel.querySelector('button[data-mtt-clear]');
     assert.equal(ddl.nextElementSibling, ddlHid);
     assert.equal(ddlClear.hidden, false);
@@ -2005,15 +2256,87 @@ test('refresh() syncs each dropdown field and picker once, scoped or not', () =>
     globalThis.mtt.refresh();
 
     const field = select.parentElement.querySelector('input');
-    const counts = { field: 0, button: 0 };
+    const list = document.getElementById(field.getAttribute('aria-controls'));
+    // a sync is counted by what it always does; what nothing changed leaves alone is counted apart
+    const counts = { field: 0, button: 0, list: 0, value: 0 };
+    const count = (node, method, key, only = () => true) => {
+        const was = node[method].bind(node);
+        node[method] = (...args) => (only(...args) && counts[key]++, was(...args));
+    };
     field.setCustomValidity = () => counts.field++;
-    const replace = button.replaceChildren.bind(button);
-    button.replaceChildren = (...nodes) => (counts.button++, replace(...nodes));
+    count(button, 'toggleAttribute', 'button', name => name === 'data-mtt-empty');
+    count(button, 'replaceChildren', 'value');
+    count(list, 'replaceChildren', 'list');
+    const value = button.firstChild;
     for (const root of [document, select, swatches]) {
-        counts.field = counts.button = 0;
+        Object.keys(counts).forEach(key => counts[key] = 0);
         globalThis.mtt.refresh(root);
-        assert.deepEqual(counts, { field: Number(root !== swatches), button: Number(root !== select) }, root.tagName);
+        assert.deepEqual(counts, { field: Number(root !== swatches), button: Number(root !== select), list: 0, value: 0 }, root.tagName);
     }
+    assert.equal(button.firstChild, value);
+
+    // what changed is built anew
+    select.children[1].textContent = 'Bee';
+    swatches.append(el('input', { type: 'radio', value: 'y', 'data-label': 'Y', class: 'y', checked: true }));
+    swatches.children[0].checked = false;
+    Object.keys(counts).forEach(key => counts[key] = 0);
+    globalThis.mtt.refresh();
+    assert.deepEqual(counts, { field: 1, button: 1, list: 1, value: 1 });
+    assert.deepEqual([list.children[1].textContent, button.firstChild.className], ['Bee', 'y']);
+    select.children[1].disabled = true;
+    globalThis.mtt.refresh(select);
+    assert.deepEqual([counts.list, list.children[1].getAttribute('aria-disabled')], [2, 'true']);
+});
+
+test('A combobox writes only what changes: its lead stays, a list not filtered is left alone, and its rows keep their state', () => {
+    document.body.replaceChildren();
+    const field = el('input', { role: 'combobox', 'aria-controls': 'churn' });
+    const carrier = el('input', { type: 'hidden', value: 'b' });
+    const label = el('label', {}, [field, carrier]);
+    const rows = ['a', 'b', 'c'].map(value => el('li', { role: 'option', id: `churn-${value}`, 'data-value': value },
+        [el('span', { class: 'swatch', style: '' }), value.toUpperCase()]));
+    const list = el('ul', { role: 'listbox', id: 'churn', popover: '' }, rows);
+    document.body.append(label, list);
+    globalThis.mtt.refresh();
+    const lead = label.querySelector(':scope > [data-mtt-lead]');
+    assert.equal(lead?.className, 'swatch');
+
+    // the same marker keeps its lead, at a refresh as at a focusout
+    globalThis.mtt.refresh();
+    field.dispatchEvent(new FakeEvent('focusout', { bubbles: true }));
+    assert.equal(label.querySelector(':scope > [data-mtt-lead]'), lead);
+    rows[1].firstChild.classList.add('i-dot');
+    globalThis.mtt.refresh();
+    const changed = label.querySelector(':scope > [data-mtt-lead]');
+    assert.notEqual(changed, lead);
+    assert.deepEqual([changed.className, label.querySelectorAll(':scope > [data-mtt-lead]').length], ['swatch i-dot', 1]);
+
+    // a row's attribute is written only as it changes, and a list not filtered isn't walked again on closing
+    const writes = [];
+    let walked = 0;
+    for (const row of rows) {
+        const set = row.setAttribute.bind(row);
+        row.setAttribute = (name, value) => (writes.push(`${row.id} ${name}=${value}`), set(name, value));
+        const normalize = row.normalize.bind(row);
+        row.normalize = () => (walked++, normalize());
+    }
+    field.dispatchEvent(new FakeEvent('click', { bubbles: true }));
+    assert.deepEqual([field.getAttribute('aria-expanded'), field.getAttribute('aria-activedescendant')], ['true', 'churn-b']);
+    assert.deepEqual(writes, ['churn-b aria-selected=true']);
+    writes.length = 0;
+    rows[2].dispatchEvent(new FakeEvent('click', { bubbles: true }));
+    assert.deepEqual([carrier.value, field.value, field.getAttribute('aria-expanded'), field.hasAttribute('aria-activedescendant')], ['c', 'C', 'false', false]);
+    assert.deepEqual([writes.sort(), walked], [['churn-b aria-selected=false', 'churn-c aria-current=true'], 0]);
+    assert.equal(label.querySelector(':scope > [data-mtt-lead]').className, 'swatch');
+
+    // filtered, it is shown whole again as it closes
+    field.value = 'a';
+    field.dispatchEvent(new FakeEvent('input', { bubbles: true }));
+    assert.deepEqual(rows.map(row => row.hidden), [false, true, true]);
+    assert.ok(rows[0].querySelector('mark'));
+    walked = 0;
+    rows[0].dispatchEvent(new FakeEvent('click', { bubbles: true }));
+    assert.deepEqual([rows.map(row => row.hidden), rows[0].querySelector('mark'), field.value, walked], [[false, false, false], null, 'A', 3]);
 });
 
 test('select[data-dropdown] upgrades to a dropdown with the select as value carrier', () => {
@@ -2024,8 +2347,8 @@ test('select[data-dropdown] upgrades to a dropdown with the select as value carr
     const green = el('option', { value: 'g', disabled: true }, ['Green']);
     const blue = el('option', { value: 'b', label: 'Blue' }, ['B']);
     const group = el('optgroup', { label: 'Cool' }, [green, blue]);
-    const select = el('select', { id: 'colour', name: 'colour', class: 'small', 'data-dropdown': '', 'data-clear': 'Clear colour', required: '' }, [placeholder, red, group]);
-    const label = el('label', { for: 'colour' }, ['Colour']);
+    const select = el('select', { id: 'color', name: 'color', class: 'small', 'data-dropdown': '', 'data-clear': 'Clear color', required: '' }, [placeholder, red, group]);
+    const label = el('label', { for: 'color' }, ['Color']);
     const form = el('form', {}, [label, el('label', {}, [select])]);
     document.body.append(form);
 
@@ -2055,7 +2378,7 @@ test('select[data-dropdown] upgrades to a dropdown with the select as value carr
     assert.equal(label.htmlFor, field.id);
     assert.equal(field.inputMode, 'none');
     assert.equal(field.className, 'small');
-    assert.equal(field.getAttribute('data-clear'), 'Clear colour');
+    assert.equal(field.getAttribute('data-clear'), 'Clear color');
 
     // options and groups become rows; a disabled option stays unpickable
     const rows = list.children;
@@ -2159,9 +2482,10 @@ test('Charts: the table in a .chart is drawn as bars, lines and areas', () => {
         ]),
         el('tbody', {}, rows.map(([label, ...cells]) => el('tr', {}, [el('th', {}, [label]), ...cells.map(cell => el('td', cell.value ? { 'data-value': cell.value } : {}, [cell.text ?? String(cell)]))])))
     ]);
-    const draw = (...args) => {
-        const chart = el('div', { class: 'chart' }, [table(...args)]);
-        document.body.append(chart);
+    // in the lang of the page, unless drawn into another
+    const draw = (heads, rows, lang = 'en') => {
+        const chart = el('div', { class: 'chart' }, [table(heads, rows)]);
+        document.body.append(el('div', { lang }, [chart]));
         globalThis.mtt.refresh(chart);
         const [ticks, plot, labels, legend] = chart.querySelector(':scope > [data-mtt-chart]')?.children ?? [];
         return { chart, ticks, plot, labels, legend, columns: plot?.children.filter(child => child.tagName === 'DIV') };
@@ -2206,14 +2530,17 @@ test('Charts: the table in a .chart is drawn as bars, lines and areas', () => {
     // fills lie under the columns and strokes over them
     assert.deepEqual(areas.plot.children.map(child => child.tagName), ['I', 'I', 'DIV', 'DIV', 'SVG', 'SVG', 'SVG']);
 
-    // every row has a label, and those with no room are hidden: each shown is centred under an odd run, all of it there
+    // every row has a label, and those with no room are hidden: each shown is centered under an odd run, all of it there
     const long = draw([['Count', '']], Array.from({ length: 26 }, (_, index) => [`d${index + 1}`, index % 2 ? .5 : .25]));
     assert.equal(long.labels.children.length, 26);
+    const shown = labels => labels.children.filter(label => label.style.getPropertyValue('visibility') !== 'hidden').map(label => label.textContent);
+    // they are fitted by the observer once laid out, not laid out as they are drawn
+    assert.equal(shown(long.labels).length, 26);
     const thinned = (room, width) => {
         long.labels.clientWidth = room;
         long.labels.children.forEach(label => { label.offsetWidth = width; });
         resizers.get(long.chart.querySelector(':scope > [data-mtt-chart]'))([{ target: long.chart.querySelector(':scope > [data-mtt-chart]') }]);
-        return long.labels.children.filter(label => label.style.getPropertyValue('visibility') !== 'hidden').map(label => label.textContent);
+        return shown(long.labels);
     };
     assert.equal(thinned(520, 20).length, 26);
     assert.deepEqual(thinned(520, 21), ['d2', 'd5', 'd8', 'd11', 'd14', 'd17', 'd20', 'd23']);
@@ -2222,10 +2549,22 @@ test('Charts: the table in a .chart is drawn as bars, lines and areas', () => {
     // fractions keep fractional steps, and whole values whole ones
     assert.deepEqual(texts(long.ticks), ['0', '0.2', '0.4', '0.6']);
     assert.deepEqual(texts(draw([['Count', '']], [['Mon', 9]]).ticks), ['0', '5', '10']);
-    // a lang Intl does not take leaves the page's other scripts running
-    document.documentElement.lang = 'en_US';
-    assert.equal(draw([['Count', '']], [['Mon', 2]]).ticks.children.length, 3);
-    document.documentElement.lang = 'en';
+    // the ticks are in the chart's lang, and a lang Intl does not take leaves the page's other scripts running
+    assert.deepEqual(texts(draw([['Count', '']], [['Mon', 1204]], 'fr').ticks), [0, 500, 1000, 1500].map(new Intl.NumberFormat('fr', { notation: 'compact' }).format));
+    assert.equal(draw([['Count', '']], [['Mon', 2]], 'en_US').ticks.children.length, 3);
+    // charts resized together are all read before any is written
+    const log = [];
+    const charts = [long, draw([['Count', '']], [['Mon', 2], ['Tue', 3]])].map(({ chart, labels }, at) => {
+        Object.defineProperty(labels, 'clientWidth', { get: () => (log.push('read'), 0) });
+        labels.children.forEach(label => {
+            const { setProperty } = label.style;
+            label.style.setProperty = (...args) => (log.push(`write ${at}`), setProperty.apply(label.style, args));
+        });
+        return chart.querySelector(':scope > [data-mtt-chart]');
+    });
+    resizers.get(charts[0])(charts.map(target => ({ target })));
+    assert.deepEqual([...new Set(log)], ['read', 'write 0', 'write 1']);
+    assert.equal(log.length, 2 + 26 + 2);
 
     // a refresh leaves a chart whose table is the same, redraws in place one whose table changed, and shows a table left without rows as it is
     const drawn = stacked.chart.querySelector(':scope > [data-mtt-chart]');
@@ -2233,9 +2572,13 @@ test('Charts: the table in a .chart is drawn as bars, lines and areas', () => {
     globalThis.mtt.refresh();
     assert.equal(drawn.children[1], plot);
     stacked.chart.querySelector('tbody').children[0].children[1].textContent = '600';
+    resizers.delete(drawn);
+    stacked.labels.children[0].style.setProperty('visibility', 'hidden');
     globalThis.mtt.refresh();
     assert.equal(stacked.chart.querySelector(':scope > [data-mtt-chart]'), drawn);
     assert.notEqual(drawn.children[1], plot);
+    // redrawn in place at the same size, it is observed anew, so that its new labels are fitted once laid out
+    assert.deepEqual([resizers.has(drawn), shown(drawn.children[2])], [true, ['Mon', 'Tue', 'Wed']]);
     assert.equal(drawn.children[1].querySelector('div > i').style.height, '40%');
     stacked.chart.querySelector('tbody').replaceChildren();
     globalThis.mtt.refresh(stacked.chart);
@@ -2270,7 +2613,7 @@ test('Calendar: a .calendar is drawn as a month of whole weeks, with its dated i
     assert.equal(drawn.rows.length, 5);
     assert.deepEqual([drawn.days[0], drawn.days.at(-1)], ['2026-11-30', '2027-01-03']);
 
-    // a day is its number, after the weekday an agenda shows; days of the neighbouring months and today are marked
+    // a day is its number, after the weekday an agenda shows; days of the neighboring months and today are marked
     assert.deepEqual(drawn.cell('2026-12-09').children[0].childNodes.map(node => node.textContent), ['Wed', '9']);
     assert.deepEqual(drawn.cells.filter(cell => cell.hasAttribute('data-mtt-other')).map(cell => cell.children[0].dateTime),
         ['2026-11-30', '2027-01-01', '2027-01-02', '2027-01-03']);
@@ -2943,4 +3286,523 @@ test('Time field: input[type=time][data-dropdown] gets a text field and a picker
     native.validationMessage = '';
 
     document.dispatchOn = realDispatch;
+});
+
+// Intl's own kinds stand in for themselves while `run` runs, to tell how many times each was made
+function made (run, ...names) {
+    const real = names.map(name => Intl[name]);
+    let count = 0;
+    for (const [at, name] of names.entries())
+        Intl[name] = { [name]: class extends real[at] { constructor (...args) { super(...args); count++; } } }[name];
+    try {
+        run();
+    } finally {
+        for (const [at, name] of names.entries())
+            Intl[name] = real[at];
+    }
+    return count;
+}
+
+// Every attribute written while `run` runs, as [tag, name, value before, value after]: text alone, as a failed
+// assertion prints what it compared, and an element would print the whole document.
+function writes (run) {
+    const { setAttribute } = FakeElement.prototype;
+    const log = [];
+    FakeElement.prototype.setAttribute = function (name, value) {
+        log.push([this.tagName, name, this.getAttribute(name), String(value)]);
+        return setAttribute.call(this, name, value);
+    };
+    try {
+        run();
+    } finally {
+        FakeElement.prototype.setAttribute = setAttribute;
+    }
+    return log;
+}
+
+test('Intl objects are kept for each kind, locale and options, and a page that goes through many starts over', async () => {
+    const { code } = transformSync(readFileSync(new URL('../src/script/locale.ts', import.meta.url), 'utf8'), { loader: 'ts', format: 'esm' });
+    const { intl } = await import(`data:text/javascript,${encodeURIComponent(code)}`);
+    const format = digits => intl(Intl.NumberFormat, 'en', { maximumFractionDigits: digits });
+    const first = format(0);
+    assert.equal(made(() => {
+        for (let digits = 1; digits < 64; digits++)
+            format(digits);
+    }, 'NumberFormat'), 63);
+    // 64 kept: the first is still the one made
+    assert.equal(format(0), first);
+    // the 65th starts over, and the first is made anew
+    assert.equal(made(() => format(64), 'NumberFormat'), 1);
+    assert.notEqual(format(0), first);
+});
+
+test('Date field: the cursor moves by writing only what changes, and the days are told anew when what they say does', t => {
+    t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-11T12:00Z') });
+    document.body.replaceChildren();
+    const native = el('input', { type: 'date', 'data-dropdown': '', value: '2026-12-15', min: '2026-12-03', max: '2027-01-20' });
+    const form = el('form', { 'data-locale': 'en-GB', lang: 'en' }, [el('label', {}, [native])]);
+    document.body.append(form);
+    globalThis.mtt.refresh();
+    const field = native.previousElementSibling;
+    const table = document.getElementById(field.getAttribute('aria-controls'));
+    const calendar = table.parentElement;
+    const [prev, title, next] = calendar.children[0].children;
+    const key = (key, init) => field.dispatchEvent(new FakeEvent('keydown', { bubbles: true, key, ...init }));
+    const cells = () => table.querySelectorAll('td');
+    const cell = day => cells().find(cell => cell.children[0].dateTime === day);
+    const cursor = () => field.getAttribute('aria-activedescendant')?.slice(-10);
+    const walk = (...keys) => keys.map(name => (key(...[].concat(name)), cursor()));
+    const marked = () => calendar.querySelectorAll('.focus').map(time => time.dateTime);
+    const days = (name, value = 'true') => cells().filter(cell => cell.getAttribute(name) === value).map(cell => cell.children[0].dateTime);
+    // what the whole month says, which a move within it must leave as it is
+    const told = () => cells().map(cell => ['id', 'role', 'aria-label', 'aria-selected', 'aria-disabled', 'aria-current'].map(name => cell.getAttribute(name)).join());
+
+    key('ArrowDown');
+    assert.deepEqual([cursor(), marked(), days('aria-selected')], ['2026-12-15', ['2026-12-15'], ['2026-12-15']]);
+    assert.deepEqual(cells().map(cell => cell.id), cells().map(cell => `${table.id}-${cell.children[0].dateTime}`));
+    const before = told();
+
+    // within the month, the cursor's mark leaves one day for another and the field points at it: nothing else is written
+    // and calendar.ts does not scan the picker for dated items
+    let itemQueries = 0;
+    const realQSA = calendar.querySelectorAll.bind(calendar);
+    calendar.querySelectorAll = selector => (itemQueries++, realQSA(selector));
+    let moved;
+    try {
+        moved = writes(() => key('ArrowRight'));
+    } finally {
+        calendar.querySelectorAll = realQSA;
+    }
+    assert.equal(itemQueries, 0);
+    assert.deepEqual([cursor(), marked()], ['2026-12-16', ['2026-12-16']]);
+    assert.deepEqual(moved, [['TIME', 'class', 'focus', ''], ['TIME', 'class', null, 'focus'], ['INPUT', 'aria-activedescendant', `${table.id}-2026-12-15`, `${table.id}-2026-12-16`]]);
+    for (const step of ['ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End'])
+        assert.deepEqual(writes(() => key(step)).map(([, name]) => name), ['class', 'class', 'aria-activedescendant'], step);
+    assert.deepEqual([cursor(), marked(), told()], ['2026-12-20', ['2026-12-20'], before]);
+    // a cursor held where it is by min writes nothing at all
+    assert.deepEqual(walk('PageUp', 'ArrowLeft'), ['2026-12-03', '2026-12-03']);
+    assert.deepEqual(writes(() => key('ArrowUp')), []);
+    assert.deepEqual([cursor(), marked(), told()], ['2026-12-03', ['2026-12-03'], before]);
+
+    // no formatter is made on the way: each is kept for its locale and options
+    assert.equal(made(() => walk('ArrowRight', 'ArrowDown', 'End', 'Home', 'ArrowUp', 'PageDown', 'PageUp'), 'DateTimeFormat', 'Locale', 'NumberFormat'), 0);
+    assert.equal(cursor(), '2026-12-03');
+
+    // over the end of a month the next one is drawn, and told in full: its days, the one chosen, those min and max leave out
+    assert.deepEqual(walk('End', 'PageDown', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown'),
+        ['2026-12-06', '2027-01-06', '2026-12-30', '2027-01-06', '2027-01-13', '2027-01-20', '2027-01-20']);
+    assert.deepEqual([calendar.dataset.month, title.textContent, prev.getAttribute('aria-disabled'), next.getAttribute('aria-disabled')], ['2027-01', 'January 2027', 'false', 'true']);
+    assert.deepEqual([marked(), days('aria-selected'), cells().length, days('aria-disabled', 'false').length], [['2027-01-20'], [], 42, 24]);
+    assert.deepEqual(['id', 'role', 'aria-label', 'aria-disabled'].map(name => cell('2027-01-21').getAttribute(name)), [`${table.id}-2027-01-21`, 'gridcell', 'Thursday, January 21, 2027', 'true']);
+    // and back over it, day by day: 31 December is the last cell of its week, 1 January the first of the next month's
+    key('PageUp');
+    assert.deepEqual(walk('End', 'ArrowDown', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight'),
+        ['2026-12-20', '2026-12-27', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01']);
+    assert.deepEqual([calendar.dataset.month, marked(), cell('2026-12-31').getAttribute('aria-label')], ['2027-01', ['2027-01-01'], 'Thursday, December 31, 2026']);
+    assert.deepEqual(walk('ArrowLeft'), ['2026-12-31']);
+    assert.deepEqual([calendar.dataset.month, title.textContent, marked(), days('aria-selected'), told()], ['2026-12', 'December 2026', ['2026-12-31'], ['2026-12-15'], before]);
+
+    // min, max and the value may change under an open picker: the next move tells the days anew
+    native.min = '2026-12-10';
+    assert.deepEqual([walk('ArrowUp'), days('aria-disabled', 'false').length, cell('2026-12-09').getAttribute('aria-disabled'), prev.getAttribute('aria-disabled')],
+        [['2026-12-24'], 32, 'true', 'true']);
+    native.max = '2026-12-28';
+    assert.deepEqual([walk('ArrowDown', 'ArrowLeft'), days('aria-disabled', 'false').length, next.getAttribute('aria-disabled')], [['2026-12-28', '2026-12-27'], 19, 'true']);
+    native.removeAttribute('min');
+    native.removeAttribute('max');
+    native.value = '2026-12-24';
+    assert.deepEqual([walk('ArrowLeft'), days('aria-selected'), days('aria-disabled')], [['2026-12-26'], ['2026-12-24'], []]);
+    // what a change leaves as it was is not written again: a new value writes the day it leaves and the one it takes
+    native.value = '2026-12-23';
+    assert.deepEqual(writes(() => key('ArrowLeft')).filter(([, name]) => name !== 'class' && name !== 'aria-activedescendant'),
+        [['TD', 'aria-selected', 'false', 'true'], ['TD', 'aria-selected', 'true', 'false']]);
+    native.value = '2026-12-24';
+    key('ArrowRight');
+    // so may the words and the conventions: lang names the days, data-locale starts the week
+    form.setAttribute('lang', 'de');
+    assert.deepEqual([walk('ArrowLeft'), title.textContent, cell('2026-12-25').getAttribute('aria-label'), next.getAttribute('aria-label')],
+        [['2026-12-25'], 'Dezember 2026', 'Freitag, 25. Dezember 2026', 'Januar 2027']);
+    assert.deepEqual([cells()[0].children[0].dateTime, walk('Home')], ['2026-11-30', ['2026-12-21']]);
+    form.setAttribute('data-locale', 'en-US');
+    assert.deepEqual([walk('Home'), cells()[0].children[0].dateTime, marked(), cell('2026-12-20').id], [['2026-12-20'], '2026-11-29', ['2026-12-20'], `${table.id}-2026-12-20`]);
+    form.setAttribute('data-locale', 'en-GB-u-fw-sat');
+    assert.deepEqual([walk('Home', 'End'), cells()[0].children[0].dateTime], [['2026-12-19', '2026-12-25'], '2026-11-28']);
+    form.setAttribute('lang', 'en');
+    form.setAttribute('data-locale', 'en-GB');
+
+    // a month is held to the end of a shorter one, a leap year's February included
+    native.value = '2027-12-31';
+    globalThis.mtt.refresh(native);
+    key('Escape');
+    key('ArrowDown');
+    assert.deepEqual(walk('PageDown', 'PageDown', 'PageDown', ['PageDown', { shiftKey: true }], 'PageUp', 'ArrowRight', 'ArrowRight'),
+        ['2028-01-31', '2028-02-29', '2028-03-29', '2029-03-29', '2029-02-28', '2029-03-01', '2029-03-02']);
+    assert.deepEqual([calendar.dataset.month, marked(), days('aria-selected')], ['2029-03', ['2029-03-02'], []]);
+
+    // today moves on at midnight, and the days are then told anew with it
+    native.value = '2026-12-15';
+    globalThis.mtt.refresh(native);
+    key('Escape');
+    key('ArrowDown');
+    assert.deepEqual([days('aria-current', 'date'), days('aria-selected')], [['2026-12-11'], ['2026-12-15']]);
+    t.mock.timers.setTime(Date.parse('2026-12-12T00:01Z'));
+    assert.deepEqual([walk('ArrowRight'), days('aria-current', 'date'), days('aria-selected'), marked(), cell('2026-12-16').getAttribute('aria-label')],
+        [['2026-12-16'], ['2026-12-12'], ['2026-12-15'], ['2026-12-16'], 'Wednesday, December 16, 2026']);
+    // in the nearest data-time-zone, whichever was asked last; one Intl does not know counts as none
+    const today = zone => {
+        form.setAttribute('data-time-zone', zone);
+        key('ArrowLeft');
+        return days('aria-current', 'date').join();
+    };
+    t.mock.timers.setTime(Date.parse('2026-12-12T15:30Z'));
+    assert.deepEqual(['Asia/Tokyo', 'America/Los_Angeles', 'Pacific/Kiritimati', 'Asia/Tokyo', 'Mars/Phobos', ''].map(today),
+        ['2026-12-13', '2026-12-12', '2026-12-13', '2026-12-13', '2026-12-12', '2026-12-12']);
+    form.removeAttribute('data-time-zone');
+    key('Escape');
+});
+
+test('Time field: the wheels list what min, max and step leave, on any clock, and a move writes only what changes', t => {
+    t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-11T13:20Z') });
+    document.body.replaceChildren();
+    const native = el('input', { type: 'time', 'data-dropdown': '', value: '14:30' });
+    const wrap = el('label', { 'data-locale': 'en-GB', lang: 'en' }, [native]);
+    document.body.append(wrap);
+    globalThis.mtt.refresh();
+    const field = native.previousElementSibling;
+    const calendar = wrap.nextElementSibling;
+    const id = field.id.replace('-field', '');
+    const fire = (target, type, init) => target.dispatchEvent(new FakeEvent(type, { bubbles: true, ...init }));
+    const key = name => fire(field, 'keydown', { key: name });
+    const set = (locale, attributes = {}) => {
+        wrap.setAttribute('data-locale', locale);
+        for (const name of ['min', 'max', 'step'])
+            if (name in attributes)
+                native.setAttribute(name, attributes[name]);
+            else
+                native.removeAttribute(name);
+        native.defaultValue = attributes.written ?? '';
+        native.value = attributes.value ?? '';
+        globalThis.mtt.refresh(native);
+        fire(field, 'focusout');
+        fire(field, 'click');
+    };
+    const wheel = name => calendar.children.find(list => list.id === `${id}-${name}`);
+    const texts = name => wheel(name)?.children.map(option => option.textContent).join(' ');
+    // the values a wheel lists, by number: its options' ids end with them
+    const listed = name => wheel(name)?.children.map(option => Number(option.id.split('-').pop())) ?? null;
+    const off = name => wheel(name).children.filter(option => option.getAttribute('aria-disabled') === 'true').map(option => option.textContent).join(' ');
+    const chosen = () => calendar.querySelectorAll('[aria-selected=true]').map(option => option.textContent).join(' ');
+    const stands = () => calendar.children.map(list => list.children[list.scrollTop / 40]?.textContent).join(' ');
+    const cursor = () => document.getElementById(field.getAttribute('aria-activedescendant'))?.textContent;
+    const walk = (...keys) => keys.map(name => (key(name), `${cursor()}=${native.value}`)).join(' ');
+
+    // What an input takes, reckoned the long way: each time, in seconds, a whole number of steps from min, else from
+    // the value it was written with, that is within min and max, over midnight when min is the later. Any step is
+    // reckoned by the minute, which is as far as its wheels go. The cases are few times each, a day of minutes at most.
+    const seconds = time => time ? time.split(':').reduce((sum, part) => sum * 60 + Number(part), 0) * (time.length < 6 ? 60 : 1) : NaN;
+    const expected = ({ min, max, step = '60', written }, halves) => {
+        const [low, high, from] = [min, max, written].map(seconds);
+        const by = step === 'any' ? 60 : Number(step);
+        const base = isNaN(low) ? from || 0 : low;
+        const found = { dayPeriod: new Set(), hour: new Set(), minute: new Set(), second: new Set() };
+        for (const [start, end] of low > high ? [[0, high], [low, 86399]] : [[low || 0, isNaN(high) ? 86399 : high]]) {
+            assert.ok((end - start) / by <= 1440, 'a case of few times');
+            for (let at = base + Math.ceil((start - base) / by) * by; at <= end; at += by) {
+                found.dayPeriod.add(Math.floor(at / 43200));
+                found.hour.add(Math.floor(at / 3600) % (halves ? 12 : 24));
+                found.minute.add(Math.floor(at / 60) % 60);
+                found.second.add(at % 60);
+            }
+        }
+        return Object.fromEntries(Object.entries(found).map(([name, parts]) => [name, [...parts].sort((a, b) => a - b)]));
+    };
+    const cases = [
+        // steps that divide neither a minute nor an hour, from midnight, from min and from the value written
+        { step: '7', max: '02:00' }, { step: '7', min: '09:00:03', max: '09:02:00' }, { step: '13', min: '23:59:00' }, { step: '2', min: '10:00', max: '10:30' }, { step: '90' },
+        { step: '420' }, { step: '420', min: '09:10', max: '17:00' }, { step: '5400' }, { step: '5400', written: '10:07' }, { step: '2520', min: '00:07' },
+        { step: '600', written: '10:07' }, { step: '61' }, { step: '3601', max: '06:00' }, { step: '43200', min: '05:30' }, { step: '86400', min: '13:13:13' },
+        // min and max: a stretch within a minute, one over midnight, a single time, and none at all on the step
+        { min: '09:30', max: '09:30' }, { min: '22:00', max: '02:00', step: '1800' }, { min: '23:59:50', max: '00:00:10', step: '1' },
+        { min: '13:05', max: '13:50', step: '900' }, { min: '11:59:58', max: '12:00:01', step: '1' }, { min: '18:00', max: '05:00', step: '43200' },
+        { max: '11:59' }, { min: '12:00' }, { step: 'any', min: '10:10', max: '10:20' }, { step: 'any' }, {}
+    ];
+    for (const [locale, halves] of [['en-GB', false], ['en-US', true], ['en-US-u-hc-h23', false], ['ja-JP-u-hc-h11', true]])
+        for (const attributes of cases) {
+            set(locale, attributes);
+            const wants = expected(attributes, halves);
+            const said = JSON.stringify([locale, attributes]);
+            // nothing to pick from leaves the picker closed
+            assert.equal(calendar.matches(':popover-open'), wants.hour.length > 0, said);
+            if (!wants.hour.length)
+                continue;
+            assert.deepEqual([listed('hour'), listed('minute')], [wants.hour, wants.minute], said);
+            assert.deepEqual(listed('dayPeriod'), halves ? wants.dayPeriod : null, said);
+            // seconds have a wheel where the step asks for them
+            assert.deepEqual(listed('second'), Number(attributes.step) % 60 || seconds(attributes.min) % 60 ? wants.second : null, said);
+            // an empty field's wheels stand on a time the input takes, each on a value it lists, with none chosen
+            assert.equal(chosen(), '', said);
+            assert.ok(calendar.children.every(list => list.scrollTop / 40 < list.children.length), said);
+        }
+
+    // the hours of each clock: 12 leads a clock that has it, midnight is 24 on one that writes it so, and 0 where it is 0
+    const hours = locale => (set(locale, { value: '00:30' }), [texts('hour'), chosen(), field.value.replace(/\s/g, ' ')]);
+    assert.deepEqual(hours('en-US'), ['12 1 2 3 4 5 6 7 8 9 10 11', '12 30 AM', '12:30 AM']);
+    assert.deepEqual(hours('en-US-u-hc-h11'), ['0 1 2 3 4 5 6 7 8 9 10 11', '0 30 AM', '0:30 AM']);
+    assert.deepEqual(hours('en-US-u-hc-h23'), ['00 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23', '00 30', '00:30']);
+    assert.deepEqual(hours('en-US-u-hc-h24'), ['24 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23', '24 30', '24:30']);
+    assert.deepEqual(hours('de'), ['00 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23', '00 30', '00:30']);
+    // only the half of the day that min and max leave
+    set('en-US', { min: '13:00', max: '15:30', step: '1800', value: '14:00' });
+    assert.deepEqual([texts('hour'), texts('minute'), texts('dayPeriod'), chosen()], ['1 2 3', '00 30', 'PM', '2 00 PM']);
+
+    // over midnight by the keyboard: the wheel runs in the order of its values, and an hour moves the minutes max rules out
+    set('en-GB', { min: '22:00', max: '02:00', step: '1800', value: '23:30' });
+    key('ArrowDown');
+    assert.deepEqual([texts('hour'), cursor(), off('minute')], ['00 01 02 22 23', '23', '']);
+    assert.equal(walk('ArrowDown', 'ArrowUp', 'Home', 'ArrowDown', 'ArrowDown', 'ArrowRight', 'ArrowDown', 'End', 'ArrowLeft', 'ArrowUp'),
+        '23=23:30 22=22:30 00=00:30 01=01:30 02=02:00 00=02:00 00=02:00 00=02:00 02=02:00 01=01:00');
+    assert.deepEqual([off('minute'), stands(), chosen()], ['', '01 00', '01 00']);
+    // a step that divides no minute: the seconds an hour and a minute leave, and those they don't, which the arrows pass over
+    set('en-GB', { step: '7', min: '09:00:03', max: '09:02:00', value: '09:00:10' });
+    assert.deepEqual([texts('hour'), texts('minute'), texts('second'), off('second')], ['09', '00 01', '03 06 10 13 17 20 24 27 31 34 38 41 45 48 52 55 59', '06 13 20 27 34 41 48 55']);
+    key('ArrowDown');
+    assert.equal(walk('ArrowRight', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'End', 'ArrowLeft', 'ArrowDown', 'ArrowRight', 'Home'),
+        '00=09:00:10 10=09:00:10 17=09:00:17 10=09:00:10 03=09:00:03 03=09:00:03 59=09:00:59 00=09:00:59 01=09:01:55 55=09:01:55 06=09:01:06');
+    key('Escape');
+
+    // the wheels of a step of a second are listed without trying every second of the day, each time of them (counted
+    // as the times time.ts's reach() rounds up to a step)
+    const { ceil } = Math;
+    let rounded = 0;
+    Math.ceil = value => (rounded++, ceil(value));
+    try {
+        for (const attributes of [{ step: '1', value: '14:30:15' }, { step: '2', value: '14:30:16' }, { step: 'any', value: '14:30:15' }, { step: '7', min: '00:00:01', value: '14:30:15' }]) {
+            set('en-US', attributes);
+            key('ArrowDown');
+            key('ArrowDown');
+        }
+    } finally {
+        Math.ceil = ceil;
+    }
+    assert.ok(rounded < 4000, `${rounded} times rounded`);
+    set('en-US', { step: '1', value: '14:30:15' });
+    assert.deepEqual([calendar.children.map(list => list.children.length), chosen()], [[12, 60, 60, 2], '2 30 15 PM']);
+    set('en-GB', { step: '2', value: '14:30:16' });
+    assert.deepEqual([calendar.children.map(list => list.children.length), texts('second').slice(0, 11), chosen()], [[24, 60, 30], '00 02 04 06', '14 30 16']);
+
+    // A move from wheel to wheel marks the cursor and nothing else; a turn writes the times that follow from it, and no
+    // attribute with the value it had. No formatter is made on the way, and wheel labels are not reformatted when the
+    // wheels themselves stay.
+    set('en-US', { step: '1', value: '14:30:15', min: '09:00', max: '17:30' });
+    key('ArrowDown');
+    let aside, turned, formatted = 0;
+    const { formatToParts } = Intl.DateTimeFormat.prototype;
+    Intl.DateTimeFormat.prototype.formatToParts = function (...args) {
+        formatted++;
+        return formatToParts.apply(this, args);
+    };
+    let formats;
+    try {
+        formats = made(() => {
+            aside = writes(() => walk('ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowLeft'));
+            turned = writes(() => assert.equal(walk('ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowDown', 'ArrowLeft', 'ArrowDown', 'End'), '14=14:30:14 15=14:30:15 30=14:30:15 31=14:31:15 2=14:31:15 3=15:31:15 5=17:30'));
+        }, 'DateTimeFormat', 'DisplayNames');
+    } finally {
+        Intl.DateTimeFormat.prototype.formatToParts = formatToParts;
+    }
+    assert.ok(formatted < 80, `${formatted} formatToParts calls across 11 keys (not 134 per key)`);
+    assert.deepEqual([...new Set(aside.map(([, name]) => name))], ['class', 'aria-activedescendant']);
+    // (the fake DOM writes a class it takes away, there or not)
+    assert.deepEqual(turned.filter(([, name, was, value]) => was === value && name !== 'class'), []);
+    assert.deepEqual([...new Set(turned.map(([, name]) => name))].sort(), ['aria-activedescendant', 'aria-disabled', 'aria-selected', 'class', 'datetime']);
+    assert.deepEqual([formats, chosen(), stands(), off('minute')], [0, '5 30 00 PM', '5 30 00 PM', '31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59']);
+
+    // every wheel is written before any is measured, and measured before any is turned: one layout a draw
+    const order = [];
+    const { scrollTo, setAttribute } = FakeElement.prototype;
+    for (const option of calendar.querySelectorAll('[role=option]'))
+        Object.defineProperty(option, 'offsetHeight', { configurable: true, get: () => (order.push('measure'), 40) });
+    FakeElement.prototype.scrollTo = function (to) { order.push('turn'); return scrollTo.call(this, to); };
+    FakeElement.prototype.setAttribute = function (name, value) {
+        if (calendar.contains(this) && name !== 'class' && name !== 'id')
+            order.push('write');
+        return setAttribute.call(this, name, value);
+    };
+    try {
+        key('ArrowUp');
+    } finally {
+        Object.assign(FakeElement.prototype, { scrollTo, setAttribute });
+    }
+    assert.equal(native.value, '16:30');
+    assert.match(order.join(' '), /^(write )+measure measure measure measure turn turn turn turn$/);
+
+    // the clock and the words may change under an open picker: the next draw makes the wheels anew, from the same value
+    const drawn = () => (fire(field, 'click'), [calendar.children.map(list => list.getAttribute('aria-label')).join(' '), chosen(), stands()]);
+    key('Escape');
+    assert.deepEqual(drawn(), ['hour minute second AM/PM', '4 30 00 PM', '4 30 00 PM']);
+    wrap.setAttribute('data-locale', 'en-GB');
+    assert.deepEqual(drawn(), ['hour minute second', '16 30 00', '16 30 00']);
+    wrap.setAttribute('lang', 'de');
+    assert.deepEqual([drawn(), calendar.lang], [['Stunde Minute Sekunde', '16 30 00', '16 30 00'], 'de']);
+    wrap.setAttribute('data-locale', 'ko');
+    assert.deepEqual([drawn(), calendar.children.map(list => list.id.slice(id.length + 1))], [['Tageshälfte Stunde Minute Sekunde', 'PM 4 30 00', 'PM 4 30 00'], ['dayPeriod', 'hour', 'minute', 'second']]);
+    // so may min, max and step: the value they leave out is chosen on no wheel that has no place for it
+    native.setAttribute('step', '1800');
+    native.setAttribute('max', '15:30');
+    assert.deepEqual([drawn(), texts('hour'), texts('minute')], [['Tageshälfte Stunde Minute', 'PM 30', 'PM 3 30'], '12 1 2 3 9 10 11', '00 30']);
+    key('Escape');
+});
+
+test('A blurred window or a hidden tab closes the dropdowns of every kind, and leaves the drawer and hints open', () => {
+    document.body.replaceChildren();
+    const date = el('input', { type: 'date', 'data-dropdown': '', value: '2026-12-25' });
+    const time = el('input', { type: 'time', 'data-dropdown': '', value: '14:30' });
+    const select = el('select', { 'data-dropdown': '' }, [el('option', { value: 'a' }, ['A']), el('option', { value: 'b' }, ['B'])]);
+    const picker = el('button', { class: 'picker', popovertarget: 'blur-swatches' });
+    const swatches = el('div', { class: 'swatches', id: 'blur-swatches', popover: '' }, [el('input', { type: 'radio', value: '1', checked: true })]);
+    const opener = el('button', { popovertarget: 'blur-menu' });
+    const menu = el('menu', { id: 'blur-menu', popover: '' }, [el('li', {}, [el('button')])]);
+    const toggle = el('button');
+    const drawer = el('aside', { popover: '' });
+    const asker = el('button');
+    const hint = el('div', { popover: 'hint' });
+    document.body.append(el('label', {}, [date]), el('label', {}, [time]), el('label', {}, [select]), el('label', {}, [picker]), swatches,
+        opener, menu, el('div', { class: 'app' }, [toggle, drawer]), asker, hint);
+    globalThis.mtt.refresh();
+    const fields = document.body.querySelectorAll('input[role=combobox]');
+    assert.equal(fields.length, 3);
+    // each field's popup goes after its label
+    const popups = fields.map(field => field.parentElement.nextElementSibling);
+    assert.deepEqual(popups.map(popup => popup.matches('.calendar[popover], [role=listbox][popover]')), [true, true, true]);
+
+    for (const hide of [() => windowEvent('blur'), () => { document.hidden = true; document.dispatchOn(document, new FakeEvent('visibilitychange')); }]) {
+        for (const [index, field] of fields.entries())
+            popups[index].showPopover({ source: field });
+        swatches.showPopover({ source: picker });
+        menu.showPopover({ source: opener });
+        drawer.showPopover({ source: toggle });
+        hint.showPopover({ source: asker });
+        assert.deepEqual(popups.map(popup => popup._popoverOpen), [true, true, true]);
+        hide();
+        document.hidden = false;
+        assert.deepEqual([...popups, swatches, menu, drawer, hint].map(popover => popover._popoverOpen), [false, false, false, false, false, true, true]);
+        assert.deepEqual([...fields, picker].map(trigger => trigger.getAttribute('aria-expanded')), ['false', 'false', 'false', 'false']);
+        drawer.hidePopover();
+        hint.hidePopover();
+    }
+});
+
+test('Guards share one observer of each kind, watch states from the first, and a box seen gone closes only its own popover', () => {
+    document.body.replaceChildren();
+    // the popovers earlier tests left guarded are seen gone, so that none is guarded
+    for (const [element, seen] of [...resizers])
+        seen([{ target: element }]);
+    const made = { IntersectionObserver: 0, ResizeObserver: 0 };
+    const kept = { ...globalThis };
+    for (const name of Object.keys(made))
+        globalThis[name] = class extends kept[name] {
+            constructor (callback) {
+                super(callback);
+                made[name]++;
+            }
+        };
+    // states are watched by a MutationObserver: the stub shared with IntersectionObserver
+    const { observe, disconnect } = kept.MutationObserver.prototype;
+    let states = 0, stopped = 0, watcher;
+    kept.MutationObserver.prototype.observe = function (target, ...rest) {
+        if (target === document)
+            (states++, watcher = this);
+        return observe.call(this, target, ...rest);
+    };
+    kept.MutationObserver.prototype.disconnect = function () {
+        if (this === watcher)
+            stopped++;
+        return disconnect.call(this);
+    };
+    try {
+        const pairs = [1, 2, 3].map(n => {
+            const opener = el('button', { popovertarget: `shared-${n}` });
+            const menu = el('menu', { id: `shared-${n}`, popover: '' }, [el('li', {}, [el('button')])]);
+            document.body.append(opener, menu);
+            return [opener, menu];
+        });
+        for (const [opener, menu] of pairs)
+            menu.showPopover({ source: opener });
+        assert.deepEqual(made, { IntersectionObserver: 0, ResizeObserver: 0 });
+        // no guard was left from before: the first of the three starts watching states, the others share it
+        assert.equal(states, 1);
+
+        // one callback for every element; an invoker seen disabled closes its own menu alone
+        const [[first, firstMenu], [second, secondMenu]] = pairs;
+        assert.equal(resizers.get(first), resizers.get(secondMenu));
+        first.disabled = true;
+        resizers.get(first)([{ target: first }, { target: secondMenu }]);
+        assert.deepEqual(pairs.map(([, menu]) => menu._popoverOpen), [false, true, true]);
+        assert.equal(resizers.has(first), false);
+        assert.equal(resizers.has(second), true);
+        for (const [, menu] of pairs)
+            menu.hidePopover();
+        assert.deepEqual([first, firstMenu, second, secondMenu].map(element => resizers.has(element)), [false, false, false, false]);
+        // the last gone stops watching, and the next first starts again
+        assert.equal(stopped, 1);
+        pairs[2][1].showPopover({ source: pairs[2][0] });
+        assert.equal(states, 2);
+        pairs[2][1].hidePopover();
+        assert.equal(stopped, 2);
+    } finally {
+        globalThis.IntersectionObserver = kept.IntersectionObserver;
+        globalThis.ResizeObserver = kept.ResizeObserver;
+        Object.assign(kept.MutationObserver.prototype, { observe, disconnect });
+    }
+});
+
+test('The value tip watches a chart once while its marks are pointed at in turn', () => {
+    document.body.replaceChildren();
+    // anchored to the chart, as a spark's tip is, so the tip stays open from mark to mark: here a toggle event comes at once
+    globalThis.mtt.tips('.turns', { marks: chart => chart.children, anchor: (_mark, chart) => chart });
+    const marks = ['A', 'B', 'C'].map((label, index) => el('i', { 'data-label': label, 'data-value': String(index) }));
+    const chart = el('div', { class: 'turns' }, marks);
+    const other = el('div', { class: 'turns' }, [el('i', { 'data-label': 'D', 'data-value': '3' })]);
+    document.body.append(chart, other);
+    const { observe, takeRecords } = MutationObserver.prototype;
+    const watched = [];
+    MutationObserver.prototype.observe = function (target, ...rest) {
+        if (target === chart || target === other)
+            watched.push(target);
+        return observe.call(this, target, ...rest);
+    };
+    // what lighting the next mark of a watched chart changed is dropped, not taken for a change of the chart
+    MutationObserver.prototype.takeRecords = function () {
+        watched.push('dropped');
+        return takeRecords.call(this);
+    };
+    try {
+        for (const mark of [...marks, other.firstChild])
+            mark.dispatchEvent(new FakeEvent('pointermove', { bubbles: true }));
+        const tip = document.body.querySelector('[data-mtt-tip]');
+        assert.equal(tip.textContent, 'D3');
+        assert.deepEqual(watched.map(target => target === chart ? 'chart' : target === other ? 'other' : target), ['chart', 'dropped', 'dropped', 'other']);
+        assert.deepEqual([...marks, other.firstChild].map(mark => mark.hasAttribute('data-mtt-shown')), [false, false, false, true]);
+        document.body.dispatchEvent(new FakeEvent('pointerdown', { bubbles: true }));
+        assert.equal(tip._popoverOpen, false);
+    } finally {
+        Object.assign(MutationObserver.prototype, { observe, takeRecords });
+    }
+});
+
+// gc() is there as npm test runs node with --expose-gc
+test('The control pressed last is held weakly: taken from the page, it can be collected', { skip: !globalThis.gc && 'run with --expose-gc' }, async () => {
+    document.body.replaceChildren();
+    const collected = (() => {
+        const pressed = el('button', { type: 'button' });
+        document.body.append(pressed);
+        pressed.dispatchEvent(new FakeEvent('click', { bubbles: true }));
+        pressed.remove();
+        return new WeakRef(pressed);
+    })();
+    for (let round = 0; round < 3 && collected.deref(); round++) {
+        await new Promise(resolve => setImmediate(resolve));
+        gc();
+    }
+    assert.equal(collected.deref(), undefined);
 });

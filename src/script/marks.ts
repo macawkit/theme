@@ -51,8 +51,11 @@ function drawSpark (spark: HTMLElement) {
 
 upgrade('.spark', HTMLElement, drawSpark);
 
+// whether CSS reads numbers from attributes itself, as marks.css does (and meter.css, in the full builds)
+export const typedAttr = CSS.supports('width', 'calc(attr(data-mtt type(<number>), 0) * 1%)');
+
 // without typed attr(), the values marks.css reads from attributes are set as properties
-if (!CSS.supports('width', 'calc(attr(data-mtt type(<number>), 0) * 1%)')) {
+if (!typedAttr) {
     upgrade('[role=meter]', HTMLElement, meter => meter.style.setProperty('--value',
         `${fraction(numberAttr(meter, 'aria-valuenow', 0), numberAttr(meter, 'aria-valuemin', 0), numberAttr(meter, 'aria-valuemax', 100)) * 100}%`));
     upgrade('.share > i[data-value]', HTMLElement, part => part.style.setProperty('--value', String(numberAttr(part, 'data-value', 0))));

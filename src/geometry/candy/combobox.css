@@ -48,6 +48,15 @@ menu[popover] :is(a, button, label),
     border-radius: calc(var(--radius-small) - var(--margin-minimal));
 }
 
+/* today's tile (candy/base.css) fills the day of a date field's calendar as the tiles above do, and gives way to the chosen fill */
+.calendar[popover] td[aria-current]::before {
+    inset: 0;
+}
+
+.calendar[popover] td[aria-selected=true]::before {
+    content: none;
+}
+
 [role=option] {
     --option-fill: #0000;
     transition:
@@ -126,7 +135,7 @@ tr[role=option]:focus-visible,
 
 @supports (anchor-scope: --mtt-item) {
     @media (width >= 600px) {
-        menu[popover] li:has(> menu) > menu {
+        menu[popover] li > menu {
             margin-block: calc(-1 * var(--margin-minimal) - 1px);
             padding: var(--margin-minimal);
             background-color: var(--mtt-color-panel);

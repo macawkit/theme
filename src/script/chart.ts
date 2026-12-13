@@ -1,5 +1,6 @@
 // A chart drawn from the table in a .chart (README, Charts), styled by chart.css. An extra: the minimal builds leave both out.
 import { upgrade, number, make } from './core.ts';
+import { intl, langOf } from './locale.ts';
 import { tips } from './tip.ts';
 
 const kinds = ['line', 'area'] as const;
@@ -14,27 +15,19 @@ function scale (max: number, whole: boolean) {
     return { step, steps: Math.ceil(max / step - 1e-9) || 1 };
 }
 
-// a page's lang may not be one Intl takes
-function compact () {
-    try {
-        return new Intl.NumberFormat(document.documentElement.lang || undefined, { notation: 'compact' });
-    } catch {
-        return new Intl.NumberFormat(undefined, { notation: 'compact' });
-    }
-}
-
-// x labels are thinned to those with room: each is then centred under an odd run of rows, all of them there
+// x labels are thinned to those with room: each is then centered under an odd run of rows, all of them there.
+// The widths are read here and the labels hidden by what this returns, so the charts resized together are read at once.
 function fit (drawn: Element) {
     const labels = [...drawn.children[2].children].filter(label => label instanceof HTMLElement);
     const room = drawn.children[2].clientWidth / labels.length;
     const stride = Math.ceil(Math.max(...labels.map(label => label.offsetWidth)) / room) | 1;
-    labels.forEach((label, at) => {
+    return () => labels.forEach((label, at) => {
         const shown = at % stride === stride >> 1 && at + (stride >> 1) < labels.length;
         label.style.setProperty('visibility', shown ? '' : 'hidden');
     });
 }
 
-const resized = new ResizeObserver(entries => entries.forEach(entry => fit(entry.target)));
+const resized = new ResizeObserver(entries => entries.map(entry => fit(entry.target)).forEach(hide => hide()));
 
 function draw (chart: HTMLElement) {
     const table = chart.querySelector(':scope > table');
@@ -60,7 +53,8 @@ function draw (chart: HTMLElement) {
             return { text: cell?.textContent.trim() ?? '', value, from, to: from + value };
         });
     });
-    const { step, steps } = scale(Math.max(...marks.flat().map(mark => mark.to)), marks.flat().every(mark => Number.isInteger(mark.value)));
+    const all = marks.flat();
+    const { step, steps } = scale(Math.max(...all.map(mark => mark.to)), all.every(mark => Number.isInteger(mark.value)));
     const part = (value: number) => +(value / (step * steps) * 100).toFixed(2);
     const names = rows.map(cells => cells[0]?.textContent.trim() ?? '');
 
@@ -103,7 +97,7 @@ function draw (chart: HTMLElement) {
         }
     });
 
-    const format = compact();
+    const format = intl(Intl.NumberFormat, langOf(chart), { notation: 'compact' });
     const ticks = Array.from({ length: steps + 1 }, (_, index) => make('small', '', format.format(index * step)));
     const plot = make('div', '', ...fills, ...columns, ...strokes);
     plot.style.setProperty('background-size', `100% ${100 / steps}%`);
@@ -118,11 +112,13 @@ function draw (chart: HTMLElement) {
         drawn.setAttribute('data-mtt-chart', '');
         drawn.setAttribute('aria-hidden', 'true');
         chart.append(drawn);
-        resized.observe(drawn);
     }
     drawn.replaceChildren(make('div', '', ...ticks), plot, make('div', '', ...names.map(name => make('small', '', name))), ...legend);
     sources.set(drawn, source);
-    fit(drawn);
+    // its labels are fitted once laid out, before the frame paints, rather than laid out here: observed anew, it is
+    // reported even at the size it had
+    resized.unobserve(drawn);
+    resized.observe(drawn);
 }
 
 upgrade('.chart', HTMLElement, draw);

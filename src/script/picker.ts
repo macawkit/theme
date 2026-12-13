@@ -11,9 +11,9 @@ function pickerTarget (button: Element) {
     return target?.matches('.swatches[popover]') ? target : null;
 }
 
-function pickerTrigger (swatches: Element) {
+function pickerTrigger (swatches: Element, expanded = false) {
     return swatches.id
-        ? document.querySelector<HTMLButtonElement>(`button.picker[popovertarget="${CSS.escape(swatches.id)}"]`)
+        ? document.querySelector<HTMLButtonElement>(`button.picker[popovertarget="${CSS.escape(swatches.id)}"]${expanded ? '[aria-expanded=true]' : ''}`)
         : null;
 }
 
@@ -28,8 +28,9 @@ function livePicker (button: Element) {
 // Safari doesn't focus a clicked button, so the focus goes back to the trigger by hand
 function closeSwatches (swatches: HTMLElement) {
     if (swatches.matches(':popover-open')) {
+        const trigger = pickerTrigger(swatches, true) ?? pickerTrigger(swatches);
         swatches.hidePopover();
-        pickerTrigger(swatches)?.focus();
+        trigger?.focus();
     }
 }
 
@@ -69,7 +70,9 @@ function syncPicker (button: HTMLElement) {
         name.dataset.label = fallback;
     value.append(name);
 
-    button.replaceChildren(value);
+    // the same choice keeps its value: a node added or taken restyles what has a :has() over it
+    if (button.childNodes.length !== 1 || !button.firstChild?.isEqualNode(value))
+        button.replaceChildren(value);
     button.toggleAttribute('data-mtt-empty', !chosen || !hasColor);
     if (!button.hasAttribute('aria-expanded'))
         button.setAttribute('aria-expanded', String(swatches.matches(':popover-open')));
@@ -140,15 +143,23 @@ on('keydown', swatchRadios, HTMLInputElement, (swatch, event) => {
         closeSwatches(swatches);
 });
 
-// the trigger's aria-expanded follows however they open or close, the guard included
+// the trigger's aria-expanded follows however they open or close, the guard included; swatches opening for a trigger in
+// a <label> are the field's, and keep to its width (picker.css)
 document.addEventListener('beforetoggle', event => {
-    if (event.target instanceof Element && event.target.matches('.swatches[popover]'))
-        pickerTrigger(event.target)?.setAttribute('aria-expanded', String(event.newState === 'open'));
+    if (!(event.target instanceof Element && event.target.matches('.swatches[popover]')))
+        return;
+
+    const open = event.newState === 'open';
+    const source = event.source instanceof HTMLButtonElement && event.source.matches('button.picker') ? event.source : null;
+    const button = source ?? (open ? null : pickerTrigger(event.target, true)) ?? pickerTrigger(event.target);
+    button?.setAttribute('aria-expanded', String(open));
+    if (open)
+        event.target.toggleAttribute('data-mtt-field', button?.parentElement instanceof HTMLLabelElement);
 }, true);
 anchors('.swatches[popover]', (_swatches, trigger) => {
     if (trigger.matches('button.picker'))
         trigger.setAttribute('aria-expanded', 'false');
-});
+}, { blur: true });
 
 document.addEventListener('toggle', event => {
     const swatches = event.target;

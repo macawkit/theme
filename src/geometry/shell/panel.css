@@ -130,17 +130,33 @@ dialog::backdrop {
     backdrop-filter: var(--disabled-filter);
 }
 
+/* the rule runs from the start edge to the end one, which is the chip's side */
 header,
 details > summary {
+    --rule-from: calc(100% - var(--chip-side) + var(--chip-turn) * var(--rule-start, 0px));
     background:
-        linear-gradient(var(--mtt-color-text-decorated), var(--mtt-color-text-decorated)) var(--rule-start, 0) 100% / calc(var(--chip) * 2) 1px no-repeat,
-        linear-gradient(var(--mtt-color-line-highlight), var(--mtt-color-line-highlight)) calc(100% - var(--rule-end, 0px)) 100% / var(--chip) 1px no-repeat,
-        linear-gradient(var(--mtt-color-line-dimmed), var(--mtt-color-line-dimmed)) var(--rule-start, 0) 100% / calc(100% - var(--rule-start, 0px) - var(--rule-end, 0px)) 1px no-repeat;
+        linear-gradient(var(--mtt-color-text-decorated), var(--mtt-color-text-decorated)) var(--rule-from) 100% / calc(var(--chip) * 2) 1px no-repeat,
+        linear-gradient(var(--mtt-color-line-highlight), var(--mtt-color-line-highlight)) calc(var(--chip-side) - var(--chip-turn) * var(--rule-end, 0px)) 100% / var(--chip) 1px no-repeat,
+        linear-gradient(var(--mtt-color-line-dimmed), var(--mtt-color-line-dimmed)) var(--rule-from) 100% / calc(100% - var(--rule-start, 0px) - var(--rule-end, 0px)) 1px no-repeat;
     background-origin: border-box;
 }
 
 details:not([open]) > summary {
     background-size: 0 1px, 0 1px, 0 1px;
+}
+
+/* the rule folds with the panel; a transition list can't be added to, so the first three repeat style/base.css's:
+   change them in both */
+@supports (interpolate-size: allow-keywords) {
+    @media (prefers-reduced-motion: no-preference) {
+        details > summary {
+            transition:
+                padding-bottom var(--transition),
+                margin-bottom var(--transition),
+                min-height var(--transition),
+                background-size var(--transition);
+        }
+    }
 }
 
 header.sticky {
@@ -159,16 +175,16 @@ header.sticky::before {
 
     .panel:not(.panel .panel):has(> :is(header:not(.sticky), summary)) {
         counter-increment: mtt-panel;
+    }
 
-        > :is(header:not(.sticky), summary)::before {
-            content: counter(mtt-panel, decimal-leading-zero);
-            flex: none;
-            font-family: var(--mono);
-            font-size: var(--decrease-font-size);
-            font-weight: 400;
-            letter-spacing: var(--letter-spacing-wide);
-            color: var(--mtt-color-text-decorated);
-        }
+    .panel:not(.panel .panel) > :is(header:not(.sticky), summary)::before {
+        content: counter(mtt-panel, decimal-leading-zero);
+        flex: none;
+        font-family: var(--mono);
+        font-size: var(--decrease-font-size);
+        font-weight: 400;
+        letter-spacing: var(--letter-spacing-wide);
+        color: var(--mtt-color-text-decorated);
     }
 }
 
@@ -193,7 +209,7 @@ header.sticky::before {
     }
 
     .app > aside[popover] {
-        box-shadow: 8px 0 24px -8px color-mix(in srgb, var(--shadow-color) min(var(--shadow-strength) * 2.5, 100%), #0000);
+        box-shadow: calc(var(--chip-turn) * 8px) 0 24px -8px color-mix(in srgb, var(--shadow-color) min(var(--shadow-strength) * 2.5, 100%), #0000);
     }
 
     .app > header ~ aside[popover] + * > header.sticky {

@@ -48,11 +48,6 @@ menu[popover] {
         block-size: 1px;
         margin-block: var(--margin-minimal);
     }
-
-    /* submenus list inline and indented below 600px or without anchor-scope */
-    li > menu {
-        padding-inline-start: var(--margin-tight);
-    }
 }
 
 /* the invoker is the implicit anchor: every trigger anchors its own menu or swatches, a combobox its list, a date
@@ -84,16 +79,5 @@ menu[popover] {
         /* natural width: a menu near the edge flips rather than squeezing its items onto two lines */
         inline-size: max-content;
         min-inline-size: max(var(--column-width), anchor-size(width));
-    }
-
-    [role=listbox][popover] {
-        position-try: most-block-size flip-block, flip-inline, flip-block flip-inline;
-        /* at least as wide as the field, growing to the longest option, as menus do */
-        inline-size: max-content;
-        min-inline-size: anchor-size(width);
-        max-inline-size: min(max(anchor-size(width), var(--column-width) * 3), 100vw - var(--margin) * 2);
-        max-height: min(calc(var(--element-height) * 8), 100% - 2 * var(--margin-minimal));
-        /* enforce at least 3 rows so flip-block triggers instead of collapsing the list */
-        min-height: calc-size(max-content, min(size, var(--element-height) * 3));
     }
 }

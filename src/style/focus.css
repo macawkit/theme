@@ -47,7 +47,7 @@ dialog {
     outline: 0;
 }
 
-/* flush items keep the mark inside, clear of neighbours */
+/* flush items keep the mark inside, clear of neighbors */
 nav.tabs > a,
 nav.pages a:not([rel]),
 [role=tab],
@@ -57,7 +57,7 @@ menu[popover] :is(a, button, label),
     --focus-gap: calc(-1 * var(--focus-width));
 }
 
-/* scrolling rows and panes keep it inside too, clear of neighbours and the viewport edge */
+/* scrolling rows and panes keep it inside too, clear of neighbors and the viewport edge */
 :is([role=tablist], nav.tabs, .scroll, .page, .app > aside, .app > aside > nav, .app > aside > nav > :is(ul, ol)):is(:focus-visible, .focus) {
     --focus-gap: calc(-1 * var(--focus-width));
 }

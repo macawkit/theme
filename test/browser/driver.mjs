@@ -77,6 +77,8 @@ export async function launch (name, { width = 1000, height = 800 } = {}) {
         },
         // runs before the page's own scripts on every load
         preload: source => tab.evaluateOnNewDocument(source),
+        // media features the page can't set itself, as { 'prefers-reduced-motion': 'reduce' }; Chromium only (CDP)
+        emulate: features => tab.emulateMediaFeatures(Object.entries(features).map(([name, value]) => ({ name, value }))),
         move: (x, y) => tab.mouse.move(x, y),
         click: (x, y) => tab.mouse.click(x, y),
         key: key => tab.keyboard.press(key),

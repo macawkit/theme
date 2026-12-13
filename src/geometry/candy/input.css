@@ -65,17 +65,32 @@ input[type=color] {
             right calc(var(--chevron-end) + var(--chevron)) center / var(--chevron) var(--chevron),
         linear-gradient(to bottom right, var(--mtt-color-text-muted) calc(50% - .75px), #0000 calc(50% + .75px))
             right var(--chevron-end) center / var(--chevron) var(--chevron);
+
+    /* the same two halves, measured from the other edge */
+    &:dir(rtl) {
+        --field-extra-background:
+            linear-gradient(to bottom left, var(--mtt-color-text-muted) calc(50% - .75px), #0000 calc(50% + .75px))
+                left var(--chevron-end) center / var(--chevron) var(--chevron),
+            linear-gradient(to bottom right, var(--mtt-color-text-muted) calc(50% - .75px), #0000 calc(50% + .75px))
+                left calc(var(--chevron-end) + var(--chevron)) center / var(--chevron) var(--chevron);
+    }
 }
 
 input[type=range] {
+    /* the way the value grows */
+    --fill-to: to right;
     --range-track:
-        linear-gradient(to right, #0000 var(--value, 0%), var(--background) 0),
+        linear-gradient(var(--fill-to), #0000 var(--value, 0%), var(--background) 0),
         var(--candy-stripes),
         var(--gloss),
         var(--fill-color);
     --thumb-elevation: var(--raise-low);
     --thumb-scale: 1;
     --thumb-outline: none;
+
+    &:dir(rtl) {
+        --fill-to: to left;
+    }
 
     &:is(:hover, .hover):not(:disabled, [aria-disabled=true]) {
         --thumb-elevation: var(--raise);
@@ -169,15 +184,7 @@ input[type=range] {
         }
     }
 
-    label > [data-mtt-lead] {
-        --field-inset: calc(var(--margin-tight) + 2px);
-    }
-
-    label:has(> button[data-mtt-clear]:not([hidden])) {
-        --clear-end: 34px;
-
-        > button[data-mtt-clear] {
-            border-radius: 50%;
-        }
+    label > button[data-mtt-clear] {
+        border-radius: 50%;
     }
 }

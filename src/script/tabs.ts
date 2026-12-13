@@ -1,7 +1,9 @@
 import { upgrade, on, isDisabled } from './core.ts';
 
-// scroll only the horizontal container, never the page
+// scroll only the horizontal container, never the page; one that does not overflow has nothing to scroll
 function reveal (row: HTMLElement, item: Element) {
+    if (row.scrollWidth <= row.clientWidth)
+        return;
     const style = getComputedStyle(row);
     const shown = row.getBoundingClientRect();
     const box = item.getBoundingClientRect();
@@ -23,6 +25,8 @@ function selectTab (list: HTMLElement, tab: HTMLElement) {
         return;
 
     reveal(list, tab);
+    // read before the panels change, so the page is laid out once; a tab is as wide chosen or not
+    const place = placement(list, tab);
 
     for (const candidate of tabsOf(list)) {
         const selected = candidate === tab;
@@ -35,25 +39,26 @@ function selectTab (list: HTMLElement, tab: HTMLElement) {
             panel.hidden = !selected;
     }
 
-    placeChosen(list);
+    place();
 }
 
-// expose active tab geometry on the tablist for sliding indicators (e.g. Candy)
+// expose active tab geometry on the tablist for sliding indicators (e.g. Candy): the chosen tab is measured here and
+// put on the list by what this returns, so that lists placed together are all read before any is written
+function placement (list: HTMLElement, tab = list.querySelector(':scope > [role=tab][aria-selected=true]')) {
+    const box = tab instanceof HTMLElement ? [tab.offsetLeft, tab.offsetWidth] : null;
+    return () => {
+        list.toggleAttribute('data-mtt-tab', !!box);
+        if (!box)
+            return;
+        list.style.setProperty('--mtt-tab-left', `${box[0]}px`);
+        list.style.setProperty('--mtt-tab-width', `${box[1]}px`);
+    };
+}
+
 const tabsResized = new ResizeObserver(entries => {
-    for (const list of new Set(entries.map(entry => entry.target.closest('[role=tablist]'))))
-        if (list instanceof HTMLElement)
-            placeChosen(list);
+    const lists = new Set(entries.map(entry => entry.target.closest('[role=tablist]')));
+    [...lists].filter(list => list instanceof HTMLElement).map(list => placement(list)).forEach(place => place());
 });
-
-function placeChosen (list: HTMLElement) {
-    const tab = list.querySelector(':scope > [role=tab][aria-selected=true]');
-    list.toggleAttribute('data-mtt-tab', tab instanceof HTMLElement);
-    if (!(tab instanceof HTMLElement))
-        return;
-
-    list.style.setProperty('--mtt-tab-left', `${tab.offsetLeft}px`);
-    list.style.setProperty('--mtt-tab-width', `${tab.offsetWidth}px`);
-}
 
 upgrade('[role=tablist]', HTMLElement, list => {
     const tabs = tabsOf(list);
@@ -65,16 +70,25 @@ upgrade('[role=tablist]', HTMLElement, list => {
     for (const element of [list, ...tabs])
         tabsResized.observe(element);
 
-    placeChosen(list);
+    placement(list)();
 });
 
-// wait for webfonts so tab widths are final before scrolling the active item into view
+// wait for webfonts so tab widths are final before scrolling the active item into view: the rows met meanwhile wait
+// together, each once however often the page is refreshed
 const chosenRows = '[role=tablist], nav.tabs, .app > aside > nav:not(.tabs, .crumbs, .pages, :has(> :is(ul, ol))), .app > aside > nav:not(.tabs, .crumbs, .pages) > :is(ul, ol)';
-upgrade(chosenRows, HTMLElement, row => document.fonts.ready.then(() => {
-    const chosen = row.querySelector(':scope > :is([aria-selected=true], [aria-current]:not([aria-current=false])), :scope > li > [aria-current]:not([aria-current=false])');
-    if (chosen)
-        reveal(row, chosen);
-}));
+const unrevealed = new Set<HTMLElement>();
+upgrade(chosenRows, HTMLElement, row => {
+    if (!unrevealed.size)
+        document.fonts.ready.then(() => {
+            for (const waiting of unrevealed) {
+                const chosen = waiting.querySelector(':scope > :is([aria-selected=true], [aria-current]:not([aria-current=false])), :scope > li > [aria-current]:not([aria-current=false])');
+                if (chosen)
+                    reveal(waiting, chosen);
+            }
+            unrevealed.clear();
+        });
+    unrevealed.add(row);
+});
 
 on('click', '[role=tablist] > [role=tab]', HTMLElement, tab => {
     const list = tab.parentElement;

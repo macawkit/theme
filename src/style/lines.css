@@ -72,9 +72,12 @@
     opacity: 1;
 }
 
+/* its points and strokes keep their colors on paper and in forced colors, as a spark's bars do */
 .spark > [data-mtt-plot] :is(i, svg) {
     --fill-color: var(--color);
     --glow-color: color-mix(in srgb, var(--glow-source, #0000) var(--glow-strength), #0000);
+    print-color-adjust: exact;
+    forced-color-adjust: none;
 }
 
 @supports (color: oklch(from red l c h)) {

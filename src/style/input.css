@@ -178,7 +178,8 @@ input[type=file] {
         appearance: none;
         inline-size: var(--element-height-tiny);
         block-size: var(--element-height-tiny);
-        margin: 0 var(--margin-tight) 0 0;
+        margin: 0;
+        margin-inline-end: var(--margin-tight);
         padding: 0;
         border: 0;
         font-size: 0;

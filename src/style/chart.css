@@ -6,8 +6,9 @@
     position: relative;
 }
 
-/* drawn, the table is left to screen readers; a table takes no size or clip until it is a block */
-.chart:has(> [data-mtt-chart]) > table {
+/* drawn, the table is left to screen readers; a table takes no size or clip until it is a block. The drawing comes
+   after the table, as chart.ts appends it. */
+.chart > table:has(~ [data-mtt-chart]) {
     display: block;
     position: absolute;
     width: 1px;
@@ -23,7 +24,7 @@
     /* the plot keeps its height with or without a legend, and takes what a taller .chart gives */
     grid-template: minmax(calc(var(--element-height) * 3), 1fr) auto / auto minmax(0, 1fr);
     gap: var(--margin-minimal) var(--margin-tight);
-    /* the top tick is centred on the plot's edge */
+    /* the top tick is centered on the plot's edge */
     padding-block-start: .5lh;
     font-variant-numeric: tabular-nums;
     color: var(--mtt-color-text-muted);
@@ -46,7 +47,7 @@
         }
     }
 
-    /* the ticks are evenly spread, each centred on its line */
+    /* the ticks are evenly spread, each centered on its line */
     > :nth-child(1) {
         display: flex;
         flex-direction: column-reverse;
@@ -151,7 +152,7 @@
         scale: -1 1;
     }
 
-    /* a label is centred under its row and runs under the rows beside it: the script hides those it would meet,
+    /* a label is centered under its row and runs under the rows beside it: the script hides those it would meet,
        and one that is hidden still reaches past the plot's end */
     > :nth-child(3) {
         display: grid;

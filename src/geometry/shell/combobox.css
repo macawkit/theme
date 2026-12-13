@@ -44,7 +44,7 @@ menu[popover],
 
 @supports (anchor-scope: --mtt-item) {
     @media (width >= 600px) {
-        menu[popover] li:has(> menu) > menu {
+        menu[popover] li > menu {
             margin-block: -1px;
             background-color: var(--mtt-color-body);
             border: 1px solid var(--mtt-color-line);

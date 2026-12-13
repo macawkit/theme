@@ -103,6 +103,15 @@ input[type=range] {
     }
 }
 
+/* the marks are the data: they keep their colors on paper and in forced colors, as a chart's do */
+.spark > i,
+.share > i,
+[role=meter]::before,
+.swatch {
+    print-color-adjust: exact;
+    forced-color-adjust: none;
+}
+
 .spark > i,
 .share > i,
 [role=meter]::before,

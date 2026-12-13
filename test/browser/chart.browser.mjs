@@ -1,7 +1,7 @@
 // A chart drawn from its table in Chromium and Firefox: npm run test:browser.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { browsers, launch, until, watch } from './driver.mjs';
+import { atPaint, browsers, launch, until, watch } from './driver.mjs';
 
 const url = new URL('./chart.html', import.meta.url).href;
 const near = (actual, expected, message, by = 1.5) => assert.ok(Math.abs(actual - expected) < by, `${message}: ${actual} is not ${expected}`);
@@ -37,7 +37,7 @@ for (const name of ['chromium', 'firefox'])
             [100, 20, 160, 80].forEach((value, index) => {
                 near(bars[index].height, plot.height * value / 200, `bar ${index}`);
                 near(bars[index].bottom, plot.bottom, `bar ${index} stands on the axis`);
-                near((bars[index].left + bars[index].right) / 2, plot.left + plot.width * (index + .5) / 4, `bar ${index} is centred in its column`);
+                near((bars[index].left + bars[index].right) / 2, plot.left + plot.width * (index + .5) / 4, `bar ${index} is centered in its column`);
             });
             [40, 120, 60, 150].forEach((value, index) => {
                 near((points[index].top + points[index].bottom) / 2, plot.bottom - plot.height * value / 200, `point ${index}`);
@@ -69,15 +69,15 @@ for (const name of ['chromium', 'firefox'])
                     kept: chart.scrollWidth <= chart.clientWidth && document.documentElement.scrollWidth <= innerWidth,
                     ticks: ticks.getBoundingClientRect().width > 12,
                     shown: shown.map(label => label.textContent),
-                    centred: Math.abs((box.left + box.right) / 2 - (over.left + over.width * 1.5 / 4)) < 1.5,
+                    centered: Math.abs((box.left + box.right) / 2 - (over.left + over.width * 1.5 / 4)) < 1.5,
                     inside: box.left >= over.left && box.right <= over.right
                 };
             })()`;
-            const wanted = { kept: true, ticks: true, shown: ['Tue'], centred: true, inside: true };
+            const wanted = { kept: true, ticks: true, shown: ['Tue'], centered: true, inside: true };
             await page.eval(`chart.style.width = '110px'`);
             assert.deepEqual(await until(page, fitted, wanted), wanted);
             await page.eval(`chart.style.width = '260px'`);
-            assert.deepEqual((await until(page, fitted, { ...wanted, shown: ['Mon', 'Tue', 'Wed', 'Thu'], centred: false })).shown, ['Mon', 'Tue', 'Wed', 'Thu']);
+            assert.deepEqual((await until(page, fitted, { ...wanted, shown: ['Mon', 'Tue', 'Wed', 'Thu'], centered: false })).shown, ['Mon', 'Tue', 'Wed', 'Thu']);
         });
 
         await t.test('the table stays for a screen reader and takes no room', async () => {
@@ -111,5 +111,10 @@ for (const name of ['chromium', 'firefox'])
             await page.eval(`chart.querySelector('td').textContent = '200'; mtt.refresh(chart); 0`);
             const { plot, bars } = await page.eval(BOXES);
             near(bars[0].height, plot.height, 'the bar of 200 fills the plot');
+            // redrawn at the size it had, its new labels are fitted by the frame they are painted in
+            const shown = `[...chart.querySelector('[data-mtt-chart]').children[2].children].filter(label => getComputedStyle(label).visibility !== 'hidden').map(label => label.textContent)`;
+            await page.eval(`chart.style.width = '110px'`);
+            assert.deepEqual(await until(page, shown, ['Tue']), ['Tue']);
+            assert.deepEqual(await page.eval(`(chart.querySelector('td').textContent = '150', mtt.refresh(chart), ${atPaint(shown)})`), ['Tue']);
         });
     });

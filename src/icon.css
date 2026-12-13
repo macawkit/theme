@@ -1,5 +1,5 @@
 /* An icon holds a line of text as tall as itself, with nothing to show in it: so it has the baseline of the text it
-   stands in and sits centred on it, and what starts with an icon (a button, a .box, the row of a card) is aligned
+   stands in and sits centered on it, and what starts with an icon (a button, a .box, the row of a card) is aligned
    by that baseline, not by the icon's foot. */
 i.icon {
     display: inline-block;

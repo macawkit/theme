@@ -17,5 +17,11 @@
 <main class="numbered" style="counter-reset: mtt-panel <!-- include before -->">
 <!-- include section -->
 </main>
+<script>
+    // the Palette section names the palette ?palette=… dresses it in, as the demo's picker does
+    const named = document.getElementById('palette-name');
+    if (named && /^[a-z-]+$/.test(look.get('palette') ?? ''))
+        named.textContent = look.get('palette').replace(/^./, first => first.toUpperCase());
+</script>
 </body>
 </html>

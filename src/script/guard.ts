@@ -4,11 +4,12 @@ import { isDisabled } from './core.ts';
 type Closed = (popover: HTMLElement, invoker: Element) => void;
 type Stop = (() => void) & { check: () => void };
 
-const anchored: { selector: string, closed?: Closed }[] = [];
+const anchored: { selector: string, closed?: Closed, blur?: boolean }[] = [];
 const guards = new Map<HTMLElement, Stop>();
 
-export function anchors (selector: string, closed?: Closed) {
-    anchored.push({ selector, closed });
+// each module names its own kinds, and which of them are dropdowns that a blurred window closes
+export function anchors (selector: string, closed?: Closed, { blur = false }: { blur?: boolean } = {}) {
+    anchored.push({ selector, closed, blur });
 }
 
 // as with a native popover, a faded, invisible or click-through invoker still counts
@@ -21,6 +22,39 @@ const states = new MutationObserver(() => {
     for (const stop of [...guards.values()])
         stop.check();
 });
+
+// one observer of each kind serves every guard: by element, what each guard watching it does with what it sees
+type Watchers<Entry> = Map<Element, Set<(entry: Entry) => void>>;
+
+function dispatch<Entry extends { target: Element }> (watchers: Watchers<Entry>) {
+    return (entries: Entry[]) => {
+        for (const entry of entries)
+            for (const seen of [...watchers.get(entry.target) ?? []])
+                seen(entry);
+    };
+}
+
+const sights: Watchers<IntersectionObserverEntry> = new Map();
+const sight = new IntersectionObserver(dispatch(sights));
+const sizes: Watchers<ResizeObserverEntry> = new Map();
+const boxes = new ResizeObserver(dispatch(sizes));
+
+// an element watched already is observed anew, as only a new observation reports first what it sees
+function watch<Entry> (observer: IntersectionObserver | ResizeObserver, watchers: Watchers<Entry>, target: Element, seen: (entry: Entry) => void) {
+    const watching = watchers.get(target);
+    if (watching)
+        observer.unobserve(target);
+    watchers.set(target, (watching ?? new Set()).add(seen));
+    observer.observe(target);
+}
+
+function unwatch<Entry> (observer: IntersectionObserver | ResizeObserver, watchers: Watchers<Entry>, target: Element, seen: (entry: Entry) => void) {
+    const watching = watchers.get(target);
+    if (watching?.delete(seen) && !watching.size) {
+        watchers.delete(target);
+        observer.unobserve(target);
+    }
+}
 
 // the resize observer sees a box gone, the intersection observer an invoker scrolled out of sight
 export function guard (popover: HTMLElement, invoker: Element, { closed }: { closed?: Closed } = {}) {
@@ -39,26 +73,27 @@ export function guard (popover: HTMLElement, invoker: Element, { closed }: { clo
         if (!popover.isConnected || !alive(invoker))
             end();
     };
-    const sight = new IntersectionObserver(entries => {
-        for (const { isIntersecting } of entries)
-            if (isIntersecting)
-                seen = true;
-            else if (seen)
-                end();
-    });
-    const boxes = new ResizeObserver(check);
+    const sighted = ({ isIntersecting }: IntersectionObserverEntry) => {
+        if (isIntersecting)
+            seen = true;
+        else if (seen)
+            end();
+    };
     const stop = Object.assign(() => {
-        sight.disconnect();
-        boxes.disconnect();
+        unwatch(sight, sights, invoker, sighted);
+        unwatch(boxes, sizes, invoker, check);
+        unwatch(boxes, sizes, popover, check);
         if (!guards.size)
             states.disconnect();
         closed?.(popover, invoker);
     }, { check });
     guards.set(popover, stop);
-    sight.observe(invoker);
-    boxes.observe(invoker);
-    boxes.observe(popover);
-    states.observe(document, { subtree: true, attributes: true, attributeFilter: ['disabled', 'aria-disabled', 'inert'] });
+    watch(sight, sights, invoker, sighted);
+    watch(boxes, sizes, invoker, check);
+    watch(boxes, sizes, popover, check);
+    // the first guard starts watching states, the last one gone stops
+    if (guards.size === 1)
+        states.observe(document, { subtree: true, attributes: true, attributeFilter: ['disabled', 'aria-disabled', 'inert'] });
 }
 
 export function unguard (popover: HTMLElement) {
@@ -81,8 +116,10 @@ document.addEventListener('beforetoggle', event => {
 
 // like a native <select>, a dropdown closes when the window or the tab loses focus
 function blurred () {
-    for (const popover of document.querySelectorAll<HTMLElement>(':is(menu, .swatches, [role=listbox])[popover]:popover-open'))
-        popover.hidePopover();
+    const dropdowns = anchored.filter(kind => kind.blur).map(kind => kind.selector).join();
+    if (dropdowns)
+        for (const popover of document.querySelectorAll<HTMLElement>(`:is(${dropdowns}):popover-open`))
+            popover.hidePopover();
 }
 addEventListener('blur', blurred);
 document.addEventListener('visibilitychange', () => document.hidden && blurred());

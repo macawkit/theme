@@ -124,8 +124,12 @@ function show (found: Found | null, how: How) {
             light(shown, false);
         light(found, true);
         guard(tip, mark);
-        changes.disconnect();
-        changes.observe(chart, { subtree: true, childList: true, attributes: true, characterData: true });
+        // a mark of the same chart is watched already: only what lighting it changed is dropped
+        if (chart !== shown?.chart) {
+            changes.disconnect();
+            changes.observe(chart, { subtree: true, childList: true, attributes: true, characterData: true });
+        } else
+            changes.takeRecords();
     }
     shown = { ...found, how, over };
 }

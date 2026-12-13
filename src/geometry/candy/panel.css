@@ -99,22 +99,19 @@ dialog::backdrop {
 }
 
 @media (width >= 600px) {
-    .app:has(> footer) > aside {
+    .app > aside:is(:has(~ footer), footer ~ *) {
         border-end-end-radius: 0;
     }
 
     /* extend .page under the rounded sidebar edge so its backdrop fills the outer corner */
-    .app:not(:has(> header:not(.mobile))) {
-        > aside,
-        > footer {
-            position: relative;
-            z-index: 1;
-        }
+    .app > :is(aside, footer):not(header:not(.mobile) ~ *) {
+        position: relative;
+        z-index: 1;
+    }
 
-        > aside + .page {
-            --page-inset-start: var(--radius);
-            margin-inline-start: calc(-1 * var(--page-inset-start));
-        }
+    .app > aside:not(header:not(.mobile) ~ *) + .page {
+        --page-inset-start: var(--radius);
+        margin-inline-start: calc(-1 * var(--page-inset-start));
     }
 }
 
@@ -125,7 +122,7 @@ dialog::backdrop {
         border-radius: 0 0 var(--radius) var(--radius);
     }
 
-    .app:not(:has(> header:not(.mobile))) > aside:not([popover]) {
+    .app > aside:not([popover]):not(header:not(.mobile) ~ *) {
         position: relative;
         z-index: 1;
     }
@@ -148,7 +145,7 @@ dialog::backdrop {
     }
 
     /* extend .page under the rounded top bar so the sky fills its outer corners */
-    .app:is(:has(> header.mobile), :not(:has(> header, > aside[popover]))) > aside + .page {
+    .app > :is(header.mobile ~ aside, aside:not([popover], header ~ *)) + .page {
         --page-inset-top: var(--radius);
         margin-block-start: calc(-1 * var(--page-inset-top));
     }
@@ -184,30 +181,29 @@ header.sticky {
 
 .app:has(> header:not(.mobile)) {
     background-color: var(--mtt-color-panel);
+}
 
-    > aside,
-    > footer {
-        background: none;
-        border: 0;
-        border-radius: 0;
+.app > header:not(.mobile) ~ :is(aside, footer) {
+    background: none;
+    border: 0;
+    border-radius: 0;
+}
+
+@media (width < 600px) {
+    .app > header:not(.mobile) {
+        background-color: var(--mtt-color-panel);
     }
 
-    @media (width < 600px) {
-        > header {
-            background-color: var(--mtt-color-panel);
-        }
+    .app > header:not(.mobile) ~ aside[popover] {
+        background-color: var(--mtt-color-panel);
+        border-inline-end: 1px solid var(--mtt-color-line-dimmed);
+        border-start-end-radius: var(--radius);
+        border-end-end-radius: var(--radius);
+        box-shadow: var(--raise-high);
+    }
 
-        > aside[popover] {
-            background-color: var(--mtt-color-panel);
-            border-inline-end: 1px solid var(--mtt-color-line-dimmed);
-            border-start-end-radius: var(--radius);
-            border-end-end-radius: var(--radius);
-            box-shadow: var(--raise-high);
-        }
-
-        > footer {
-            border-top: 1px solid var(--mtt-color-line-dimmed);
-        }
+    .app > header:not(.mobile) ~ footer {
+        border-top: 1px solid var(--mtt-color-line-dimmed);
     }
 }
 

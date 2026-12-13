@@ -45,7 +45,7 @@ for (const name of ['chromium', 'firefox'])
 
             await over('#share > i:nth-child(2)');
             await expect({ text: 'Retrying37', hover: ['Retrying'] });
-            // over its mark, centred
+            // over its mark, centered
             const [tip, mark] = await page.eval(`[document.querySelector('[data-mtt-tip]'), share.children[1]].map(e => e.getBoundingClientRect().toJSON())`);
             assert.ok(Math.abs(tip.left + tip.width / 2 - (mark.left + mark.width / 2)) < 2);
             assert.ok(tip.bottom <= mark.top);

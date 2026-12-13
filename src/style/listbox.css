@@ -1,4 +1,4 @@
-/* Listboxes, their options, and swatches. */
+/* Listboxes, their options, and inline swatches. */
 
 :is([role=listbox], menu[popover]) {
     margin: 0;
@@ -7,10 +7,6 @@
 
     small {
         font-size: var(--decrease-font-size);
-    }
-
-    &[data-empty]::after {
-        color: var(--mtt-color-text-muted);
     }
 }
 
@@ -22,12 +18,6 @@
     letter-spacing: normal;
     text-transform: none;
     color: var(--mtt-color-text);
-}
-
-[role=listbox][popover] {
-    max-inline-size: calc(100vw - var(--margin) * 2);
-    max-height: calc(var(--element-height) * 8);
-    overscroll-behavior: contain;
 }
 
 [role=option] {
@@ -58,16 +48,6 @@
     }
 }
 
-/* a filtered-out option keeps its width so an open list doesn't narrow while typing */
-[role=listbox][popover] > [role=option][hidden] {
-    display: flex !important;
-    visibility: hidden;
-    min-block-size: 0;
-    block-size: 0;
-    padding-block: 0;
-    overflow: hidden;
-}
-
 /* table options keep their columns */
 tr[role=option] {
     display: table-row;
@@ -75,11 +55,6 @@ tr[role=option] {
 
 :is([role=listbox], menu[popover]) > [role=presentation] {
     padding: var(--margin-tight) var(--margin-tight) var(--margin-minimal);
-}
-
-/* checkbox submits form values; the option row displays the checked state */
-[role=listbox] > [role=option] > input[type=checkbox] {
-    display: none;
 }
 
 /* keep keyboard-focused options clear of sticky group captions */
@@ -95,19 +70,10 @@ tr[role=option] {
     }
 }
 
-[role=listbox][data-empty]:not(:has(> [role=option]:not([hidden])))::after {
-    content: attr(data-empty);
-    display: flex;
-    align-items: center;
-    min-height: var(--element-height);
-    padding: 0 var(--margin-tight);
-}
-
 .swatches {
     --color: #0000;
     --swatch-size: 24px;
     --swatch-gap: var(--margin-tight);
-    --swatch-columns: 8;
 
     &.small {
         --swatch-size: var(--element-height-tiny);
@@ -118,12 +84,6 @@ tr[role=option] {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: var(--swatch-gap);
-    }
-
-    &[popover]:popover-open {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, var(--swatch-size));
         gap: var(--swatch-gap);
     }
 
@@ -144,16 +104,4 @@ tr[role=option] {
     .swatches {
         --swatch-size: var(--element-height-small);
     }
-}
-
-.swatches[popover] {
-    --swatch-grid-width: calc(
-        var(--swatch-columns) * var(--swatch-size)
-        + (var(--swatch-columns) - 1) * var(--swatch-gap)
-        + var(--margin-tight) * 2 + 2px
-    );
-    inset: auto;
-    margin: 0;
-    padding: var(--margin-tight);
-    max-inline-size: min(var(--swatch-grid-width), calc(100vw - var(--margin) * 2));
 }

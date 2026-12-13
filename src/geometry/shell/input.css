@@ -74,6 +74,15 @@
             right calc(var(--chevron-end) + var(--chevron)) center / var(--chevron) var(--chevron),
         linear-gradient(to bottom right, var(--mtt-color-text-muted) calc(50% - .5px), #0000 calc(50% + .5px))
             right var(--chevron-end) center / var(--chevron) var(--chevron);
+
+    /* the same two halves, measured from the other edge */
+    &:dir(rtl) {
+        --field-extra-background:
+            linear-gradient(to bottom left, var(--mtt-color-text-muted) calc(50% - .5px), #0000 calc(50% + .5px))
+                left var(--chevron-end) center / var(--chevron) var(--chevron),
+            linear-gradient(to bottom right, var(--mtt-color-text-muted) calc(50% - .5px), #0000 calc(50% + .5px))
+                left calc(var(--chevron-end) + var(--chevron)) center / var(--chevron) var(--chevron);
+    }
 }
 
 input[type=range] {
@@ -88,7 +97,7 @@ input[type=range] {
     --tick-color: var(--mtt-color-line-highlight);
     --tick-size: var(--element-inner-margin);
     --range-track:
-        linear-gradient(to right, var(--fill-color) var(--value, 0%), #0000 0)
+        linear-gradient(calc(var(--chip-turn) * 90deg), var(--fill-color) var(--value, 0%), #0000 0)
             1px center / calc(100% - 2px) var(--bar-thickness-small) no-repeat,
         repeating-linear-gradient(
             90deg,

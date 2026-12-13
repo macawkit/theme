@@ -1,14 +1,14 @@
 // A date field (README, Calendar): the field (field.ts) of <input type="date" data-dropdown>, which writes the date
 // in digits, in the locale's order, and picks it from a month drawn by calendar.ts. An extra: the minimal builds leave
 // it out.
-import { on, make } from './core.ts';
-import { langOf, localeOf } from './locale.ts';
+import { on, make, writeAttr } from './core.ts';
+import { intl, langOf, localeOf } from './locale.ts';
 import { utc, dateOf, dayOf, shift, today, weekday, draw } from './calendar.ts';
 import { pickerField, live, show, type Picker } from './field.ts';
 
 // the locale's date in digits a field can read back
 function numeric (locale: string) {
-    return new Intl.DateTimeFormat(locale, { ...utc, numberingSystem: 'latn', day: '2-digit', month: '2-digit', year: 'numeric' });
+    return intl(Intl.DateTimeFormat, locale, { ...utc, numberingSystem: 'latn', day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
 // Typed text is its runs of digits, in the order the locale writes a date. A year of four digits typed first is a year
@@ -44,6 +44,9 @@ function within ({ native }: Picker, day: string) {
 
 const monthOf = ({ calendar, native }: Picker) => calendar.dataset.month ?? today(native).slice(0, 7);
 
+// what the cells of each month drawn were last told
+const told = new WeakMap<object, string>();
+
 pickerField('date', {
     icon: 'i-calendar',
     popup: 'grid',
@@ -71,28 +74,36 @@ pickerField('date', {
     bound: /\d+(\D{1,2}\d+){2}/,
     // the day typed, else the value, else today
     home: date => within(date, typed(date.field.value, date.native) ?? (date.native.value || today(date.native))),
-    // a day's month, else the month shown: the chosen day and the days min and max leave out
+    // A day's month, else the month shown: the chosen day and the days min and max leave out. The same cells
+    // (calendar.ts) with the same to tell are left as they are, which is every move of the cursor within a month.
     draw (date, at) {
         const { native, calendar } = date;
         const lang = langOf(native);
-        const months = new Intl.DateTimeFormat(lang, { ...utc, month: 'long', year: 'numeric' });
-        const days = new Intl.DateTimeFormat(lang, { ...utc, dateStyle: 'full' });
         const first = `${at?.slice(0, 7) ?? monthOf(date)}-01`;
+        if (calendar.dataset.month !== first.slice(0, 7))
+            calendar.dataset.month = first.slice(0, 7);
+        const cells = draw(calendar, native);
+        const key = JSON.stringify([lang, native.min, native.max, native.value]);
+        if (told.get(cells) === key)
+            return cells;
+
+        told.set(cells, key);
+        const months = intl(Intl.DateTimeFormat, lang, { ...utc, month: 'long', year: 'numeric' });
+        const days = intl(Intl.DateTimeFormat, lang, { ...utc, dateStyle: 'full' });
         const [prev, title, next] = calendar.querySelectorAll(':scope > header > *');
-        calendar.dataset.month = first.slice(0, 7);
         title.textContent = months.format(dateOf(first));
         // a step that min or max rules out is aria-disabled: a press on a disabled button would take the focus from the field
         for (const [button, to] of [[prev, shift(first, -1)], [next, shift(first, 0, 1)]] as const) {
-            button.setAttribute('aria-label', months.format(dateOf(to)));
-            button.setAttribute('aria-disabled', String(within(date, to) !== to));
+            writeAttr(button, 'aria-label', months.format(dateOf(to)));
+            writeAttr(button, 'aria-disabled', String(within(date, to) !== to));
         }
 
-        const cells = draw(calendar, native);
+        // only what differs is written: a new value, min or max changes a few days of the month
         for (const [day, cell] of cells) {
-            cell.setAttribute('role', 'gridcell');
-            cell.setAttribute('aria-label', days.format(dateOf(day)));
-            cell.setAttribute('aria-selected', String(day === native.value));
-            cell.setAttribute('aria-disabled', String(within(date, day) !== day));
+            writeAttr(cell, 'role', 'gridcell');
+            writeAttr(cell, 'aria-label', days.format(dateOf(day)));
+            writeAttr(cell, 'aria-selected', String(day === native.value));
+            writeAttr(cell, 'aria-disabled', String(within(date, day) !== day));
         }
         return cells;
     },

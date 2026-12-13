@@ -78,7 +78,6 @@ nav.pages a,
 
     &:not(.alt, :where(nav.pages a), .ghost, :disabled, [aria-disabled=true], [role=tab]):is(.hover, :hover),
     &:is([aria-pressed=true], :has(> input:checked)):not(.alt, .ghost, :disabled, [aria-disabled=true], :has(> input:disabled)) {
-        --background-color: var(--mtt-color-main-highlight);
         filter:
             drop-shadow(0 0 var(--shine-radius) color-mix(in srgb, var(--background-color) var(--shining), #0000))
             var(--elevation);
@@ -130,7 +129,8 @@ nav.pages a,
 :is(button, .button, input:is([type=submit], [type=reset], [type=button])).alt,
 nav.pages a[rel],
 .box {
-    background-color: var(--mtt-color-main-dimmed);
+    --background-color: var(--mtt-color-main-dimmed);
+    background-color: var(--background-color);
     /* longhands keep the focus border-image */
     border-width: 1px;
     border-style: solid;
@@ -174,16 +174,13 @@ nav.pages a[rel]:is(.hover, :hover):not([aria-disabled=true])::before,
 
 /* a lit box is a pressed .alt */
 .box.active {
-    background-color: var(--mtt-color-main);
-    border-color: var(--mtt-color-main);
+    --background-color: var(--mtt-color-main);
+    --edge-color: var(--background-color);
     color: var(--mtt-color-text-brightest);
 }
 
 :is(button, .button, input:is([type=submit], [type=reset], [type=button])).alt,
 nav.pages a[rel] {
-    --background-color: var(--mtt-color-main-dimmed);
-    background-color: var(--background-color);
-
     &:is(.hover, :hover):not(:disabled, [aria-disabled=true], [aria-pressed], :has(> input)) {
         --background-color: var(--mtt-color-button);
         --edge-color: var(--mtt-color-line-highlight);
@@ -257,7 +254,7 @@ nav.pages a[rel] {
 /* <input> is a void element without ::before/::after, so draw the chipped corner or ticks directly on it */
 input:is([type=submit], [type=reset], [type=button]) {
     &:not(.alt) {
-        background: linear-gradient(calc(var(--chip-turn) * -45deg), #0000 calc(var(--chip) * 0.7071), var(--background-color) calc(var(--chip) * 0.7071 + 0.5px));
+        background: linear-gradient(calc(var(--chip-turn) * -45deg), #0000 calc(var(--chip) * sin(45deg)), var(--background-color) calc(var(--chip) * sin(45deg) + 0.5px));
     }
 
     &:not(.alt).small {
@@ -326,8 +323,8 @@ nav.tabs > a[aria-current=page],
             &:not(menu *) {
                 --chip-fill: linear-gradient(
                     calc(var(--chip-turn) * -45deg),
-                    #0000 calc(var(--chip) * 0.7071),
-                    var(--mtt-color-main-dimmed) calc(var(--chip) * 0.7071 + 0.5px)
+                    #0000 calc(var(--chip) * sin(45deg)),
+                    var(--mtt-color-main-dimmed) calc(var(--chip) * sin(45deg) + 0.5px)
                 );
                 background: var(--chip-fill);
             }
@@ -343,8 +340,8 @@ nav.tabs > a[aria-current=page],
     .app > aside[popover] > nav:not(.tabs, .crumbs, .pages) a[aria-current] {
         --chip-fill: linear-gradient(
             calc(var(--chip-turn) * -45deg),
-            #0000 calc(var(--chip) * 0.7071),
-            var(--mtt-color-main-dimmed) calc(var(--chip) * 0.7071 + 0.5px)
+            #0000 calc(var(--chip) * sin(45deg)),
+            var(--mtt-color-main-dimmed) calc(var(--chip) * sin(45deg) + 0.5px)
         );
         background: var(--chip-fill);
     }
@@ -384,7 +381,7 @@ nav.crumbs > * {
         content: "";
         position: absolute;
         top: calc(50% - var(--chip) / 2);
-        left: calc(100% + (var(--margin) - var(--chip)) / 2);
+        inset-inline-start: calc(100% + (var(--margin) - var(--chip)) / 2);
         width: var(--chip);
         height: var(--chip);
         pointer-events: none;

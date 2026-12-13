@@ -33,9 +33,12 @@ nav.pages a,
     scale: none;
 }
 
-/* pre-promote to a compositor layer so text antialiasing doesn't snap when bounce settles */
-:is(button:not(.picker, [data-mtt-clear], :where(nav:not(.tabs, .crumbs, .pages), menu[popover]) *), .button, input:is([type=submit], [type=reset], [type=button]), nav.pages a[rel]):not([role=tab], :disabled, [aria-disabled=true], :has(> input:disabled)) {
-    will-change: translate, scale;
+/* pre-promote to a compositor layer so text antialiasing doesn't snap when bounce settles; nothing bounces without
+   motion. A trigger stays still but keeps its layer, so its text renders as that of the buttons beside it */
+@media (prefers-reduced-motion: no-preference) {
+    :is(button:not(.picker, [data-mtt-clear], :where(nav:not(.tabs, .crumbs, .pages), menu[popover]) *), .button, input:is([type=submit], [type=reset], [type=button]), nav.pages a[rel]):not([role=tab], :disabled, [aria-disabled=true], :has(> input:disabled)) {
+        will-change: translate, scale;
+    }
 }
 
 :is(button:not(.picker, [data-mtt-clear], :where(nav:not(.tabs, .crumbs, .pages), menu[popover]) *), .button, input:is([type=submit], [type=reset], [type=button]), :where(nav.pages a[rel])) {
@@ -271,11 +274,7 @@ nav.pages a:not([rel]) {
     border-radius: 0;
     color: var(--mtt-color-text);
 
-    &:is(.hover, :hover) {
-        color: var(--mtt-color-text-bright);
-    }
-
-    &[aria-current=page] {
+    &:is(.hover, :hover, [aria-current=page]) {
         color: var(--mtt-color-text-bright);
     }
 
@@ -337,7 +336,7 @@ nav.crumbs > * {
         content: "";
         position: absolute;
         top: calc(50% - 3px);
-        left: calc(100% + var(--margin) / 2 - 3px);
+        inset-inline-start: calc(100% + var(--margin) / 2 - 3px);
         width: 6px;
         height: 6px;
         pointer-events: none;

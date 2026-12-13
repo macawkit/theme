@@ -13,7 +13,7 @@
     display: none;
 }
 
-/* a day of a neighbouring month */
+/* a day of a neighboring month */
 .calendar td[data-mtt-other] {
     color: var(--mtt-color-text-muted);
 }
@@ -48,7 +48,7 @@
         display: block;
     }
 
-    /* the link of a day keeps the cell's colour, and its tile reaches into the cell's padding, so the number stands
+    /* the link of a day keeps the cell's color, and its tile reaches into the cell's padding, so the number stands
        where it does unlinked */
     td > time > a {
         display: inline-block;
@@ -208,7 +208,7 @@
 
     /* and an agenda of no days says it once, under the month: where it shows no day of the month holding items, nor
        today */
-    .calendar[data-empty]:not([popover], :has(> table td:not([data-mtt-other]):is([aria-current], :has(> :not(time)))))::after {
+    .calendar[data-empty]:not([popover], :has(> table td:not([data-mtt-other])[aria-current], > table td:not([data-mtt-other]) > :not(time)))::after {
         content: attr(data-empty);
         display: block;
         color: var(--mtt-color-text-muted);
@@ -251,15 +251,6 @@
     td[aria-selected=true] > time {
         background-color: var(--mtt-color-main);
         color: var(--mtt-color-text-brightest);
-    }
-
-    /* Candy's tile for today fills the day as the others do, and gives way to the chosen fill */
-    td[aria-current]::before {
-        inset: 0;
-    }
-
-    td[aria-selected=true]::before {
-        content: none;
     }
 
     &:dir(rtl) > header .icon {

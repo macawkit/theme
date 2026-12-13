@@ -110,8 +110,7 @@ details[open] > summary::after {
             transition:
                 padding-bottom var(--transition),
                 margin-bottom var(--transition),
-                min-height var(--transition),
-                background-size var(--transition);
+                min-height var(--transition);
         }
 
         &::details-content {
@@ -164,7 +163,8 @@ header.sticky {
     flex: none;
     min-height: calc(var(--element-height-small) + var(--margin-tight) * 2);
     margin-inline: calc(-1 * var(--sticky-start)) calc(-1 * var(--margin));
-    padding: var(--margin-tight) max(var(--margin), calc(100% - var(--page-width, 100%) + var(--margin))) var(--margin-tight) var(--sticky-start);
+    padding-block: var(--margin-tight);
+    padding-inline: var(--sticky-start) max(var(--margin), calc(100% - var(--page-width, 100%) + var(--margin)));
     margin-block: var(--margin-tight) calc(var(--header-inset) - var(--margin-tight));
 
     &::before {
