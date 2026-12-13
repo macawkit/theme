@@ -181,7 +181,8 @@ details > :where(summary + :not(dialog, [popover])) {
 }
 
 /* a card laid out as a row: the first child takes the room and wraps, the last sits at the end
-   of the first line and drops under it, still at the end, where the card is too narrow for both */
+   of the first line and drops under it, still at the end, where the card is too narrow for both;
+   --card-row-width is the first child's flex basis */
 .card.row {
     flex-direction: row;
     align-items: baseline;
@@ -196,6 +197,11 @@ details > :where(summary + :not(dialog, [popover])) {
 
     > :last-child:not(:first-child) {
         margin-inline-start: auto;
+    }
+
+    /* an end of several things is a .row, whose lines stay at the end as it wraps */
+    > .row:last-child:not(:first-child) {
+        justify-content: flex-end;
     }
 }
 

@@ -1,5 +1,5 @@
 /* Charts (README, Charts): a .chart holds a table, and the script draws it beside it in a [data-mtt-chart].
-   One sheet for every geometry: --pill, --gloss and --transition-bounce are Candy's, and missing they leave it sharp. */
+   What is drawn here is the same in every geometry; the shape of a bar and of a point is the geometry's. */
 
 .chart:has(> [data-mtt-chart]) {
     display: grid;
@@ -81,24 +81,13 @@
             min-block-size: var(--highlight-thickness);
             inline-size: min(max(100% - var(--element-inner-margin), 50%), var(--element-height-tiny));
             border-block-start: 1px solid #0000;
-            background: var(--gloss, none), var(--fill-color);
+            background-color: var(--fill-color);
             background-clip: padding-box;
             transition:
                 background-color var(--transition),
                 box-shadow var(--transition),
                 opacity var(--transition),
-                scale var(--transition-bounce, var(--transition));
-        }
-
-        /* a stack is rounded as one bar, under its first and over its last */
-        > div > i:nth-child(1 of :not(.line, .area)) {
-            border-end-start-radius: var(--radius-tiny, 0);
-            border-end-end-radius: var(--radius-tiny, 0);
-        }
-
-        > div > i:nth-last-child(1 of :not(.line, .area)) {
-            border-start-start-radius: var(--radius-tiny, 0);
-            border-start-end-radius: var(--radius-tiny, 0);
+                scale var(--transition);
         }
 
         /* the point of a line, shown with its column, or when it is the only one */
@@ -110,7 +99,6 @@
             inline-size: var(--bar-thickness);
             block-size: var(--bar-thickness);
             border: 0;
-            border-radius: var(--pill, 0);
             translate: 0 50%;
             scale: .4;
             opacity: 0;
@@ -124,7 +112,6 @@
         /* the column the value tip points at stays lit and the other bars dim; the mark it shows glows */
         &[data-mtt-showing] > div:not([data-mtt-showing]) > i {
             background-color: var(--dim-color);
-            background-image: none;
         }
 
         > div > i[data-mtt-shown] {

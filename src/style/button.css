@@ -79,7 +79,7 @@ nav.tabs.small,
 menu.small,
 nav.tabs > a.small,
 [role=tablist] > :is(button, .button)[role=tab].small,
-:is(button, .button, input:not([type=checkbox], [type=radio], [type=hidden]), select).small {
+:is(button, .button, input:not([type=checkbox], [type=radio], [type=hidden]), select, .box).small {
     --element-height: var(--element-height-small);
 }
 

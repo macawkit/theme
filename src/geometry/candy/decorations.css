@@ -40,6 +40,47 @@
     }
 }
 
+/* the points of a spark's lines and of a chart's: round and glossy, landing with a bounce */
+.spark > [data-mtt-plot] > div > i,
+.chart [data-mtt-chart] > :nth-child(2) > div > i:is(.line, .area) {
+    border-radius: var(--pill);
+}
+
+.spark > [data-mtt-plot] > div > i,
+.chart [data-mtt-chart] > :nth-child(2) > div > i {
+    background-image: var(--gloss);
+}
+
+.spark > [data-mtt-plot] > div > i {
+    transition:
+        opacity var(--transition),
+        scale var(--transition-bounce);
+}
+
+.chart [data-mtt-chart] > :nth-child(2) > div > i {
+    transition:
+        background-color var(--transition),
+        box-shadow var(--transition),
+        opacity var(--transition),
+        scale var(--transition-bounce);
+}
+
+/* a chart's stack is rounded as one bar, under its first and over its last */
+.chart [data-mtt-chart] > :nth-child(2) > div > i:nth-child(1 of :not(.line, .area)) {
+    border-end-start-radius: var(--radius-tiny);
+    border-end-end-radius: var(--radius-tiny);
+}
+
+.chart [data-mtt-chart] > :nth-child(2) > div > i:nth-last-child(1 of :not(.line, .area)) {
+    border-start-start-radius: var(--radius-tiny);
+    border-start-end-radius: var(--radius-tiny);
+}
+
+/* the bars the value tip leaves dim lose their gloss */
+.chart [data-mtt-chart] > :nth-child(2)[data-mtt-showing] > div:not([data-mtt-showing]) > i {
+    background-image: none;
+}
+
 .share {
     gap: var(--element-inner-margin);
 }

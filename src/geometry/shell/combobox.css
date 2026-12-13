@@ -15,6 +15,11 @@ menu[popover],
     }
 }
 
+/* the chosen day of a date field's calendar is chipped, as a pressed button is */
+.calendar[popover] td[aria-selected=true] > time {
+    clip-path: var(--chipped-corner-small);
+}
+
 [role=option] {
     transition:
         background-color var(--transition),

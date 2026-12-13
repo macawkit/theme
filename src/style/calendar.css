@@ -22,7 +22,6 @@
 .calendar[popover] td > time,
 .calendar:not([popover]) td > time > a {
     --focus-gap: calc(-1 * var(--focus-width));
-    border-radius: calc(var(--radius-small, var(--margin-minimal)) - var(--margin-minimal));
     font-variant-numeric: tabular-nums;
     transition:
         background-color var(--transition),
@@ -242,7 +241,7 @@
         cursor: pointer;
     }
 
-    /* the day's tile (above) is lit as a pressed button when chosen; Shell chips the chosen one's corner, as it does a button's */
+    /* the day's tile (above) is lit as a pressed button when chosen */
     td > time {
         display: grid;
         place-items: center;
@@ -252,7 +251,6 @@
     td[aria-selected=true] > time {
         background-color: var(--mtt-color-main);
         color: var(--mtt-color-text-brightest);
-        clip-path: var(--chipped-corner-small, none);
     }
 
     /* Candy's tile for today fills the day as the others do, and gives way to the chosen fill */

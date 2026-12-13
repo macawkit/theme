@@ -5,11 +5,15 @@
     flex: none;
     align-items: center;
     justify-content: center;
-    min-width: var(--element-height-small);
-    height: var(--element-height-small);
+    min-width: var(--element-height);
+    height: var(--element-height);
     color: var(--mtt-color-text-bright);
-    --inset: var(--margin-minimal);
+    --inset: var(--margin-tight);
     padding-inline: var(--inset);
+}
+
+.box.small {
+    --inset: var(--margin-minimal);
 }
 
 label {

@@ -8,6 +8,15 @@ menu[popover],
     background-color: var(--mtt-color-panel);
     border: 1px solid var(--mtt-color-line);
     border-radius: var(--radius-small);
+}
+
+/* a popover floats over the page; a listbox set in it lies flat */
+[role=listbox][popover],
+menu[popover],
+.swatches[popover],
+.calendar[popover],
+.calendar td > [popover],
+[popover=hint] {
     box-shadow: var(--raise-high);
 }
 
@@ -31,8 +40,11 @@ menu[popover],
     }
 }
 
+/* a day's tile in a calendar is rounded as an option is */
 [role=option],
-menu[popover] :is(a, button, label) {
+menu[popover] :is(a, button, label),
+.calendar[popover] td > time,
+.calendar:not([popover]) td > time > a {
     border-radius: calc(var(--radius-small) - var(--margin-minimal));
 }
 

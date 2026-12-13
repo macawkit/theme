@@ -13,7 +13,7 @@
     align-self: stretch;
     position: relative;
     isolation: isolate;
-    margin-inline: calc(var(--gap, 0px) / -2);
+    margin-inline: calc(var(--gap) / -2);
 }
 
 /* a line is one stroke across the columns, kept even as the spark stretches */
@@ -43,12 +43,11 @@
 /* a column per value takes the room of a bar and its gap, and its share of a spark made wider */
 .spark > [data-mtt-plot] > div {
     flex: 1;
-    min-width: calc(var(--width, 0px) + var(--gap, 0px));
+    min-width: calc(var(--width) + var(--gap));
     position: relative;
 }
 
-/* every column carries a point per series, over the strokes; --pill, --gloss and --transition-bounce are Candy's, and
-   missing they leave it sharp */
+/* every column carries a point per series, over the strokes; its shape is the geometry's */
 .spark > [data-mtt-plot] > div > i {
     --glow-source: var(--color);
     position: absolute;
@@ -56,15 +55,14 @@
     inset-inline-start: calc(50% - var(--highlight-thickness) * 1.5);
     width: calc(var(--highlight-thickness) * 3);
     height: calc(var(--highlight-thickness) * 3);
-    border-radius: var(--pill, 0);
-    background: var(--gloss, none), var(--fill-color);
+    background-color: var(--fill-color);
     box-shadow: 0 0 var(--glow-radius) var(--glow-color);
     translate: 0 50%;
     scale: .4;
     opacity: 0;
     transition:
         opacity var(--transition),
-        scale var(--transition-bounce, var(--transition));
+        scale var(--transition);
 }
 
 /* a point shows where its series ends, or in the column the value tip shows */

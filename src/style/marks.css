@@ -14,7 +14,7 @@
 
 .spark > i {
     display: block;
-    width: var(--width, 0);
+    width: var(--width);
     background: var(--mtt-color-line-highlight);
 }
 

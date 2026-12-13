@@ -12,9 +12,9 @@
 :where(:is(:focus-visible, .focus):not(input:not([type=checkbox], [type=radio], [type=submit], [type=reset], [type=button]), select, textarea, button.picker, .field, [contenteditable]:not([contenteditable=false]), :is(.button, menu label) > input, [role=option]:not(:focus-visible), [role=listbox]:has([role=option].focus), dialog)),
 :where(:is(.button, menu[popover] label):has(> input:focus-visible)),
 :where([role=listbox]:is(:focus-visible, .focus) [role=option].focus) {
-    outline: var(--focus-width) var(--focus-line, solid) var(--focus-color);
+    outline: var(--focus-width) var(--focus-line) var(--focus-color);
     outline-offset: calc(var(--focus-gap) + var(--focus-settle));
-    border-image: var(--focus-bracket, none) 2 / var(--focus-width) / calc(max(0px, var(--focus-gap)) + var(--focus-settle));
+    border-image: var(--focus-bracket) 2 / var(--focus-width) / calc(max(0px, var(--focus-gap)) + var(--focus-settle));
 }
 
 /* every mark settles in from 4px out; descendants and pseudo-elements ride the same values */

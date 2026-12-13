@@ -11,7 +11,10 @@
     --color: var(--mtt-color-main-highlight);
     --shine-color: var(--mtt-color-line-decorated);
     --background: var(--mtt-color-main-dimmed);
-    /* keyboard focus mark; a negative --focus-gap keeps it inside the element */
+    /* keyboard focus mark; a negative --focus-gap keeps it inside the element. It is a ring: a geometry that draws its
+       own takes the line away (--focus-line: none) and gives an image for the border (--focus-bracket) */
+    --focus-line: solid;
+    --focus-bracket: none;
     --focus-width: 2px;
     --focus-color: var(--mtt-color-line-decorated);
     --focus-gap: calc(-1 * var(--focus-width));
