@@ -142,7 +142,8 @@ function wheelsOf ({ field, native }: Picker, only?: string) {
 // what each calendar's wheels list, and the option each wheel stands on
 const drawn = new WeakMap<Element, string>();
 const rests = new WeakMap<Element, HTMLElement>();
-// the wheels a hand is turning: one the script turns to its place gives no value as it comes to rest
+// the wheels a hand is turning: one the script turns to its place gives no value as it comes to rest. A draw forgets a
+// turn still on its way, which can then land on top of the place the wheel was put on.
 const turned = new WeakSet<Element>();
 // The browser writes min or max into its message its own way: Firefox as the attribute has it, Chromium on the clock of
 // its interface, with that language's AM or PM.
@@ -244,23 +245,28 @@ pickerField('time', {
 });
 
 // A wheel turned by hand comes to rest on a value: the one in its middle, or the nearest to it that can be picked,
-// becomes the time's. A wheel left between values, or on one that can't be picked, goes back to its place.
+// becomes the time's. A wheel left between values, or on one that can't be picked, goes back to its place; so does one
+// no hand is turning, where a turn lands only after the script has put the wheel on its place.
 const wheel = '.calendar[popover] > [role=listbox]';
 for (const type of ['wheel', 'touchmove'] as const)
     on(type, wheel, HTMLElement, list => turned.add(list));
 on('scrollend', wheel, HTMLElement, list => {
     const time = live(list.parentElement);
     const rest = rests.get(list);
-    if (!time || !rest || !turned.delete(list) || !time.calendar.matches(':popover-open'))
+    if (!time || !rest || !time.calendar.matches(':popover-open'))
         return;
 
     const options = [...list.children];
     const middle = list.scrollTop / rest.offsetHeight;
-    const to = options.filter(each => !isDisabled(each))
-        .reduce<Element | undefined>((best, each) => best && Math.abs(options.indexOf(best) - middle) <= Math.abs(options.indexOf(each) - middle) ? best : each, undefined);
+    const hand = turned.delete(list);
+    const to = hand
+        ? options.filter(each => !isDisabled(each))
+            .reduce<Element | undefined>((best, each) => best && Math.abs(options.indexOf(best) - middle) <= Math.abs(options.indexOf(each) - middle) ? best : each, undefined)
+        : rest;
     if (to && to !== rest) {
         commit(time, to.closest('time')?.dateTime ?? '');
         show(time);
-    } else
+    // the script's own turn of a wheel ends here as well, on its place: that one is left alone
+    } else if (hand || options[Math.round(middle)] !== rest)
         show(time, undefined, time.cursor);
 }, true);

@@ -3117,11 +3117,10 @@ test('Time field: input[type=time][data-dropdown] gets a text field and a picker
     assert.deepEqual([native.value, chosen(), seen.length], ['09:40', '09 40', 6]);
     turn('minute', '40');
     assert.equal(seen.length, 6);
-    // nor does one the script is turning, wherever that is heard to end
+    // nor does one no hand is turning, wherever that is heard to end: a turn that lands late goes back to the wheel's place
     wheel('minute').scrollTop = 80;
     fire(wheel('minute'), 'scrollend');
-    assert.deepEqual([native.value, seen.length], ['09:40', 6]);
-    wheel('minute').scrollTop = 1600;
+    assert.deepEqual([native.value, seen.length, stands()], ['09:40', 6, '09 40']);
     assert.equal(fire(calendar, 'mousedown').defaultPrevented, true);
 
     // a 12-hour clock has twelve hours and a wheel for AM and PM, in the order the locale writes a time

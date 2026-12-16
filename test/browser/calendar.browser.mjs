@@ -353,16 +353,24 @@ for (const name of ['chromium', 'firefox'])
         // a wheel a hand turns comes to rest in its own time, so where the wheels stand is waited for
         const stands = wanted => until(page, `${CLOCK}.wheels.map(wheel => wheel.stands)`, wanted, 3000);
         const option = (wheel, time) => click(`.calendar:popover-open > [aria-label="${wheel}"] > time[datetime="${time}"]`);
-        const turn = async (label, rows) => {
+        // A wheel the script has just turned, at a click, owes a scrollend of its own, a frame later: it stands still once
+        // that is heard, where it stands
+        const still = label => until(page, `(list => list.scrollTop === (rested.get(list) ?? 0))(document.querySelector('.calendar:popover-open > [aria-label="${label}"]'))`, true);
+        const turn = async (label, rows, rest = true) => {
             const { box, row } = (await page.eval(CLOCK)).wheels.find(wheel => wheel.label === label);
+            // the scrollend a click before has left owing is not this turn's
+            await still(label);
             // a turn is over once its wheel has come to rest: what follows it would else be at a wheel still turning
-            await run(`window.rested = false; document.querySelector('.calendar:popover-open > [aria-label="${label}"]').addEventListener('scrollend', () => rested = true, { once: true })`);
+            await run(`window.over = false; document.querySelector('.calendar:popover-open > [aria-label="${label}"]').addEventListener('scrollend', () => over = true, { once: true })`);
             await page.wheel(box.left + box.width / 2, box.top + box.height / 2, rows * row);
-            await until(page, 'rested', true);
+            if (rest)
+                await until(page, 'over', true);
         };
 
         await t.test('a time is picked from the wheels of its picker, by a click or by a turn', async () => {
             await run(`window.heard = []; for (const type of ['input', 'change']) at.addEventListener(type, () => heard.push(type))`);
+            // where each wheel last came to rest, heard at the window: before the kit, which may turn it again there
+            await run(`window.rested = new WeakMap(); addEventListener('scrollend', ({ target }) => rested.set(target, target.scrollTop), true)`);
             assert.equal(await page.eval('at.previousElementSibling.value'), '2:30 PM');
             await click('input[role=combobox]:has(+ #at)');
             if (!(await page.eval(CLOCK)).open)
@@ -400,10 +408,18 @@ for (const name of ['chromium', 'firefox'])
             assert.deepEqual(await stands(['9', '00', 'AM']), ['9', '00', 'AM']);
             const turned = await page.eval(CLOCK);
             assert.deepEqual([turned.open, turned.value, turned.text, await page.eval('heard.length')], [true, '09:00', '9:00 AM', 8]);
+            // A click at a wheel still turning: the turn may land only after the click has put the wheels on their places,
+            // and its wheel then goes back to its own, whether or not the minutes it was turned to could be picked
+            await option('AM/PM', '17:30');
+            assert.deepEqual(await stands(['5', '30', 'PM']), ['5', '30', 'PM']);
+            await turn('minute', 1, false);
+            await option('AM/PM', '09:00');
+            await still('minute');
             // nothing is left turning
             await wait(400);
             await run('window.turns = 0; document.addEventListener("scrollend", () => turns++, true)');
             assert.equal(await until(page, 'turns', 1, 300), 0);
+            assert.deepEqual([await stands(['9', '00', 'AM']), await page.eval('[at.value, heard.length]')], [['9', '00', 'AM'], ['09:00', 12]]);
 
             // it closes as its field is left; where the headless window has no focus, the script leaves it
             await page.click(900, 700);

@@ -17,3 +17,4 @@ Style passes are faster in Chromium: about a quarter less time on each, and inse
 ### Fixed
 
 - The search clear button and the date and time picker indicators brighten under the pointer.
+- A time picker's wheel no longer comes to rest on a value that is not the time's when another value is picked while it is still turning.
