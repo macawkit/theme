@@ -2,7 +2,7 @@
 // the locale's clock, of 12 hours or 24, and picks it on wheels, one for each part of the time. An extra: the minimal
 // builds leave it out.
 import { make, on, isDisabled, writeAttr } from './core.ts';
-import { intl, langOf, localeOf, wallClock } from './locale.ts';
+import { intl, localeOf, wallClock, wordsOf } from './locale.ts';
 import { utc } from './calendar.ts';
 import { pickerField, live, show, commit, type Picker } from './field.ts';
 
@@ -29,7 +29,7 @@ function halves (lang: string) {
 // or the step asks for them.
 function writer (native: HTMLInputElement, time: number) {
     const clock = intl(Intl.DateTimeFormat, localeOf(native), { ...utc, numberingSystem: 'latn', timeStyle: time % MINUTE || Number(native.step) % 60 ? 'medium' : 'short' });
-    const half = halves(langOf(native));
+    const half = halves(wordsOf(native));
     return (at: number) => clock.formatToParts(at).map(part => part.type === 'dayPeriod' ? { ...part, value: half[Number(at >= 12 * HOUR)] } : part);
 }
 
@@ -44,7 +44,7 @@ function typed (text: string, native: HTMLInputElement) {
     const sample = writer(native, 1)(0);
     const between = sample.flatMap(({ type, value }) => type === 'literal' ? letters(value) : []);
     const said = letters(text).filter(run => !between.includes(run)).join('');
-    const half = [langOf(native), localeOf(native), 'en'].map(tag => halves(tag).map(word => letters(word).join('').startsWith(said))).find(([am, pm]) => am !== pm)?.[1];
+    const half = [wordsOf(native), localeOf(native), 'en'].map(tag => halves(tag).map(word => letters(word).join('').startsWith(said))).find(([am, pm]) => am !== pm)?.[1];
     const whole = hour === 24 && sample.some(({ type, value }) => type === 'hour' && value === '24') ? 0 : hour;
     const full = half === undefined || whole > 12 ? whole : whole % 12 + 12 * Number(half);
     return full < 24 && minute < 60 && second < 60 && !more.length ? iso((full * 60 + minute) * MINUTE + second * 1000) : null;
@@ -169,7 +169,7 @@ pickerField('time', {
     // changes: the arrows come here at each press.
     draw (time) {
         const { id, field, native, calendar, cursor } = time;
-        const lang = langOf(native);
+        const lang = wordsOf(native);
         const wheels = wheelsOf(time);
         const key = JSON.stringify([lang, localeOf(native), wheels.map(({ type, options }) => [type, options.map(({ part }) => part)])]);
         if (drawn.get(calendar) !== key) {

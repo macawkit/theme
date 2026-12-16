@@ -230,10 +230,20 @@ details:is(.card, .stack) {
 .card.tinted,
 .alert {
     --card-wash: 16%;
-    --card-ground: color-mix(in srgb, var(--color) var(--card-wash), var(--mtt-color-panel));
-    --card-line: color-mix(in srgb, var(--color) calc(var(--glow-strength) / 2), var(--card-ground));
+    --card-tint: var(--color);
+    --card-ground: color-mix(in srgb, var(--card-tint) var(--card-wash), var(--mtt-color-panel));
+    --card-line: color-mix(in srgb, var(--card-tint) calc(var(--glow-strength) / 2), var(--card-ground));
     --card-mark: var(--color);
     --mtt-color-text-muted: var(--mtt-color-text);
+}
+
+/* the wash and the outline come from the color no closer to the ground than a mid lightness, so a deep color on a dark
+   ground (a pale one on a light ground) tints its card as far as a vivid one does, and a live card never reads as quiet */
+@supports (color: light-dark(oklch(from red l c h), red)) {
+    .card.tinted,
+    .alert {
+        --card-tint: light-dark(oklch(from var(--color) min(l, 0.6) c h), oklch(from var(--color) max(l, 0.78) c h));
+    }
 }
 
 /* the mark takes its color as --color, like any other lit mark */

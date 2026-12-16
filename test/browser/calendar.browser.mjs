@@ -169,7 +169,7 @@ for (const name of ['chromium', 'firefox'])
             const { links } = await page.eval(BUSY);
             assert.equal(links.length, 35);
             // a day of a neighboring month is one too
-            assert.deepEqual([links[0], links[9]], [['/week?date=2026-11-30', 'Monday, November 30, 2026', '2026-11-30'], ['/week?date=2026-12-09', 'Wednesday, December 9, 2026', '2026-12-09']]);
+            assert.deepEqual([links[0], links[9]], [['/week?date=2026-11-30', 'Monday, 30 November 2026', '2026-11-30'], ['/week?date=2026-12-09', 'Wednesday, 9 December 2026', '2026-12-09']]);
             assert.deepEqual(await page.eval(`[...busy.querySelectorAll('td > time')].map(time => time.textContent).slice(0, 3)`), ['Mon30', 'Tue1', 'Wed2']);
             // the picker's days never are
             assert.equal(await page.eval(`document.querySelectorAll('.calendar[popover] a').length`), 0);
@@ -200,7 +200,7 @@ for (const name of ['chromium', 'firefox'])
             await click('#busy td > button');
             assert.equal(await until(page, `${BUSY}.rest.open`, true), true);
             const { full, more, rest } = await page.eval(BUSY);
-            assert.deepEqual([full.shown, rest.head, rest.href], ['One Two Three Four Five', 'Wednesday, December 9, 2026', '/week?date=2026-12-09']);
+            assert.deepEqual([full.shown, rest.head, rest.href], ['One Two Three Four Five', 'Wednesday, 9 December 2026', '/week?date=2026-12-09']);
             if (await page.eval(`CSS.supports('position-anchor: auto')`)) {
                 near(rest.box.left, more.box.left, 'the popover starts where its button does');
                 assert.ok(rest.box.top >= more.box.bottom, 'the popover is under its button');
@@ -258,7 +258,7 @@ for (const name of ['chromium', 'firefox'])
             assert.deepEqual([other.links[9][0], other.rest.href, other.full, other.made], ['/day/2026-12-09', '/day/2026-12-09', first.full, [1, 1, 1]]);
             await run(`delete busy.dataset.dayHref; mtt.refresh(busy)`);
             const plain = await page.eval(BUSY);
-            assert.deepEqual([plain.links, plain.rest.href, plain.rest.head, plain.full, plain.made], [[], null, 'Wednesday, December 9, 2026', first.full, [1, 1, 1]]);
+            assert.deepEqual([plain.links, plain.rest.href, plain.rest.head, plain.full, plain.made], [[], null, 'Wednesday, 9 December 2026', first.full, [1, 1, 1]]);
             // an item added or taken away moves only what it must
             await run(`busy.querySelector('td > a.card').remove(); mtt.refresh(busy)`);
             const fewer = await page.eval(BUSY);

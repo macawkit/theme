@@ -1,6 +1,6 @@
 // A chart drawn from the table in a .chart (README, Charts), styled by chart.css. An extra: the minimal builds leave both out.
 import { upgrade, number, make } from './core.ts';
-import { intl, langOf } from './locale.ts';
+import { intl, wordsOf } from './locale.ts';
 import { tips } from './tip.ts';
 
 const kinds = ['line', 'area'] as const;
@@ -97,7 +97,7 @@ function draw (chart: HTMLElement) {
         }
     });
 
-    const format = intl(Intl.NumberFormat, langOf(chart), { notation: 'compact' });
+    const format = intl(Intl.NumberFormat, wordsOf(chart), { notation: 'compact' });
     const ticks = Array.from({ length: steps + 1 }, (_, index) => make('small', '', format.format(index * step)));
     const plot = make('div', '', ...fills, ...columns, ...strokes);
     plot.style.setProperty('background-size', `100% ${100 / steps}%`);

@@ -152,7 +152,7 @@ table {
     border-spacing: 0;
 }
 
-thead th,
+thead :is(th, td),
 tbody tr:not(:last-of-type) > :is(td, th),
 dt:not(:last-of-type), dd:not(:last-of-type) {
     border-bottom: 1px solid var(--mtt-color-line-dimmed);
@@ -189,24 +189,18 @@ table.grid :is(th, td)[aria-current] {
     }
 }
 
-/* a cell looks for the focus of its row in itself and in the cells beside it: asked of the row, tr:has() > td, a browser
-   restyles every cell of the page at each small change (test/browser/restyle.browser.mjs) */
-table:not(.grid) tbody tr:not([role=option]) > :is(td, th):is(
-    :hover > *,
-    :focus-visible,
-    :has(:focus-visible, ~ :focus-visible, ~ * :focus-visible),
-    :is(:focus-visible, :has(:focus-visible)) ~ *
-) {
-    background-color: color-mix(in srgb, var(--mtt-color-main-dimmed) var(--glow-strength), #0000);
+/* the ground of a row under the pointer or around the focus is the row's own, as Shell's is. A row can't round its
+   corners, so it is clipped to them: whole however a page lays its cells out, side by side or one over another. The
+   clip stays until the ground has faded */
+table:not(.grid) tbody tr:not([role=option]) {
+    transition:
+        background-color var(--transition),
+        clip-path 0s var(--animation-duration) allow-discrete;
 
-    &:first-child {
-        border-start-start-radius: var(--radius-small);
-        border-end-start-radius: var(--radius-small);
-    }
-
-    &:last-child {
-        border-start-end-radius: var(--radius-small);
-        border-end-end-radius: var(--radius-small);
+    &:is(:hover, :has(:focus-visible)) {
+        background-color: color-mix(in srgb, var(--mtt-color-main-dimmed) var(--glow-strength), #0000);
+        clip-path: inset(0 round var(--radius-small));
+        transition-delay: 0s;
     }
 }
 

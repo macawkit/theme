@@ -4,6 +4,12 @@
     color: var(--shine-color);
 }
 
+/* bold right in toned text keeps the tone, as code does (content.css); on a toned surface it is a title, and stays bright.
+   At a tag's weight, so a tone on the bold itself still wins */
+:where(.info, .signature, .success, .priority, .warning, .danger):where(:not(.alert, .card)) > :is(b, strong) {
+    color: inherit;
+}
+
 .badge, .tag {
     display: inline-block;
     width: fit-content;

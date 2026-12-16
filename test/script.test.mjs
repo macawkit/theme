@@ -2483,9 +2483,9 @@ test('Charts: the table in a .chart is drawn as bars, lines and areas', () => {
         el('tbody', {}, rows.map(([label, ...cells]) => el('tr', {}, [el('th', {}, [label]), ...cells.map(cell => el('td', cell.value ? { 'data-value': cell.value } : {}, [cell.text ?? String(cell)]))])))
     ]);
     // in the lang of the page, unless drawn into another
-    const draw = (heads, rows, lang = 'en') => {
+    const draw = (heads, rows, lang = 'en', locale) => {
         const chart = el('div', { class: 'chart' }, [table(heads, rows)]);
-        document.body.append(el('div', { lang }, [chart]));
+        document.body.append(el('div', { lang, ...locale && { 'data-locale': locale } }, [chart]));
         globalThis.mtt.refresh(chart);
         const [ticks, plot, labels, legend] = chart.querySelector(':scope > [data-mtt-chart]')?.children ?? [];
         return { chart, ticks, plot, labels, legend, columns: plot?.children.filter(child => child.tagName === 'DIV') };
@@ -2552,6 +2552,8 @@ test('Charts: the table in a .chart is drawn as bars, lines and areas', () => {
     // the ticks are in the chart's lang, and a lang Intl does not take leaves the page's other scripts running
     assert.deepEqual(texts(draw([['Count', '']], [['Mon', 1204]], 'fr').ticks), [0, 500, 1000, 1500].map(new Intl.NumberFormat('fr', { notation: 'compact' }).format));
     assert.equal(draw([['Count', '']], [['Mon', 2]], 'en_US').ticks.children.length, 3);
+    // and written as the region of data-locale writes a number in that lang
+    assert.deepEqual(['en-US', 'en-GB', 'de-DE'].map(locale => texts(draw([['Count', '']], [['Mon', 1204]], 'en', locale).ticks).at(-1)), ['1.5K', '1.5k', '1,5K']);
     // charts resized together are all read before any is written
     const log = [];
     const charts = [long, draw([['Count', '']], [['Mon', 2], ['Tue', 3]])].map(({ chart, labels }, at) => {
@@ -2731,7 +2733,7 @@ test('Calendar: a day is a link with data-day-href, and holds data-items items b
     assert.deepEqual(held('2026-12-09'), [['time', 'One', 'Two', 'button', 'div'], ['header', 'Three', 'Four', 'Five']]);
     const [more, rest] = cell('2026-12-09').children.slice(-2);
     assert.deepEqual([more.className, more.type, more.textContent, more.getAttribute('aria-description'), more.popoverTargetElement === rest, rest.popover, rest.children[0].textContent],
-        ['alt small', 'button', '+3', 'Wednesday, December 9, 2026', true, 'auto', 'Wednesday, December 9, 2026']);
+        ['alt small', 'button', '+3', 'Wednesday, 9 December 2026', true, 'auto', 'Wednesday, 9 December 2026']);
 
     // a refresh moves nothing, and a new item joins the rest
     const before = cell('2026-12-09').children.slice();
@@ -2762,11 +2764,21 @@ test('Calendar: a day is a link with data-day-href, and holds data-items items b
     const time = cell('2026-12-09').children[0];
     const link = time.children[0];
     assert.deepEqual([time.dateTime, time.children.length, link.tagName, link.href, link.getAttribute('aria-description'), link.childNodes.map(node => node.textContent)],
-        ['2026-12-09', 1, 'A', '/week?date=2026-12-09&to=2026-12-09', 'Wednesday, December 9, 2026', ['Wed', '9']]);
+        ['2026-12-09', 1, 'A', '/week?date=2026-12-09&to=2026-12-09', 'Wednesday, 9 December 2026', ['Wed', '9']]);
     assert.equal(cell('2026-11-30').children[0].children[0].href, '/week?date=2026-11-30&to=2026-11-30');
     assert.deepEqual(held('2026-12-09'), [['time', 'One', 'Two', 'button', 'div'], ['header', 'Three', 'Four', 'Five', 'Six']]);
     const head = cell('2026-12-09').children.at(-1).children[0].children[0];
-    assert.deepEqual([head.tagName, head.children[0].href, head.textContent], ['STRONG', '/week?date=2026-12-09&to=2026-12-09', 'Wednesday, December 9, 2026']);
+    assert.deepEqual([head.tagName, head.children[0].href, head.textContent], ['STRONG', '/week?date=2026-12-09&to=2026-12-09', 'Wednesday, 9 December 2026']);
+
+    // a day in full is in lang's words, in the order of data-locale's region; a language keeps its own where the region has none for it
+    const full = (locale, lang) => {
+        calendar.setAttribute('data-locale', locale);
+        calendar.setAttribute('lang', lang);
+        globalThis.mtt.refresh();
+        return cell('2026-12-09').children.at(-1).children[0].textContent;
+    };
+    assert.deepEqual([full('en-US', 'en'), full('en-GB-u-fw-mon-hc-h23', 'en-US'), full('en-GB', 'de'), full('en-GB', 'en')],
+        ['Wednesday, December 9, 2026', 'Wednesday, 9 December 2026', 'Mittwoch, 9. Dezember 2026', 'Wednesday, 9 December 2026']);
 
     // an item taken away leaves the rest in their order, and the button goes with the last of them
     calendar.querySelectorAll('a.card').find(card => name(card) === 'One').remove();
@@ -2859,7 +2871,7 @@ test('Date field: input[type=date][data-dropdown] gets a text field and a picker
     assert.deepEqual(table.children[0].children[0].children.map(head => head.textContent), ['M', 'T', 'W', 'T', 'F', 'S', 'S']);
     assert.equal(table.querySelectorAll('td').length, 42);
     assert.deepEqual(table.querySelectorAll('td[aria-selected=true]').map(cell => cell.children[0].dateTime), ['2026-12-25']);
-    assert.deepEqual(['role', 'aria-label', 'id'].map(name => cell('2026-12-25').getAttribute(name)), ['gridcell', 'Friday, December 25, 2026', `${table.id}-2026-12-25`]);
+    assert.deepEqual(['role', 'aria-label', 'id'].map(name => cell('2026-12-25').getAttribute(name)), ['gridcell', 'Friday, 25 December 2026', `${table.id}-2026-12-25`]);
     assert.deepEqual(['2026-12-02', '2026-12-03', '2027-01-08', '2027-01-09'].map(day => cell(day).getAttribute('aria-disabled')), ['true', 'false', 'false', 'true']);
     assert.equal(cell('2026-12-11').getAttribute('aria-current'), 'date');
 
@@ -3077,6 +3089,9 @@ test('Time field: input[type=time][data-dropdown] gets a text field and a picker
     assert.deepEqual([field.value, field.placeholder, field.inputMode], ['2:30 PM', 'hour:minute AM/PM', 'text']);
     set('en-GB');
     assert.deepEqual([field.value, field.placeholder, field.inputMode], ['14:30', 'hour:minute', 'numeric']);
+    // AM and PM are written as the locale's region writes them in that lang
+    set('en-GB-u-hc-h12');
+    assert.deepEqual([field.value, field.placeholder, field.inputMode], ['2:30 pm', 'hour:minute am/pm', 'text']);
     set('en-US-u-hc-h23');
     assert.equal(field.value, '14:30');
     set('fi', {}, 'de');
@@ -3393,12 +3408,12 @@ test('Date field: the cursor moves by writing only what changes, and the days ar
         ['2026-12-06', '2027-01-06', '2026-12-30', '2027-01-06', '2027-01-13', '2027-01-20', '2027-01-20']);
     assert.deepEqual([calendar.dataset.month, title.textContent, prev.getAttribute('aria-disabled'), next.getAttribute('aria-disabled')], ['2027-01', 'January 2027', 'false', 'true']);
     assert.deepEqual([marked(), days('aria-selected'), cells().length, days('aria-disabled', 'false').length], [['2027-01-20'], [], 42, 24]);
-    assert.deepEqual(['id', 'role', 'aria-label', 'aria-disabled'].map(name => cell('2027-01-21').getAttribute(name)), [`${table.id}-2027-01-21`, 'gridcell', 'Thursday, January 21, 2027', 'true']);
+    assert.deepEqual(['id', 'role', 'aria-label', 'aria-disabled'].map(name => cell('2027-01-21').getAttribute(name)), [`${table.id}-2027-01-21`, 'gridcell', 'Thursday, 21 January 2027', 'true']);
     // and back over it, day by day: 31 December is the last cell of its week, 1 January the first of the next month's
     key('PageUp');
     assert.deepEqual(walk('End', 'ArrowDown', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight'),
         ['2026-12-20', '2026-12-27', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01']);
-    assert.deepEqual([calendar.dataset.month, marked(), cell('2026-12-31').getAttribute('aria-label')], ['2027-01', ['2027-01-01'], 'Thursday, December 31, 2026']);
+    assert.deepEqual([calendar.dataset.month, marked(), cell('2026-12-31').getAttribute('aria-label')], ['2027-01', ['2027-01-01'], 'Thursday, 31 December 2026']);
     assert.deepEqual(walk('ArrowLeft'), ['2026-12-31']);
     assert.deepEqual([calendar.dataset.month, title.textContent, marked(), days('aria-selected'), told()], ['2026-12', 'December 2026', ['2026-12-31'], ['2026-12-15'], before]);
 
@@ -3447,7 +3462,7 @@ test('Date field: the cursor moves by writing only what changes, and the days ar
     assert.deepEqual([days('aria-current', 'date'), days('aria-selected')], [['2026-12-11'], ['2026-12-15']]);
     t.mock.timers.setTime(Date.parse('2026-12-12T00:01Z'));
     assert.deepEqual([walk('ArrowRight'), days('aria-current', 'date'), days('aria-selected'), marked(), cell('2026-12-16').getAttribute('aria-label')],
-        [['2026-12-16'], ['2026-12-12'], ['2026-12-15'], ['2026-12-16'], 'Wednesday, December 16, 2026']);
+        [['2026-12-16'], ['2026-12-12'], ['2026-12-15'], ['2026-12-16'], 'Wednesday, 16 December 2026']);
     // in the nearest data-time-zone, whichever was asked last; one Intl does not know counts as none
     const today = zone => {
         form.setAttribute('data-time-zone', zone);

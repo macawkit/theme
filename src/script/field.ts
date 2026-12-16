@@ -5,7 +5,7 @@ import { upgrade, on, emit, make, isDisabled, writeAttr } from './core.ts';
 import { anchors } from './guard.ts';
 import { clearable, syncClear } from './clear.ts';
 import { fieldFor, mirror } from './dropdown.ts';
-import { intl, langOf } from './locale.ts';
+import { intl, langOf, wordsOf } from './locale.ts';
 
 export type Kind = {
     // the icon that leads the field
@@ -73,7 +73,7 @@ export function pickerField (type: string, kind: Kind) {
         field.inputMode = sample.some(({ type }) => type === 'dayPeriod') ? 'text' : 'numeric';
         if (!native.hasAttribute('placeholder')) {
             // what to type, in the page's words: day/month/year, Stunde:Minute
-            const words = intl(Intl.DisplayNames, langOf(native), { type: 'dateTimeField' });
+            const words = intl(Intl.DisplayNames, wordsOf(native), { type: 'dateTimeField' });
             field.placeholder = sample.map(({ type, value }) => type === 'literal' ? value : words.of(type)).join('');
         }
         // what is typed and not yet settled is the user's: a refresh leaves it

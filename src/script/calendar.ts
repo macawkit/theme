@@ -2,7 +2,7 @@
 // written in it; in a popover, the picker of a date field (date.ts). An extra: the minimal builds leave them out.
 import { upgrade, make, numberAttr } from './core.ts';
 import { anchors } from './guard.ts';
-import { intl, langOf, localeOf, wallClock } from './locale.ts';
+import { intl, localeOf, wallClock, wordsOf } from './locale.ts';
 
 declare global {
     namespace Intl {
@@ -66,7 +66,7 @@ export function draw (calendar: HTMLElement, field: Element = calendar) {
     const href = picker ? '' : calendar.dataset.dayHref ?? '';
     const now = today(field);
     const first = `${/^\d{4}-(0[1-9]|1[0-2])$/.test(month) ? month : now.slice(0, 7)}-01`;
-    const lang = langOf(field);
+    const lang = wordsOf(field);
     const lead = weekday(first, localeOf(field));
     const from = shift(first, -lead);
     const weeks = picker ? 6 : Math.ceil((lead + dateOf(shift(first, -1, 1)).getUTCDate()) / 7);

@@ -163,7 +163,7 @@ Gap-spaced containers (`.stack`, `.row`, `.tiles`, `.card`, `.alert`, `.empty`, 
   </ul>
   ```
 
-- **`.card.tinted`** — washed ground, lit outline, and leading accent mark colored by `--color` (from a tone class, `.category-N`, or custom `--color`): `<li class="card row tinted warning">`, `<a class="card tinted category-3" href="…">`. Without `.tinted`, a tone class on a card colors only its contents. Add `.quiet` to mute completed or past items.
+- **`.card.tinted`** — washed ground, lit outline, and leading accent mark colored by `--color` (from a tone class, `.category-N`, or custom `--color`): `<li class="card row tinted warning">`, `<a class="card tinted category-3" href="…">`. The ground and the outline come out as strong for a deep color as for a vivid one; the mark is `--color` itself. Without `.tinted`, a tone class on a card colors only its contents. Add `.quiet` to mute completed or past items.
 - **`.card.compact`** — dense card for tight spaces; combined with `.tinted`, it styles calendar event chips: `<a class="card compact tinted category-3" href="…">`.
 - **`.alert`** — status banner styled like a tinted card with icon, body, and optional action (no `.tinted` needed): `<div class="alert warning" role="status"><i class="icon i-warn"></i><div class="stack">…</div><button class="ghost small">…</button></div>`. Supports tone classes only; use a tinted card for category colors.
 - **`.well`** — recessed container inside a panel.
@@ -321,12 +321,12 @@ Not in [minimal builds](#minimal-builds). `.calendar` renders a month view aroun
   - Accepts 12- or 24-hour typed input (`14:30`, `1430`, `9`, `9:30 pm`, `9p`; hours without AM/PM use 24-hour time).
   - Wheels list only values permitted by `min`, `max`, and `step`; scrolling or clicking updates the value immediately while keeping the popover open until blur or `Enter`. Out-of-range typed values trigger native constraint validation.
 - **Keyboard**: `↓`/`↑` opens the picker; `Enter` commits/closes; `Escape` closes; typing or clicking returns arrows to text editing. In date grids: arrows move by day/week, `Home`/`End` jump to week ends, `PageUp`/`PageDown` step by month (`Shift` by year). In time wheels: `↑`/`↓`/`Home`/`End` turn a wheel, `←`/`→` switch wheels.
-- **Locale (`data-locale`)**: set a BCP 47 tag (including Unicode extensions like `en-US-u-fw-mon` or `en-US-u-hc-h23`) on the element or an ancestor to control date order, first weekday, 12/24-hour clock, and separators. Defaults to the browser locale; weekday/month/AM/PM text follows `lang`.
+- **Locale (`data-locale`)**: set a BCP 47 tag (including Unicode extensions like `en-US-u-fw-mon` or `en-US-u-hc-h23`) on the element or an ancestor to control date order, first weekday, 12/24-hour clock, and separators. Defaults to the browser locale. Words (weekday, month, AM/PM) follow `lang`, written the way the locale's region writes that language: `lang="en"` with `data-locale="en-GB"` reads `Wednesday, 9 December 2026` for a date in full, `pm` for PM, and `1.5k` on a chart's axis.
 - **Time zone (`data-time-zone`)**: set an IANA zone (`Europe/Berlin`) on the element or an ancestor to control "today" and empty-field defaults (falls back to the device timezone).
 
 ### Tones and category colors
 
-`.info`, `.signature`, `.success`, `.priority`, `.warning`, and `.danger` apply a semantic tone to text and nested badges, tags, alerts, tinted cards, meters, sparks, and ghost buttons. On buttons, apply the tone class directly to the button.
+`.info`, `.signature`, `.success`, `.priority`, `.warning`, and `.danger` apply a semantic tone to text and nested badges, tags, alerts, tinted cards, meters, sparks, and ghost buttons. On buttons, apply the tone class directly to the button. Bold text (`<b>`, `<strong>`) directly inside toned text keeps the tone: `<span class="danger"><b>−120.00</b> EUR</span>`. In an alert or a card it stays the bright title.
 
 Each palette defines 16 category colors (`--color-category-1`–`--color-category-16`) with matching `-name` string tokens (e.g. `--color-category-3-name`: `"Hot pink"` in Hyacinth, `"Peony"` in Cream). Use `.category-1`–`.category-16` to set both `--color` and `--name` in a CSP-safe way (`class="swatch category-3"`, `class="card compact tinted category-3"`, `<input type="radio" class="category-3">`), or set `--color` (and `--name`) directly for custom colors.
 

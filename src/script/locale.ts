@@ -29,8 +29,13 @@ let own: string | undefined;
 // the conventions: the nearest data-locale, else the browser's own
 export const localeOf = (element: Element) => tag(element, 'data-locale') ?? (own ??= new Intl.DateTimeFormat().resolvedOptions().locale);
 
-// the words: the nearest lang, else the same
+// the language: the nearest lang, else that of the conventions
 export const langOf = (element: Element) => tag(element, 'lang') ?? localeOf(element);
+
+// the words: that language as the region of the conventions writes it, which is where it orders a date in full and
+// groups a number (en-GB, not en, where the conventions are British)
+export const wordsOf = (element: Element) =>
+    intl(Intl.Locale, langOf(element), { region: intl(Intl.Locale, localeOf(element)).region }).toString();
 
 // The wall clock where the user is: in the nearest data-time-zone, an IANA name that carries its zone's daylight saving,
 // else in the device's zone, which may not be the one an account keeps. Read in UTC, as the kit reads a day.

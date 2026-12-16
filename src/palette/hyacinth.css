@@ -33,12 +33,12 @@
     --mtt-color-line-decorated: #9db8ff;
     --mtt-color-line-decorated-name: "Ice blue";
 
-    --color-info: var(--mtt-color-main-dimmed);
-    --color-info-name: var(--mtt-color-main-dimmed-name);
-    --color-info-highlight: var(--mtt-color-text-decorated);
-    --color-info-highlight-name: var(--mtt-color-text-decorated-name);
-    --color-info-text: var(--mtt-color-line-decorated);
-    --color-info-text-name: var(--mtt-color-line-decorated-name);
+    --color-info: #072b4e;
+    --color-info-name: "Prussian";
+    --color-info-highlight: #54bbfe;
+    --color-info-highlight-name: "Azure";
+    --color-info-text: #a4dcff;
+    --color-info-text-name: "Sky";
 
     --color-signature: #0d2b41;
     --color-signature-name: "Ocean";

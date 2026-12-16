@@ -2,7 +2,7 @@
 // in digits, in the locale's order, and picks it from a month drawn by calendar.ts. An extra: the minimal builds leave
 // it out.
 import { on, make, writeAttr } from './core.ts';
-import { intl, langOf, localeOf } from './locale.ts';
+import { intl, localeOf, wordsOf } from './locale.ts';
 import { utc, dateOf, dayOf, shift, today, weekday, draw } from './calendar.ts';
 import { pickerField, live, show, type Picker } from './field.ts';
 
@@ -78,7 +78,7 @@ pickerField('date', {
     // (calendar.ts) with the same to tell are left as they are, which is every move of the cursor within a month.
     draw (date, at) {
         const { native, calendar } = date;
-        const lang = langOf(native);
+        const lang = wordsOf(native);
         const first = `${at?.slice(0, 7) ?? monthOf(date)}-01`;
         if (calendar.dataset.month !== first.slice(0, 7))
             calendar.dataset.month = first.slice(0, 7);
