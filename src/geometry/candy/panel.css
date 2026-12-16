@@ -207,7 +207,7 @@ header.sticky {
     }
 }
 
-.app > header:not(.mobile) ~ aside + * {
+.app > header:not(.mobile) ~ aside + :where(main, .page) {
     position: relative;
     isolation: isolate;
     background-color: var(--mtt-color-body);

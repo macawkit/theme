@@ -89,7 +89,7 @@
     }
 }
 
-:is(body:not(:has(.page, .app > header:not(.mobile))), .page, .app > header:not(.mobile) ~ aside + *)::before {
+:is(body:not(:has(.page, .app > header:not(.mobile))), .page, .app > header:not(.mobile) ~ aside + :where(main, .page))::before {
     content: "";
     border-radius: inherit;
     position: absolute;

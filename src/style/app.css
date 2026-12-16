@@ -32,18 +32,18 @@
     padding: var(--margin-tight) var(--margin);
 }
 
-.app > :is(aside, aside + *) {
+.app > :is(aside, aside + :where(main, .page)) {
     flex-direction: column;
     gap: var(--margin);
     min-width: 0;
     padding: var(--margin);
 }
 
-.app > :is(aside:not([popover]), aside[popover]:popover-open, aside + *) {
+.app > :is(aside:not([popover]), aside[popover]:popover-open, aside + :where(main, .page)) {
     display: flex;
 }
 
-.app > aside + * {
+.app > aside + :where(main, .page) {
     --page-inset-top: 0px;
     --page-inset-start: 0px;
     padding-block-start: calc(var(--margin) + var(--page-inset-top));
@@ -51,7 +51,7 @@
 }
 
 /* drop top page padding when a sticky header starts the scrollport so top: 0 sticks at the actual top and starts unstuck */
-.app > aside + :has(> header.sticky) {
+.app > aside + :where(main, .page):has(> header.sticky) {
     padding-block-start: var(--page-inset-top);
 }
 
@@ -102,7 +102,7 @@
         grid-row: 2;
     }
 
-    .app > aside + :is(:has(~ footer), footer ~ *) {
+    .app > aside + :where(main, .page):is(:has(~ footer), footer ~ *) {
         grid-column: 2;
         grid-row: 1 / -1;
     }
@@ -115,7 +115,7 @@
         grid-row: 3;
     }
 
-    .app > header:not(.mobile) ~ aside + :is(:has(~ footer), footer ~ *) {
+    .app > header:not(.mobile) ~ aside + :where(main, .page):is(:has(~ footer), footer ~ *) {
         grid-row: 2 / -1;
     }
 }
@@ -124,7 +124,7 @@
     scroll-padding-top: calc(var(--element-height) + var(--margin) + var(--page-inset-top, 0px));
 }
 
-.app > aside > :where(:last-child:not(:first-child, button[popovertargetaction=hide] + *, nav, button[popovertargetaction=hide])) {
+.app > aside > :where(:last-child:not(:first-child, button[popovertargetaction=hide] + :is(.app > aside > *), nav, button[popovertargetaction=hide])) {
     margin-block-start: auto;
 }
 
@@ -151,7 +151,7 @@
         flex-direction: column;
     }
 
-    .app > aside + * {
+    .app > aside + :where(main, .page) {
         flex: 1 0 auto;
     }
 
@@ -213,7 +213,7 @@
     }
 
     /* avoid stacking a second sticky bar underneath a sticky mobile app bar */
-    .app > header ~ aside[popover] + :has(> header.sticky) {
+    .app > header ~ aside[popover] + :where(main, .page):has(> header.sticky) {
         padding-block-start: calc(var(--margin) + var(--page-inset-top));
     }
 
@@ -294,7 +294,7 @@
             z-index: 1;
         }
 
-        > button[popovertargetaction=hide] + * {
+        button[popovertargetaction=hide] + :is(& > *) {
             padding-inline-end: var(--element-height);
         }
 

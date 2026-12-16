@@ -93,7 +93,7 @@ Author `[popover=hint]` popovers keep their hint styling in `minimal`. Always pa
 
 - **`aside`** is the sidebar (`--nav-width`). A `nav` inside renders a vertical link list: `aria-current` marks the active link, a trailing `<small>` aligns to the end as a count, and wrapping the label in `<span>` truncates long text with `…`. Any trailing non-`nav` child pins to the bottom of `aside`.
 - **`.numbered`** on a sidebar `<nav>`, a panel container (`<main class="page numbered">`, `.tiles.numbered`), or `.app.numbered` numbers links and panel headers (`01`, `02`, …) in Shell while Candy stays unnumbered.
-- **Main content** is the sibling immediately after `aside`.
+- **Main content** is the `<main>` or `.page` immediately after `aside`.
 - **`<header>` before `aside`** spans both columns as a top bar. Add `.mobile` to hide it at `>= 600px` for a mobile-only drawer bar, or keep a permanent `<header>` and put `.mobile` only on its `<button popovertarget="nav">`.
 - **`<footer>` direct child of `.app`** sits at the bottom of the sidebar column on desktop and below the main content on mobile.
 - **Mobile drawer (`aside[popover]`)**: adding `popover` to `aside` (with a `popovertarget` trigger and optional `popovertargetaction="hide"` close button) turns it into a slide-out drawer below `600px` with native backdrop, light-dismiss, `Escape`, and focus return. The script closes it on nav link clicks, desktop resize, or when its trigger disappears. Without `popover`, `aside` renders inline as a compact horizontal strip above the content on mobile.
@@ -219,7 +219,7 @@ A `<menu>` is a toolbar, `<menu popover>` is a dropdown opened by `popovertarget
 - **Dropdown and top-bar items**: bare `<a>`, `<button>`, or `<label>` around a checkbox/radio. Styled flat like sidebar links (`aria-current` highlights, tone classes tint). Keep `.button` calls to action outside `nav` and dropdowns.
 - **Headings and dividers**: `<li role="presentation">` is a sticky section heading; `<li role="separator">` is a vertical divider in toolbars and horizontal in dropdowns. Trailing `<small>` hints align to the end.
 - **Dropdowns**: anchor to their trigger and flip at viewport edges, with native light-dismiss, `Escape`, and focus return. Popover triggers stay still on press so open menus don't shift.
-- **Submenus** (excluded from [minimal builds](#minimal-builds)): open on hover or keyboard focus to any depth, with a trailing chevron and brief open/close delays so the pointer can cross siblings. Below `600px` or without `anchor-scope`, they render inline and indented.
+- **Submenus** (excluded from [minimal builds](#minimal-builds)): a `<menu>` after the item's `<a>`, `<button>`, or `<label>`, which must be the first child of its `<li>`. They open on hover or keyboard focus to any depth, with a trailing chevron and brief open/close delays so the pointer can cross siblings. Below `600px` or without `anchor-scope`, they render inline and indented.
 - **Closing**: with the script, clicking a link or action closes the dropdown while toggles, submenu triggers, and disabled items keep it open. Without the script, add `commandfor="…" command="hide-popover"`.
 - **Accessibility**: give icon-only items `title` or `aria-label`. Do not add `role="menu"` — it promises arrow-key navigation, whereas `<menu>` works as a standard Tab-navigable list.
 
@@ -336,7 +336,7 @@ Each palette defines 16 category colors (`--color-category-1`–`--color-categor
 - Add `.tiles` to `<fieldset>` for responsive multi-column fields (`--tile-width` min width; `.double` spans two columns, `.wide` spans the row).
 - `:user-invalid` or `aria-invalid="true"` marks a field invalid and tints its `<small>` hint with `.danger`.
 - `<input type="checkbox" class="switch">` renders a toggle switch; `checkbox.indeterminate = true` draws a mixed state. Wrap checkbox/radio text in `<span>` for a two-line label (`<label><input type="checkbox"><span><b>Title</b><small>Note</small></span></label>`).
-- `aria-disabled="true"` dims elements like `:disabled` (useful on links and custom controls).
+- `aria-disabled="true"` dims elements like `:disabled` (useful on links and custom controls; `:disabled` itself dims only the native elements that can be disabled).
 - Native `color`, `range`, `date`, `time`, and `file` inputs are styled directly; a standalone `<input type="color">` collapses to a compact swatch. For the kit's custom date/time pickers, see [Calendar](#calendar).
 - `.small` on `input` or `select` matches small button height (e.g. a search field in a panel header).
 
@@ -448,6 +448,7 @@ Code is MIT. Bundled fonts (Space Grotesk, Nunito, JetBrains Mono) are licensed 
 
 - **Sources (`src/`)**: shared styles in `src/style/`, scripts in `src/script/`, geometries in `src/geometry/`, palettes in `src/palette/`, demo in `src/demo/`. `src/minimal.css` and `src/script/base.ts` define the minimal builds; `src/index.css` and `src/script/index.ts` add the extras.
 - **Build (`dist/`)**: emits full and minimal bundles, standalone geometries/palettes/icons, the full demo (`dist/index.html`), the minimal demo (`dist/minimal.html`), and per-section pages (`dist/demo/<section>.html`, accepting `?geometry=…&palette=…`). Demo sources support `<!-- full -->…<!-- /full -->` and `<!-- minimal -->…<!-- /minimal -->` fences; source comments are stripped and the Icons section is generated automatically from `src/icon.css`.
+- **Selectors**: a browser tries a rule only on the elements that have a tag, class or attribute of its last compound, and on every element when a list hides them (`:is(a, b)`, `:where(a, b)`, a nested `&` under a selector list). The builds write such a selector once per key, with `:where(key)` before the compound, and flatten the nesting; the sources stay as written. A selector that styles any element (`> *`, `:first-child`) is still tried everywhere, so give it a tag or a class where the markup allows. After a sibling combinator such a selector costs more: Chromium then watches every list under the rule's ancestors and restyles all the later siblings on an insert. Where the element cannot be named, test its parent first: `summary + :is(details > *)`, not `details > summary + *`.
 
 ```sh
 npm run build          # build dist/ (build:release minifies)

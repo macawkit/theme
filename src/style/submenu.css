@@ -8,7 +8,7 @@ menu[popover] li > menu {
 
 @supports (anchor-scope: --mtt-item) {
     @media (width >= 600px) {
-        menu[popover] li > :first-child:has(~ menu) {
+        menu[popover] li > :where(a, button, label):first-child:has(~ menu) {
             anchor-name: --mtt-item;
 
             &::before {

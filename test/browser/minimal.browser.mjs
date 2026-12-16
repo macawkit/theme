@@ -9,10 +9,11 @@ const demo = new URL('../../dist/minimal.html', import.meta.url).href;
 
 // the extras' own hooks and rules; the field and button rules a picker or combobox shares with other controls stay, as do
 // the lists that name an extra's popover among the others (a calendar, the rest of its full day, a combobox's list, a
-// picker's swatches): there it is followed by a comma, as the kit's own popover ends each list
+// picker's swatches): there it is followed by a comma, as the kit's own popover ends each list, or it is the key the
+// build names after such a list
 test('minimal.css holds none of the extras\' own rules', () => {
     const css = readFileSync(new URL('../../dist/minimal.css', import.meta.url), 'utf8');
-    assert.deepEqual(css.match(/data-mtt-(chart|tip|lead|value|name|empty|plot|end|other|more|shown|showing|field)|\.calendar(?!\)?\[popover\][,)]| td\)? ?> ?\[popover\][,)])|data-optimum|anchor-scope|button\.picker\s*[{>&[]|inputmode=|\[data-mtt-clear\][^,)]*\{|\[role=listbox\]\[popover\](?!,)|\[role=option\] ?> ?input|data-empty|\.swatches\[popover\](?!,)|swatch-(columns|grid)|li ?> ?menu/g), null);
+    assert.deepEqual(css.match(/data-mtt-(chart|tip|lead|value|name|empty|plot|end|other|more|shown|showing|field)|\.calendar(?!\)?\[popover\][,)]| td\)? ?> ?\[popover\][,)]|\) ?[,{])|data-optimum|anchor-scope|button\.picker\s*[{>&[]|inputmode=|\[data-mtt-clear\][^,)]*\{|\[role=listbox\]\[popover\](?!,)|\[role=option\] ?> ?input|data-empty|\.swatches\[popover\](?!,)|swatch-(columns|grid)|li ?> ?menu/g), null);
 });
 
 // the guard closes on a blurred window only the dropdowns each module registers: minimal.js names none of the extras'

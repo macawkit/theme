@@ -44,13 +44,14 @@ label > span {
 
 /* a label dims only for its own control */
 label:has(> :is(input, select, textarea, button):disabled, > [aria-disabled=true]),
-:is(:disabled, [aria-disabled=true]) {
+:where(button, input, select, textarea, fieldset, option, optgroup, .field):disabled,
+[aria-disabled=true] {
     cursor: not-allowed;
     filter: var(--disabled-filter);
 }
 
 /* avoid double-filtering disabled controls inside a disabled label or fieldset */
-:is(:disabled, [aria-disabled=true]) :is(label:has(> :is(input, select, textarea, button):disabled, > [aria-disabled=true]), :disabled, [aria-disabled=true]),
+:is(:disabled, [aria-disabled=true]) :is(label:has(> :is(input, select, textarea, button):disabled, > [aria-disabled=true]), :where(button, input, select, textarea, fieldset, option, optgroup, .field):disabled, [aria-disabled=true]),
 label > :is(input, select, textarea, button):disabled,
 label > [aria-disabled=true] {
     filter: none;
@@ -163,10 +164,12 @@ input[type=search]::-webkit-search-cancel-button {
     cursor: pointer;
     background: var(--mtt-color-text-muted);
     transition: background-color var(--transition);
+}
 
-    &:hover {
-        background-color: var(--mtt-color-text-bright);
-    }
+/* not nested: & cannot stand for a pseudo-element */
+input:is([type=date], [type=datetime-local], [type=month], [type=week], [type=time])::-webkit-calendar-picker-indicator:hover,
+input[type=search]::-webkit-search-cancel-button:hover {
+    background-color: var(--mtt-color-text-bright);
 }
 
 input[type=file] {
