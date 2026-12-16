@@ -284,10 +284,6 @@
     scrollbar-width: none;
     /* those further from the middle fade */
     mask-image: linear-gradient(#0000, #000 25% 75%, #0000);
-
-    @media (prefers-reduced-motion: no-preference) {
-        scroll-behavior: smooth;
-    }
 }
 
 /* the chosen value is lit as a chosen option is; Shell lights its bottom edge, as it does a tab's (bar.css) */

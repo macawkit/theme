@@ -171,8 +171,6 @@ pickerField('time', {
         const lang = langOf(native);
         const wheels = wheelsOf(time);
         const key = JSON.stringify([lang, localeOf(native), wheels.map(({ type, options }) => [type, options.map(({ part }) => part)])]);
-        // a wheel turns to its place, but stands in it when it is new or its picker opens (field.ts)
-        const fresh = drawn.get(calendar) !== key || field.getAttribute('aria-expanded') !== 'true';
         if (drawn.get(calendar) !== key) {
             const words = intl(Intl.DisplayNames, lang, { type: 'dateTimeField' });
             calendar.replaceChildren(...wheels.map(({ type, options, label }) => {
@@ -210,7 +208,8 @@ pickerField('time', {
         });
         // every wheel is written before any is measured: the layout is then worked out once, not once a wheel
         const tops = lists.map(({ on, rest }) => rest * on.offsetHeight);
-        lists.forEach(({ list }, at) => list.scrollTo({ top: tops[at], behavior: fresh ? 'instant' : 'auto' }));
+        // at once: a smooth scroll the browser can drop on its way, and the wheel is then left between two values
+        lists.forEach(({ list }, at) => list.scrollTo({ top: tops[at], behavior: 'instant' }));
         return lists.flatMap(({ cells }) => cells);
     },
     // ↑ and ↓ turn the cursor's wheel to the next value that can be picked, Home and End to its first and last, and the

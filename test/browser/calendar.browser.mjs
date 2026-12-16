@@ -350,12 +350,15 @@ for (const name of ['chromium', 'firefox'])
             assert.equal(await until(page, 'apart.previousElementSibling.value', '20/12/2026'), '20/12/2026');
         });
 
-        // a wheel is turned smoothly, so where the wheels stand is waited for
+        // a wheel a hand turns comes to rest in its own time, so where the wheels stand is waited for
         const stands = wanted => until(page, `${CLOCK}.wheels.map(wheel => wheel.stands)`, wanted, 3000);
         const option = (wheel, time) => click(`.calendar:popover-open > [aria-label="${wheel}"] > time[datetime="${time}"]`);
         const turn = async (label, rows) => {
             const { box, row } = (await page.eval(CLOCK)).wheels.find(wheel => wheel.label === label);
+            // a turn is over once its wheel has come to rest: what follows it would else be at a wheel still turning
+            await run(`window.rested = false; document.querySelector('.calendar:popover-open > [aria-label="${label}"]').addEventListener('scrollend', () => rested = true, { once: true })`);
             await page.wheel(box.left + box.width / 2, box.top + box.height / 2, rows * row);
+            await until(page, 'rested', true);
         };
 
         await t.test('a time is picked from the wheels of its picker, by a click or by a turn', async () => {

@@ -3108,7 +3108,8 @@ test('Time field: input[type=time][data-dropdown] gets a text field and a picker
     // an option picked is the value at once, and the picker stays open for the other wheel, which turns to its place
     fire(nine, 'click');
     assert.deepEqual([native.value, field.value, open(), chosen(), stands(), seen], ['09:30', '09:30', true, '09 30', '09 30', ['input', 'change']]);
-    assert.deepEqual([option('hour', '09'), wheel('hour').scrolledTo], [nine, 'auto']);
+    // (a wheel is always put on its place at once)
+    assert.deepEqual([option('hour', '09'), wheel('hour').scrolledTo], [nine, 'instant']);
     fire(option('minute', '15'), 'click');
     assert.deepEqual([native.value, open(), seen.length], ['09:15', true, 4]);
     // a wheel turned by hand gives the value it comes to rest on; one that rests where it stood gives nothing
