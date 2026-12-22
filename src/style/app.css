@@ -83,15 +83,6 @@
         translate: none;
     }
 
-    .app:has(> .page) {
-        height: 100dvh;
-    }
-
-    .app > :is(.page, aside:has(~ .page)) {
-        min-height: 0;
-        overflow-y: auto;
-    }
-
     .app > aside:is(:has(~ footer), footer ~ *) {
         grid-column: 1;
         grid-row: 1;
@@ -117,6 +108,18 @@
 
     .app > header:not(.mobile) ~ aside + :where(main, .page):is(:has(~ footer), footer ~ *) {
         grid-row: 2 / -1;
+    }
+}
+
+/* the panes scroll on a screen; on paper they run on */
+@media screen and (width >= 600px) {
+    .app:has(> .page) {
+        height: 100dvh;
+    }
+
+    .app > :is(.page, aside:has(~ .page)) {
+        min-height: 0;
+        overflow-y: auto;
     }
 }
 

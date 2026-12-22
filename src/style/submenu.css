@@ -19,6 +19,7 @@ menu[popover] li > menu {
                 height: var(--icon-size);
                 margin-inline-start: auto;
                 background-color: currentColor;
+                mask: var(--mtt-icon-chevron-right) 50% / contain no-repeat;
             }
         }
 

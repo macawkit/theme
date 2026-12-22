@@ -16,6 +16,18 @@ test('minimal.css holds none of the extras\' own rules', () => {
     assert.deepEqual(css.match(/data-mtt-(chart|tip|lead|value|name|empty|plot|end|other|more|shown|showing|field)|\.calendar(?!\)?\[popover\][,)]| td\)? ?> ?\[popover\][,)]|\) ?[,{])|data-optimum|anchor-scope|button\.picker\s*[{>&[]|inputmode=|\[data-mtt-clear\][^,)]*\{|\[role=listbox\]\[popover\](?!,)|\[role=option\] ?> ?input|data-empty|\.swatches\[popover\](?!,)|swatch-(columns|grid)|li ?> ?menu/g), null);
 });
 
+// icon.css is optional: what a main stylesheet draws, and the icons the script makes, are in it
+test('the main stylesheets hold the icons the kit draws itself', () => {
+    for (const file of ['index.css', 'minimal.css']) {
+        const css = readFileSync(new URL(`../../dist/${file}`, import.meta.url), 'utf8');
+        const used = new Set([...css.matchAll(/var\((--mtt-icon-[\w-]+)/g)].map(([, name]) => name));
+        assert.ok(used.size > 0, file);
+        assert.deepEqual([...used].filter(name => !css.includes(`${name}:`)), [], file);
+        for (const name of ['calendar', 'clock', 'chevron-left', 'chevron-right'])
+            assert.match(css, new RegExp(`\\.i-${name}\\b`), file);
+    }
+});
+
 // the guard closes on a blurred window only the dropdowns each module registers: minimal.js names none of the extras'
 test('minimal.js names none of the extras\' popovers', () => {
     const js = readFileSync(new URL('../../dist/minimal.js', import.meta.url), 'utf8');
@@ -33,6 +45,9 @@ for (const name of ['chromium', 'firefox'])
         await t.test('the page loads the minimal builds and shows nothing they leave out', async () => {
             assert.deepEqual(await page.eval(`[...document.querySelectorAll('link[rel=stylesheet], script[src]')]
                 .map(e => e.getAttribute('href') ?? e.getAttribute('src')).filter(url => /^(index|minimal)\\./.test(url))`), ['minimal.css', 'minimal.js']);
+            // icon.css is left out, and every icon the page shows is still one it has
+            assert.equal(await page.eval(`document.querySelector('link[href*="icon.css"]')`), null);
+            assert.deepEqual(await page.eval(`[...document.querySelectorAll('i.icon')].filter(icon => !getComputedStyle(icon).getPropertyValue('--svg')).map(icon => icon.className)`), []);
             assert.deepEqual(await page.eval('Object.keys(mtt)'), ['refresh', 'anchors']);
             assert.equal(await page.eval(`document.querySelectorAll('.chart, .calendar, [role=combobox], button.picker, [popover=hint], .spark > i[data-values], [role=meter][data-warning], [role=meter][data-low], menu[popover] menu').length`), 0);
         });

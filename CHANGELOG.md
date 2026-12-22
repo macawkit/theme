@@ -12,6 +12,7 @@ Style passes are faster in Chromium: about a quarter less time on each, and inse
 
 ### Changed
 
+- **`icon.css` is optional.** The ten icons the kit draws itself (checkbox ticks, chevrons, sort arrows, field indicators and clear buttons) are now in `index.css` and `minimal.css`, and so is `i.icon`. `icon.css` holds the rest of the library: a page that uses none of it can leave it out, and one that loads it needs no change.
 - The stylesheets in `dist/` are written without CSS nesting. The sources in `src/` are nested as before.
 - **The info tone has a blue of its own in Hyacinth, Mulberry, Cream and Glacier.** It was the palette's neutral colors there, so `.tag.info`, `.alert.info` and a `.info` button looked like the plain ones. `--color-info`, `--color-info-highlight` and `--color-info-text` (and their `-name` tokens) hold the new colors. Hyacinth's `--color-category-1` is unchanged.
 - **A tinted card's ground and outline are as strong for a deep color as for a vivid one.** On a dark palette they are mixed from `--color` at no less than a mid lightness (on a light palette, at no more than one), so a live card in a deep category color (`.category-9`–`.category-16`) no longer reads as a `.quiet` one. The mark at its edge is still `--color` itself. A toned tinted card on a dark palette (`.card.tinted.danger`) gets a stronger wash too, and an alert of a deep tone a slightly lighter outline. A browser without relative colors draws them as before.
@@ -24,3 +25,5 @@ Style passes are faster in Chromium: about a quarter less time on each, and inse
 - Candy lights a table row under the pointer or around the focus as one rounded block, whatever the layout of its cells. It lit each cell and rounded the ends of the first and the last, which broke where a page stacks a row's cells one over another.
 - The search clear button and the date and time picker indicators brighten under the pointer.
 - A time picker's wheel no longer comes to rest on a value that is not the time's when another value is picked while it is still turning.
+- A page with a scrolling `.page` prints whole, where only its first sheet came out.
+- In forced colors (Windows high contrast) buttons, fields and checks have an outline, and icons and ticks show.

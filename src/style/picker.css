@@ -80,6 +80,7 @@
             inline-size: var(--box-size);
             block-size: var(--box-size);
             background-color: var(--mtt-color-text-muted);
+            mask: var(--mtt-icon-x) 50% / contain no-repeat;
             transition: background-color var(--transition);
         }
 

@@ -1,5 +1,6 @@
 /* The stylesheet without its extras (index.css adds them), built as minimal.css: its parts, in the order they cascade. */
 @import "style/tokens.css";
+@import "style/icon.css";
 @import "style/base.css";
 @import "style/focus.css";
 @import "style/button.css";

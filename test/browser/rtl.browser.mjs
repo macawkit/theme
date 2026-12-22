@@ -112,7 +112,8 @@ for (const name of ['chromium', 'firefox'])
                     assert.ok((dir === 'rtl' ? left : right) > 0);
                     if (geometry === 'shell')
                         assert.match(await page.eval('getComputedStyle(drawer).boxShadow'), dir === 'rtl' ? / -8px 0px 24px/ : / 8px 0px 24px/);
-                    assert.equal(await page.eval(`drawer.hidePopover(), new Promise(resolve => setTimeout(() => resolve(${DRAWER}[2]), 50))`), out);
+                    // held on its way, wherever a loaded machine would have it by now
+                    assert.equal(await page.eval(`drawer.hidePopover(), drawer.getAnimations().forEach(animation => animation.currentTime = 50), ${DRAWER}[2]`), out);
                     assert.equal(await until(page, 'drawer.checkVisibility()', false), false);
                     await turn('ltr');
                 });

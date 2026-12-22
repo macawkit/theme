@@ -27,7 +27,7 @@ bun add @macawkit/theme
 
 ## Use
 
-Load `index.css`, one **geometry**, one **palette**, `icon.css`, and the script:
+Load `index.css`, one **geometry**, one **palette**, and the script, with `icon.css` for the icon library:
 
 ```js
 import '@macawkit/theme/index.css';
@@ -50,12 +50,12 @@ Or link the built files directly without a bundler:
 - **`index.css`** — shared structure and behavior across all geometries.
 - **Geometry** — shape, typography, and motion: `shell` (sharp, chipped, console-lit) or `candy` (rounded, glossy, soft).
 - **Palette** — colors: `emerald`, `hyacinth`, `mulberry`, and `tempest` (dark); `lagoon` and `sunset` (medium); `cream` and `glacier` (light). Any geometry pairs with any palette.
-- **`icon.css`** — required even if you don't use `<i class="icon i-…"></i>`; it also provides checkbox ticks, option checkmarks, chevrons, sort arrows, date/time/file indicators, search icons, and clear buttons. Icons use `data:` URIs, so a strict CSP needs `img-src data:`.
+- **`icon.css`** — optional: the icon library for `<i class="icon i-…"></i>`. The main stylesheet already draws the controls' own icons, and has `i-check`, `i-x`, `i-search`, `i-upload`, `i-calendar`, `i-clock`, `i-chevron-left`, `i-chevron-right`, `i-arrow`, `i-swap`, and your [custom icons](#markers-icons-and-typography) without it. Icons use `data:` URIs, so a strict CSP needs `img-src data:`.
 - **The script** (`dist/index.js`) — enhances tabs, comboboxes, swatch pickers, calendars, date and time fields, charts, sparklines, value tips, range fills, fallback meters and share bars, `data-open` dialogs, popover anchor guards, menu/drawer auto-close, `form.reset()` sync, and a `commandfor` polyfill. See [Script](#script).
 
 ### Minimal builds
 
-`minimal.css` and `minimal.js` omit the heavier components (`import '@macawkit/theme/minimal.css'` and `import '@macawkit/theme/minimal.js'`). Geometries, palettes, and `icon.css` are unchanged. See the [minimal demo](https://macawkit.github.io/theme/minimal.html).
+`minimal.css` and `minimal.js` omit the heavier components (`import '@macawkit/theme/minimal.css'` and `import '@macawkit/theme/minimal.js'`). Geometries, palettes, and `icon.css` are the same for both. The [minimal demo](https://macawkit.github.io/theme/minimal.html) goes without `icon.css`.
 
 | Left out of `minimal` | Behavior without it |
 |---|---|
@@ -447,7 +447,7 @@ Code is MIT. Bundled fonts (Space Grotesk, Nunito, JetBrains Mono) are licensed 
 ## Develop
 
 - **Sources (`src/`)**: shared styles in `src/style/`, scripts in `src/script/`, geometries in `src/geometry/`, palettes in `src/palette/`, demo in `src/demo/`. `src/minimal.css` and `src/script/base.ts` define the minimal builds; `src/index.css` and `src/script/index.ts` add the extras.
-- **Build (`dist/`)**: emits full and minimal bundles, standalone geometries/palettes/icons, the full demo (`dist/index.html`), the minimal demo (`dist/minimal.html`), and per-section pages (`dist/demo/<section>.html`, accepting `?geometry=…&palette=…`). Demo sources support `<!-- full -->…<!-- /full -->` and `<!-- minimal -->…<!-- /minimal -->` fences; source comments are stripped and the Icons section is generated automatically from `src/icon.css`.
+- **Build (`dist/`)**: emits full and minimal bundles, standalone geometries/palettes/icons, the full demo (`dist/index.html`), the minimal demo (`dist/minimal.html`), and per-section pages (`dist/demo/<section>.html`, accepting `?geometry=…&palette=…`). Demo sources support `<!-- full -->…<!-- /full -->` and `<!-- minimal -->…<!-- /minimal -->` fences; source comments are stripped and the Icons section is generated automatically from `src/style/icon.css` (the icons the kit draws itself) and, in the full demo, `src/icon.css` (the library).
 - **Selectors**: a browser tries a rule only on the elements that have a tag, class or attribute of its last compound, and on every element when a list hides them (`:is(a, b)`, `:where(a, b)`, a nested `&` under a selector list). The builds write such a selector once per key, with `:where(key)` before the compound, and flatten the nesting; the sources stay as written. A selector that styles any element (`> *`, `:first-child`) is still tried everywhere, so give it a tag or a class where the markup allows. After a sibling combinator such a selector costs more: Chromium then watches every list under the rule's ancestors and restyles all the later siblings on an insert. Where the element cannot be named, test its parent first: `summary + :is(details > *)`, not `details > summary + *`.
 
 ```sh

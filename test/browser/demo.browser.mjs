@@ -13,15 +13,17 @@ test('the built pages keep none of the sources\' comments', () => {
         assert.equal(read(file).match(/<!--[^]*?-->/)?.[0], undefined, file);
 });
 
-test('the icons section shows each icon of icon.css, and counts them', () => {
-    const icons = [...readFileSync(new URL('../../src/icon.css', import.meta.url), 'utf8').matchAll(/^\.i-([\w-]+)\s*\{/gm)].map(([, name]) => name);
-    assert.ok(icons.length > 0);
-    for (const file of ['index.html', 'minimal.html', 'demo/icons.html']) {
+test('the icons section shows each icon its page has, and counts them', () => {
+    const [own, library] = ['style/icon.css', 'icon.css'].map(file => [...readFileSync(new URL(`../../src/${file}`, import.meta.url), 'utf8').matchAll(/^\.i-([\w-]+)\s*\{/gm)].map(([, name]) => name));
+    assert.ok(own.length > 0 && library.length > 0);
+    // the minimal page leaves the library out
+    for (const [file, icons] of [['index.html', [...own, ...library]], ['minimal.html', own], ['demo/icons.html', [...own, ...library]]]) {
         const section = read(file).match(/<section class="panel" id="icons"[^]*?<\/section>/)[0];
         assert.deepEqual([...section.matchAll(/<span class="box"><i class="icon i-([\w-]+)"><\/i><\/span><code class="small">i-\1<\/code>/g)].map(([, name]) => name), icons, file);
         assert.equal(section.match(/data-count="(\d+)"/)?.[1], String(icons.length), file);
+        if (!file.startsWith('demo/'))
+            assert.match(read(file), new RegExp(`<a href="#icons">Icons<small>${icons.length}</small></a>`));
     }
-    assert.match(read('index.html'), new RegExp(`<a href="#icons">Icons<small>${icons.length}</small></a>`));
 });
 
 test('a section is built alone for each one the demo includes, and nothing else', () => {

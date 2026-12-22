@@ -218,19 +218,28 @@ export function assemble (html, part, name) {
 // the sidebar's links to them at <!-- include nav --> and the package's version at <!-- include version -->. It is
 // built twice: as index.html on the whole build, and as minimal.html on the minimal one, each leaving out what is fenced off for the other (<!-- full -->…<!-- /full -->,
 // <!-- minimal -->…<!-- /minimal -->). Each section is also built on a page of its own, alone.html, on the whole build.
-// The icons' tiles and their number come from icon.css (<!-- include icons -->, <!-- include icon-count -->).
+// The icons' tiles and their number come from style/icon.css and, on the whole build, icon.css (<!-- include icons -->, <!-- include icon-count -->).
 function demo () {
     const { version } = JSON.parse(readFileSync('./package.json', 'utf8'));
-    const icons = [...readFileSync('./src/icon.css', 'utf8').matchAll(/^\.i-([\w-]+)\s*\{/gm)].map(([, name]) => name);
+    const [own, library] = ['style/icon.css', 'icon.css'].map(file => readFileSync(`./src/${file}`, 'utf8'));
+    const named = css => [...css.matchAll(/^\.i-([\w-]+)\s*\{/gm)].map(([, name]) => name);
+    const icons = { full: named(own + library), minimal: named(own) };
     const fenced = { full: 'minimal', minimal: 'full' };
     const read = (name, build = 'full') => readFileSync(`./src/demo/${name}`, 'utf8')
         .replace(new RegExp(`<!-- ${fenced[build]} -->[^]*?<!-- /${fenced[build]} -->|<!-- /?${build} -->`, 'g'), '')
         // a tile a line, each at the indent of the include
-        .replace(/^([ \t]*)<!-- include icons -->$/gm, (_, indent) => icons
+        .replace(/^([ \t]*)<!-- include icons -->$/gm, (_, indent) => icons[build]
             .map(name => `${indent}<span class="row"><span class="box"><i class="icon i-${name}"></i></span><code class="small">i-${name}</code></span>`).join('\n'))
-        .replace(/<!-- include (version|icon-count) -->/g, (_, what) => what === 'version' ? version : icons.length);
+        .replace(/<!-- include (version|icon-count) -->/g, (_, what) => what === 'version' ? version : icons[build].length);
     const page = (name, part, build) => assemble(read(name, build), part, name);
     const sectionsOf = build => [...read('index.html', build).matchAll(/<!-- include sections\/(\S+)\.html -->/g)].map(([, name]) => name);
+    // the minimal page has no icon.css: those of the library that it uses are icons of its own
+    const ownIcons = () => {
+        const used = new Set(['index.html', ...sectionsOf('minimal').map(name => `sections/${name}.html`)]
+            .flatMap(name => [...read(name, 'minimal').matchAll(/icon i-([\w-]+)/g)].map(([, icon]) => icon)));
+        return named(library).filter(name => used.has(name))
+            .map(name => `        .i-${name} { --svg: ${library.match(new RegExp(`--mtt-icon-${name}: (.+);`))[1]}; }`).join('\n');
+    };
     // a link takes its text from the section's heading, and a count from its data-count
     const nav = build => sectionsOf(build).map(name => {
         const html = read(`sections/${name}.html`, build);
@@ -239,7 +248,7 @@ function demo () {
     }).join('\n');
     mkdirSync('./dist/demo', { recursive: true });
     for (const [build, file] of [['full', 'index.html'], ['minimal', 'minimal.html']])
-        writeFileSync(`./dist/${file}`, page('index.html', what => what === 'nav' ? nav(build) : read(what, build), build));
+        writeFileSync(`./dist/${file}`, page('index.html', what => what === 'nav' ? nav(build) : what === 'own-icons' ? ownIcons() : read(what, build), build));
     // alone, a section keeps the number it has in the demo: before is how many come before it
     const alone = sectionsOf('full');
     alone.forEach((name, before) => {
@@ -277,7 +286,7 @@ if (main && mode === 'watch') {
     // the first demo fails as a later one does: printed, and the watch goes on
     rebuild(demo);
     // esbuild watches the script, the stylesheets and the fonts; the rest is watched here
-    const jobs = new Map([['demo', demo], ['types', types], ['font', licenses], ['icon.css', demo]]);
+    const jobs = new Map([['demo', demo], ['types', types], ['font', licenses], ['icon.css', demo], ['style', demo]]);
     // where an event doesn't say which file changed, everything is rebuilt
     watch('./src', { recursive: true }, (_, file) => {
         for (const job of file ? [jobs.get(file.split(/[\\/]/)[0])] : jobs.values())

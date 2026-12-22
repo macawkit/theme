@@ -294,3 +294,22 @@ select:not([multiple]) :is(option, optgroup) {
         color: GrayText;
     }
 }
+
+/* forced colors drop the grounds and shadows a geometry draws controls with: they take an outline, wider when on, and
+   what is cut out of a ground as a mask takes the color of text */
+@media (forced-colors: active) {
+    :is(button, .button, input:not([type=range]), select, textarea, .field):not(:focus-visible) {
+        outline: 1px solid;
+        outline-offset: -1px;
+    }
+
+    :is([aria-pressed=true], [aria-selected=true], .button:has(> input:checked)):not(:focus-visible) {
+        outline: 3px solid;
+        outline-offset: -3px;
+    }
+
+    :is(i.icon, input:is(:checked, :indeterminate, .switch), [role=option], label:has(> input[type=search]), button[data-mtt-clear])::before,
+    :is(summary, th > a)::after {
+        background-color: CanvasText !important;
+    }
+}
