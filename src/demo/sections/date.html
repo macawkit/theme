@@ -1,7 +1,7 @@
 <section class="panel" id="date">
     <header>
         <h2>Date and time fields</h2>
-        <span class="note">input[type=date][data-dropdown] · input[type=time][data-dropdown]</span>
+        <span class="note">input[type=date][data-dropdown] · input[type=time][data-dropdown] · input[type=datetime-local][data-dropdown]</span>
     </header>
     <form class="stack" action="#date" onsubmit="event.preventDefault()">
         <fieldset class="tiles" style="--tile-width: 240px">
@@ -64,6 +64,23 @@
             <label>
                 Small · disabled
                 <input type="time" data-dropdown class="small" name="shut" value="08:00" disabled>
+            </label>
+        </fieldset>
+        <fieldset class="tiles" style="--tile-width: 300px">
+            <label>
+                Date and time
+                <input type="datetime-local" data-dropdown name="starts" value="2026-12-25T14:30" data-clear>
+                <small>A day keeps the time and a wheel the day; type it whole (<code>2026-12-25 1430</code>) or only the date</small>
+            </label>
+            <label>
+                Required · min, max and step
+                <input type="datetime-local" data-dropdown name="visit" min="2026-12-03T09:00" max="2027-01-08T17:30" step="900" required>
+                <small>The first and the last day list only the times <code>min</code> and <code>max</code> leave them</small>
+            </label>
+            <label data-locale="en-US">
+                data-locale="en-US"
+                <input type="datetime-local" data-dropdown name="party" value="2026-12-31T21:00">
+                <small>Month first, on a 12-hour clock</small>
             </label>
         </fieldset>
         <footer>

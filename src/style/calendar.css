@@ -1,6 +1,6 @@
 /* The calendar (README, Calendar), drawn by calendar.ts as a table.grid: a month view in the page, and in a popover
    the picker of a date field (date.ts). A time field's picker (time.ts) is the same popover, holding wheels in place of
-   a month. An extra: the minimal builds leave it out. */
+   a month, and that of a date and time field (datetime.ts) holds both. An extra: the minimal builds leave it out. */
 
 /* seven even columns, whatever the days hold */
 .calendar > table {
@@ -9,7 +9,7 @@
 }
 
 /* drawn, an item with no day in the weeks shown is left out: the script keeps those after the table */
-.calendar > table ~ * {
+.calendar:not([popover]) > table ~ * {
     display: none;
 }
 
@@ -219,6 +219,9 @@
    as a combobox's list is (menu.css), and its text is its own as that list's is (listbox.css) */
 .calendar[popover] {
     inline-size: calc(7 * var(--element-height-small) + 2 * var(--margin-tight) + 2px);
+    /* a window too short for it scrolls it */
+    max-block-size: calc(100dvh - 2 * var(--margin-minimal));
+    overscroll-behavior: contain;
     padding: var(--margin-tight);
 
     > header {
@@ -260,21 +263,26 @@
 
 /* A time field's picker: a wheel for each part of the time, turned until its value stands in the middle row. The wheels
    are listboxes, bare of their own frame, and stand left to right in any script, as the digits of a time do. */
-.calendar[popover]:has(> [role=listbox]) {
+.calendar[popover]:has(> div) {
     inline-size: max-content;
-    direction: ltr;
+}
 
-    &:popover-open {
-        display: flex;
-        gap: var(--margin-minimal);
+.calendar[popover] > div {
+    --wheel-rows: 5;
+    display: flex;
+    gap: var(--margin-minimal);
+
+    &:dir(rtl) {
+        flex-direction: row-reverse;
     }
 }
 
-/* five values show, and the first and the last can still reach the middle */
-.calendar[popover] > [role=listbox] {
+/* an odd number of values shows, and the first and the last can still reach the middle */
+.calendar[popover] > div > [role=listbox] {
+    flex: 1;
     min-inline-size: calc(2 * var(--element-height-small));
-    block-size: calc(5 * var(--element-height-small));
-    padding-block: calc(2 * var(--element-height-small));
+    block-size: calc(var(--wheel-rows) * var(--element-height-small));
+    padding-block: calc((var(--wheel-rows) - 1) / 2 * var(--element-height-small));
     border: 0;
     background: none;
     box-shadow: none;
@@ -294,4 +302,43 @@
     scroll-snap-align: center;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+}
+
+/* A date and time field's picker: the wheels stand beside the month, a row for each of its weeks and one more, or under it
+   on a phone */
+.calendar[popover]:has(> table + div) {
+    &:popover-open {
+        display: grid;
+        grid-template: auto 1fr / calc(7 * var(--element-height-small)) auto;
+        column-gap: var(--margin-tight);
+    }
+
+    > div {
+        --wheel-rows: 7;
+        grid-area: 1 / 2 / span 2;
+        align-items: end;
+        padding-inline-start: var(--margin-tight);
+        border-inline-start: 1px solid var(--mtt-color-line-dimmed);
+    }
+}
+
+@media (width < 600px) {
+    .calendar[popover]:has(> table + div) {
+        &:popover-open {
+            grid-template-columns: calc(7 * var(--element-height-small));
+        }
+
+        > div {
+            --wheel-rows: 3;
+            grid-area: auto;
+            margin-block-start: var(--margin-tight);
+            padding: var(--margin-tight) 0 0;
+            border-inline-start: 0;
+            border-block-start: 1px solid var(--mtt-color-line-dimmed);
+        }
+
+        > div > [role=listbox] {
+            min-inline-size: 0;
+        }
+    }
 }

@@ -1,6 +1,7 @@
-// A date or time field (README, Calendar): data-dropdown on a date or time input puts a text field before it, which
-// writes the value the locale's way, and a .calendar to pick it from; the input stays, hidden, as their value carrier.
-// Each kind (date.ts, time.ts) says how its value is written, read and drawn. An extra: the minimal builds leave it out.
+// A date or time field (README, Calendar): data-dropdown on a date, time or datetime-local input puts a text field before
+// it, which writes the value the locale's way, and a .calendar to pick it from; the input stays, hidden, as their value
+// carrier. Each kind (date.ts, time.ts, datetime.ts) says how its value is written, read and drawn. An extra: the minimal
+// builds leave it out.
 import { upgrade, on, emit, make, isDisabled, writeAttr } from './core.ts';
 import { anchors } from './guard.ts';
 import { clearable, syncClear } from './clear.ts';
@@ -13,9 +14,11 @@ export type Kind = {
     // what the calendar is to its field: a grid of days, or the listboxes of a time's wheels
     popup: 'grid' | 'listbox',
     // what the calendar holds from the start; id is for what the field controls
-    frame?: (id: string) => Node[],
+    frame: (id: string) => Node[],
     // a value as the field writes it, in parts; those of any value when given none
     parts: (native: HTMLInputElement, value: string) => Intl.DateTimeFormatPart[],
+    // its parts are many: the placeholder names them in short
+    brief?: boolean,
     // the value typed text names, if it names one
     read: (text: string, native: HTMLInputElement) => string | null,
     // the value in the browser's message about min or max, which is then rewritten the field's way
@@ -25,9 +28,10 @@ export type Kind = {
     // Draws the cells to pick from, the one keyed `at` among them when it is given, and returns them by key. A cell is
     // a <time> or holds one, whose datetime is the value the cell gives.
     draw: (picker: Picker, at?: string) => Iterable<readonly [string, HTMLElement]>,
-    // the cell a key takes the cursor to
+    // the cell a key takes the cursor to; Enter, where it takes it nowhere, picks the cursor's cell and closes the calendar
     move: (picker: Picker, cursor: string, event: KeyboardEvent) => string | undefined,
-    // a cell picked by the pointer leaves the calendar open: the wheels of a time are turned one after another
+    // a cell picked by the pointer leaves the calendar open: the wheels of a time are turned one after another, and a
+    // day is followed by its time
     stays?: boolean
 };
 
@@ -48,7 +52,7 @@ export function pickerField (type: string, kind: Kind) {
         let picker = pickers.get(native);
         if (!picker) {
             const id = `mtt-calendar-${++count}`;
-            const calendar = make('div', 'calendar', ...kind.frame?.(id) ?? []);
+            const calendar = make('div', 'calendar', ...kind.frame(id));
             const field = fieldFor(native, id, calendar);
             field.setAttribute('aria-haspopup', kind.popup);
             // the icon leads the field, as a chosen option's marker leads a combobox (picker.css)
@@ -73,12 +77,18 @@ export function pickerField (type: string, kind: Kind) {
         field.inputMode = sample.some(({ type }) => type === 'dayPeriod') ? 'text' : 'numeric';
         if (!native.hasAttribute('placeholder')) {
             // what to type, in the page's words: day/month/year, Stunde:Minute
-            const words = intl(Intl.DisplayNames, wordsOf(native), { type: 'dateTimeField' });
+            const words = intl(Intl.DisplayNames, wordsOf(native), { type: 'dateTimeField', style: kind.brief ? 'narrow' : 'long' });
             field.placeholder = sample.map(({ type, value }) => type === 'literal' ? value : words.of(type)).join('');
         }
         // what is typed and not yet settled is the user's: a refresh leaves it
         if (field.value === field.defaultValue)
             sync(picker);
+        // an open calendar follows what the page has changed, or closes where nothing is left to pick
+        if (picker.calendar.matches(':popover-open'))
+            if (live(field) && kind.home(picker))
+                show(picker, undefined, picker.cursor);
+            else
+                collapse(picker);
     });
 }
 
@@ -100,7 +110,7 @@ function sync (picker: Picker) {
 }
 
 // the input reports a new value itself, as if picked natively, and only when it changed
-export function commit (picker: Picker, value: string) {
+function commit (picker: Picker, value: string) {
     const { native } = picker;
     const before = native.value;
     native.value = value;
@@ -128,6 +138,9 @@ function settle (picker: Picker) {
 
 // the <time> a cell is or holds
 const timeOf = (cell: Element) => cell.closest('time') ?? cell.querySelector('time');
+
+// a cell picked gives its value
+export const pick = (picker: Picker, cell: Element) => commit(picker, timeOf(cell)?.dateTime ?? '');
 
 // The calendar shows its cells: around `at`, else around the cursor, else as they were. Each is named by its key, and
 // the cursor is on one of them or on none. Only what changes is written: the arrows come here at each press.
@@ -214,6 +227,9 @@ on('keydown', fields, HTMLInputElement, (field, event) => {
     if (event.key === 'Escape' && calendar.matches(':popover-open')) {
         event.preventDefault();
         collapse(picker);
+    } else if (to) {
+        event.preventDefault();
+        show(picker, undefined, to);
     } else if (event.key === 'Enter') {
         // the cursor's cell is picked in place of submitting, if it can be; without one, typed text is settled before
         // the form checks it
@@ -221,13 +237,10 @@ on('keydown', fields, HTMLInputElement, (field, event) => {
         if (cursor)
             event.preventDefault();
         if (cell && !isDisabled(cell))
-            commit(picker, timeOf(cell)?.dateTime ?? '');
+            pick(picker, cell);
         else
             settle(picker);
         collapse(picker);
-    } else if (to) {
-        event.preventDefault();
-        show(picker, undefined, to);
     } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         // the arrows are the caret's until one of these two takes them into the calendar
         event.preventDefault();
@@ -272,11 +285,10 @@ document.addEventListener('change', event => {
 // the focus stays in the field
 on('mousedown', '.calendar[popover]', HTMLElement, (_calendar, event) => event.preventDefault());
 
-// a cell picked gives its value
 on('click', '.calendar[popover] :is(td, [role=option]):not([aria-disabled=true])', HTMLElement, cell => {
     const picker = live(cell.closest('.calendar'));
     if (picker) {
-        commit(picker, timeOf(cell)?.dateTime ?? '');
+        pick(picker, cell);
         if (picker.kind.stays)
             show(picker);
         else

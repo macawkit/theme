@@ -1,4 +1,4 @@
-// A month view, a date field and a time field under trusted input in Chromium and Firefox: npm run test:browser.
+// A month view, a date field, a time field and a date and time field under trusted input in Chromium and Firefox: npm run test:browser.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { browsers, launch, until, wait, watch } from './driver.mjs';
@@ -70,7 +70,7 @@ const CLOCK = `(() => {
         open: picker.matches(':popover-open'),
         picker: box(picker),
         field: box(field),
-        wheels: [...picker.children].map(list => {
+        wheels: [...picker.querySelectorAll("[role=listbox]")].map(list => {
             const { top, height } = box(list);
             const options = [...list.children].map(option => ({ text: option.textContent, ...box(option) }));
             return {
@@ -352,16 +352,16 @@ for (const name of ['chromium', 'firefox'])
 
         // a wheel a hand turns comes to rest in its own time, so where the wheels stand is waited for
         const stands = wanted => until(page, `${CLOCK}.wheels.map(wheel => wheel.stands)`, wanted, 3000);
-        const option = (wheel, time) => click(`.calendar:popover-open > [aria-label="${wheel}"] > time[datetime="${time}"]`);
+        const option = (wheel, time) => click(`.calendar:popover-open > div > [aria-label="${wheel}"] > time[datetime="${time}"]`);
         // A wheel the script has just turned, at a click, owes a scrollend of its own, a frame later: it stands still once
         // that is heard, where it stands
-        const still = label => until(page, `(list => list.scrollTop === (rested.get(list) ?? 0))(document.querySelector('.calendar:popover-open > [aria-label="${label}"]'))`, true);
+        const still = label => until(page, `(list => list.scrollTop === (rested.get(list) ?? 0))(document.querySelector('.calendar:popover-open > div > [aria-label="${label}"]'))`, true);
         const turn = async (label, rows, rest = true) => {
             const { box, row } = (await page.eval(CLOCK)).wheels.find(wheel => wheel.label === label);
             // the scrollend a click before has left owing is not this turn's
             await still(label);
             // a turn is over once its wheel has come to rest: what follows it would else be at a wheel still turning
-            await run(`window.over = false; document.querySelector('.calendar:popover-open > [aria-label="${label}"]').addEventListener('scrollend', () => over = true, { once: true })`);
+            await run(`window.over = false; document.querySelector('.calendar:popover-open > div > [aria-label="${label}"]').addEventListener('scrollend', () => over = true, { once: true })`);
             await page.wheel(box.left + box.width / 2, box.top + box.height / 2, rows * row);
             if (rest)
                 await until(page, 'over', true);
@@ -387,7 +387,7 @@ for (const name of ['chromium', 'firefox'])
                 near(box.top, first.wheels[0].box.top, 'wheels start level');
                 assert.ok(box.left >= (first.wheels[at - 1]?.box.right ?? first.picker.left) && box.right <= first.picker.right, 'one beside the other, in the picker');
             }
-            assert.deepEqual(await page.eval(`[...document.querySelectorAll('.calendar:popover-open > [aria-label=hour] > time')].filter(option => getComputedStyle(option).cursor === 'not-allowed').map(option => option.textContent)`), ['9', '10', '11']);
+            assert.deepEqual(await page.eval(`[...document.querySelectorAll('.calendar:popover-open > div > [aria-label=hour] > time')].filter(option => getComputedStyle(option).cursor === 'not-allowed').map(option => option.textContent)`), ['9', '10', '11']);
 
             // an option is picked by a click, and its wheel turns to it; the picker stays
             await option('hour', '15:30');
@@ -427,6 +427,39 @@ for (const name of ['chromium', 'firefox'])
                 await run('at.previousElementSibling.dispatchEvent(new FocusEvent("focusout", { bubbles: true }))');
             const done = await page.eval(CLOCK);
             assert.deepEqual([done.open, done.value, await page.eval('at.previousElementSibling.getAttribute("aria-expanded")')], [false, '09:00', 'false']);
+        });
+
+        await t.test('a wheel turns by one value a notch, two turn at once, and each stands on its row, whatever its height', async () => {
+            await run(`at.step = 60; at.value = '14:45'; mtt.refresh(at); at.previousElementSibling.focus(); at.previousElementSibling.click()`);
+            const centers = (await page.eval(CLOCK)).wheels.map(({ box }) => [box.left + box.width / 2, box.top + box.height / 2]);
+            await page.wheel(...centers[0], 120);
+            assert.deepEqual(await until(page, `[at.value, ${CLOCK}.wheels.map(wheel => wheel.stands)]`, ['15:45', ['3', '45', 'PM']], 3000), ['15:45', ['3', '45', 'PM']]);
+            await page.wheel(...centers[0], -120);
+            await page.wheel(...centers[1], 120);
+            assert.deepEqual(await until(page, `[at.value, ${CLOCK}.wheels.map(wheel => wheel.stands)]`, ['14:46', ['2', '46', 'PM']], 3000), ['14:46', ['2', '46', 'PM']]);
+            // a value picked on a wheel still turning is where that wheel stops
+            await page.wheel(...centers[1], 25);
+            await run(`document.querySelector('.calendar:popover-open [aria-label=minute]').children[50].click()`);
+            assert.deepEqual(await until(page, `[at.value, ${CLOCK}.wheels.map(wheel => wheel.stands)]`, ['14:50', ['2', '50', 'PM']], 3000), ['14:50', ['2', '50', 'PM']]);
+            await wait(400);
+            assert.deepEqual(await stands(['2', '50', 'PM']), ['2', '50', 'PM']);
+            await run(`at.previousElementSibling.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))`);
+
+            // rows of 31.5px
+            await run(`document.documentElement.style.fontSize = '21px'; at.previousElementSibling.click()`);
+            const { wheels: [, { row }] } = await page.eval(CLOCK);
+            assert.notEqual(row, Math.round(row));
+            assert.deepEqual(await stands(['2', '50', 'PM']), ['2', '50', 'PM']);
+            await run(`at.previousElementSibling.dispatchEvent(new FocusEvent('focusout', { bubbles: true })); document.documentElement.style.fontSize = ''; at.step = 900; at.value = '09:00'; mtt.refresh(at)`);
+        });
+
+        await t.test('a picker taller than its window scrolls in it', async () => {
+            await page.resize(320, 256);
+            await run('starts.previousElementSibling.scrollIntoView(); starts.previousElementSibling.click()');
+            const [box, scrolls] = await page.eval(`(picker => [picker.getBoundingClientRect().toJSON(), picker.scrollHeight > picker.clientHeight])(starts.parentElement.nextElementSibling)`);
+            assert.ok(box.top >= 0 && box.bottom <= 256 && scrolls, `${box.top} to ${box.bottom}`);
+            await run(`starts.previousElementSibling.dispatchEvent(new FocusEvent('focusout', { bubbles: true })); scrollTo(0, 0)`);
+            await page.resize(1000, 800);
         });
 
         await t.test('a time field reports min and max on its own clock, and leaves alone the text it wrote', async () => {
@@ -520,6 +553,67 @@ for (const name of ['chromium', 'firefox'])
             assert.deepEqual(await page.eval('[at.value, at.previousElementSibling.value]'), ['09:30:16', '9:30:16 AM']);
             await run(`press(at.previousElementSibling, 'Escape'); at.step = 900; at.value = '09:30'; mtt.refresh(at)`);
             assert.deepEqual(await page.eval(`[${CLOCK}.open, at.previousElementSibling.value]`), [false, '9:30 AM']);
+        });
+
+        await t.test('a date and time field has the month and the wheels side by side, on a phone one under the other', async () => {
+            const BOTH = `(() => {
+                const box = element => element.getBoundingClientRect().toJSON();
+                const picker = starts.parentElement.nextElementSibling;
+                const wheels = [...picker.querySelectorAll('[role=listbox]')];
+                return {
+                    open: picker.matches(':popover-open'),
+                    picker: box(picker),
+                    month: box(picker.querySelector('table')),
+                    weeks: [...picker.querySelectorAll('tbody tr')].map(box),
+                    wheels: wheels.map(box),
+                    on: wheels.map(list => box(list.querySelector('[aria-selected=true]'))),
+                    stands: wheels.map(list => [...list.children].find(option => Math.abs(box(option).top + box(option).height / 2 - box(list).top - box(list).height / 2) < 1)?.textContent),
+                    clear: picker.scrollWidth <= picker.clientWidth && picker.scrollHeight <= picker.clientHeight,
+                    value: starts.value,
+                    text: starts.previousElementSibling.value
+                };
+            })()`;
+            await run(`starts.previousElementSibling.focus(); starts.previousElementSibling.click()`);
+            const wide = await page.eval(BOTH);
+            assert.deepEqual([wide.open, wide.clear, wide.stands, wide.text], [true, true, ['14', '30'], '25/12/2026 14:30']);
+            assert.ok(wide.wheels[0].left > wide.month.right && wide.wheels[1].left >= wide.wheels[0].right, 'the wheels are beside the month');
+            near(wide.on[0].top, wide.weeks[2].top, 'the values chosen are level with a week');
+            near(wide.wheels[0].bottom, wide.month.bottom, 'the wheels end with the month');
+
+            // a day keeps the time, a wheel the day, and the picker stays through both, as large as it was
+            await click('.calendar:popover-open td:has(time[datetime^="2026-12-18"])');
+            assert.deepEqual(await page.eval(`[starts.value, ${BOTH}.open]`), ['2026-12-18T14:30', true]);
+            await click('.calendar:popover-open [aria-label=hour] > time[datetime="2026-12-18T15:30"]');
+            assert.deepEqual(await until(page, `[starts.value, ${BOTH}.stands]`, ['2026-12-18T15:30', ['15', '30']], 3000), ['2026-12-18T15:30', ['15', '30']]);
+            const { left, top } = (await page.eval(BOTH)).wheels[1];
+            await page.wheel(left + 10, top + 100, wide.on[0].height);
+            assert.equal(await until(page, 'starts.value', '2026-12-18T15:31', 3000), '2026-12-18T15:31');
+            // the first day that min leaves has fewer hours, in the same room
+            await click('.calendar:popover-open td:has(time[datetime^="2026-12-09"])');
+            const first = await page.eval(BOTH);
+            assert.deepEqual([first.value, first.stands, first.picker, await page.eval(`document.querySelectorAll('.calendar:popover-open [aria-label=hour] > time').length`)], ['2026-12-09T15:31', ['15', '31'], wide.picker, 15]);
+
+            // from right to left the month is on the right, and the wheels keep their order; ArrowRight off the last leads to it
+            await run(`document.documentElement.dir = 'rtl'; press(starts.previousElementSibling, 'ArrowDown'); press(starts.previousElementSibling, 'Enter')`);
+            const back = await page.eval(BOTH);
+            assert.ok(back.wheels[0].right <= back.wheels[1].left && back.wheels[1].right < back.month.left, 'the wheels are left of the month');
+            const at = `starts.previousElementSibling.getAttribute('aria-activedescendant').replace(/^mtt-calendar-\\d+-/, '')`;
+            const steps = [];
+            for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowRight']) {
+                await run(`press(starts.previousElementSibling, '${key}')`);
+                steps.push(await page.eval(at));
+            }
+            assert.deepEqual(steps, ['hour-15', 'minute-31', '2026-12-09']);
+            await run(`press(starts.previousElementSibling, 'Escape'); document.documentElement.removeAttribute('dir')`);
+
+            await page.resize(360, 800);
+            await run(`starts.previousElementSibling.click()`);
+            const phone = await page.eval(BOTH);
+            assert.deepEqual([phone.open, phone.clear, phone.stands], [true, true, ['15', '31']]);
+            assert.ok(phone.wheels[0].top > phone.month.bottom && phone.picker.left >= 0 && phone.picker.right <= 360, 'the wheels are under the month, in the page');
+            near(phone.wheels[1].right, phone.month.right, 'the wheels are as wide as the month');
+            await run(`press(starts.previousElementSibling, 'Escape')`);
+            await page.resize(1000, 800);
         });
 
         await t.test('the picker closes as its field goes, and nothing is left watching', async () => {

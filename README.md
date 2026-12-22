@@ -62,7 +62,7 @@ Or link the built files directly without a bundler:
 | [Charts](#charts) | `<table>` renders as written |
 | [Comboboxes](#combobox) | `select[data-dropdown]` stays a native `<select>` |
 | [Calendars](#calendar) | dated items render as written |
-| [Date and time fields](#calendar) | `input[type=date\|time][data-dropdown]` stay native inputs |
+| [Date and time fields](#calendar) | `input[type=date\|time\|datetime-local][data-dropdown]` stay native inputs |
 | Popover [swatch picker](#swatch-picker) (`button.picker`) | inline `.swatches` still work |
 | [Value tips](#data-visualizations) and `mtt.tips` | marks render without tips |
 | Multi-series [sparklines](#data-visualizations) | `.spark` draws bar sparklines from `data-values` only |
@@ -297,7 +297,7 @@ Not in [minimal builds](#minimal-builds). Wrap a plain `<table>` in `.chart`: ea
 
 ### Calendar
 
-Not in [minimal builds](#minimal-builds). `.calendar` renders a month view around dated items; the same component powers date-picker grids and time-picker wheels.
+Not in [minimal builds](#minimal-builds). `.calendar` renders a month view around dated items; the same component powers date-picker grids, time-picker wheels, and the two together.
 
 ```html
 <div class="calendar" data-month="2026-12" data-day-href="/day?date={date}">
@@ -307,6 +307,7 @@ Not in [minimal builds](#minimal-builds). `.calendar` renders a month view aroun
 
 <label>Due <input type="date" data-dropdown name="due" min="2026-12-03" data-clear></label>
 <label>At <input type="time" data-dropdown name="at" min="09:00" max="17:30" step="900"></label>
+<label>Starts <input type="datetime-local" data-dropdown name="starts" min="2026-12-03T09:00"></label>
 ```
 
 - **Month view**: `data-month="YYYY-MM"` selects the month (defaults to current month). Items are placed by their first `<time datetime>`; date-only `<time>` elements hide inside cells while times of day stay visible. Items outside the visible weeks are hidden.
@@ -315,12 +316,16 @@ Not in [minimal builds](#minimal-builds). `.calendar` renders a month view aroun
   - Below `600px` container width, the month collapses into an agenda list of non-empty days plus today. `data-empty="Nothing planned"` labels an empty today or an empty agenda month.
   - A leading `<header>` stays above the grid for month navigation. Call `mtt.refresh()` after changing attributes or items. Without JS, items show as written (`class="calendar stack tight"` spaces them).
 - **Date field (`<input type="date" data-dropdown>`)**: inserts a locale-formatted text input and calendar popover while keeping the hidden date input as the value carrier (`name`, `value`, `min`, `max`, `required`, `disabled`, `readonly`, `form`, and `form.reset()` work natively, and `input`/`change` fire on the `<input>`).
-  - Accepts locale-ordered dates with any separators (`25/12/2026`, `25.12.26`, `25122026`) and ISO `YYYY-MM-DD` in every locale. Invalid text reverts on blur.
+  - Accepts locale-ordered dates with any separators (`25/12/2026`, `25.12.26`, `25122026`) and ISO `YYYY-MM-DD` in every locale. Invalid text reverts on blur. Days that `min`, `max`, or `step` rule out can't be picked.
   - Mirrors `class`, `disabled`, `placeholder`, `data-clear`, `form`, and `aria-label` / `aria-labelledby` / `aria-describedby` / `aria-invalid` / `aria-errormessage` from the native input (call `mtt.refresh()` after updating them).
 - **Time field (`<input type="time" data-dropdown>`)**: inserts a locale-formatted text input and scroll-snap wheels (hours, minutes, optional seconds when `step` or the value has them, and AM/PM on 12-hour clocks). Supports `min`, `max` (including overnight ranges where `min > max`), and `step`.
   - Accepts 12- or 24-hour typed input (`14:30`, `1430`, `9`, `9:30 pm`, `9p`; hours without AM/PM use 24-hour time).
-  - Wheels list only values permitted by `min`, `max`, and `step`; scrolling or clicking updates the value immediately while keeping the popover open until blur or `Enter`. Out-of-range typed values trigger native constraint validation.
-- **Keyboard**: `↓`/`↑` opens the picker; `Enter` commits/closes; `Escape` closes; typing or clicking returns arrows to text editing. In date grids: arrows move by day/week, `Home`/`End` jump to week ends, `PageUp`/`PageDown` step by month (`Shift` by year). In time wheels: `↑`/`↓`/`Home`/`End` turn a wheel, `←`/`→` switch wheels.
+  - Wheels list only values permitted by `min`, `max`, and `step`; scrolling (one value per notch of a mouse wheel) or clicking updates the value immediately while keeping the popover open until blur or `Enter`. Out-of-range typed values trigger native constraint validation.
+- **Date and time field (`<input type="datetime-local" data-dropdown>`)**: the two above in one text input and one popover, the month beside the wheels (or above them, on viewports under `600px`). Give it about `300px` of width.
+  - Accepts a date followed by a time, each as its own field does (`25/12/2026 14:30`, `25.12.26 9p`, `251220261430`), and `YYYY-MM-DDTHH:MM`. A date alone keeps the time of the value.
+  - Picking a day keeps the time and turning a wheel keeps the day; the popover stays open until blur, `Escape`, or `Enter` on a wheel. In an empty field, the first pick takes the other half from what the popover shows: today and now, or the nearest `min`, `max`, and `step` allow.
+  - Wheels list only the times allowed on the day shown. A day moves the time to the nearest it allows; a day with none is disabled.
+- **Keyboard**: `↓`/`↑` opens the picker; `Enter` commits/closes; `Escape` closes; typing or clicking returns arrows to text editing. In date grids: arrows move by day/week, `Home`/`End` jump to week ends, `PageUp`/`PageDown` step by month (`Shift` by year). In time wheels: `↑`/`↓`/`Home`/`End` turn a wheel, `PageUp`/`PageDown` by ten values, `←`/`→` switch wheels. In a date and time picker, `Enter` on a day goes on to the hours, and `←` from the first wheel returns to the month (`→` from the last in right-to-left pages).
 - **Locale (`data-locale`)**: set a BCP 47 tag (including Unicode extensions like `en-US-u-fw-mon` or `en-US-u-hc-h23`) on the element or an ancestor to control date order, first weekday, 12/24-hour clock, and separators. Defaults to the browser locale. Words (weekday, month, AM/PM) follow `lang`, written the way the locale's region writes that language: `lang="en"` with `data-locale="en-GB"` reads `Wednesday, 9 December 2026` for a date in full, `pm` for PM, and `1.5k` on a chart's axis.
 - **Time zone (`data-time-zone`)**: set an IANA zone (`Europe/Berlin`) on the element or an ancestor to control "today" and empty-field defaults (falls back to the device timezone).
 
@@ -337,7 +342,7 @@ Each palette defines 16 category colors (`--color-category-1`–`--color-categor
 - `:user-invalid` or `aria-invalid="true"` marks a field invalid and tints its `<small>` hint with `.danger`.
 - `<input type="checkbox" class="switch">` renders a toggle switch; `checkbox.indeterminate = true` draws a mixed state. Wrap checkbox/radio text in `<span>` for a two-line label (`<label><input type="checkbox"><span><b>Title</b><small>Note</small></span></label>`).
 - `aria-disabled="true"` dims elements like `:disabled` (useful on links and custom controls; `:disabled` itself dims only the native elements that can be disabled).
-- Native `color`, `range`, `date`, `time`, and `file` inputs are styled directly; a standalone `<input type="color">` collapses to a compact swatch. For the kit's custom date/time pickers, see [Calendar](#calendar).
+- Native `color`, `range`, `date`, `time`, `datetime-local`, and `file` inputs are styled directly; a standalone `<input type="color">` collapses to a compact swatch. For the kit's custom date/time pickers, see [Calendar](#calendar).
 - `.small` on `input` or `select` matches small button height (e.g. a search field in a panel header).
 
 A `<textarea>` without `rows` auto-grows via `field-sizing: content` from `--textarea-min` (`64px`) to `--textarea-max` (`16lh`), then scrolls (`resize: vertical` works everywhere; `rows` fixes the height).

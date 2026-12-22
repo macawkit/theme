@@ -12,6 +12,7 @@ import './picker.ts';
 import './calendar.ts';
 import './date.ts';
 import './time.ts';
+import './datetime.ts';
 
 // declared in types/index.d.ts
 mtt.tips = tips;

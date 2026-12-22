@@ -78,6 +78,8 @@ class FakeEvent {
         this.detail = init.detail ?? 0;
         this.key = init.key ?? '';
         this.shiftKey = Boolean(init.shiftKey);
+        this.cancelable = Boolean(init.cancelable);
+        this.deltaY = init.deltaY ?? 0;
         this.newState = init.newState ?? '';
         this.clientX = init.clientX ?? 0;
         this.clientY = init.clientY ?? 0;
@@ -548,6 +550,9 @@ class FakeElement {
     }
     querySelectorAll (selector) { return queryAll(this, selector); }
     querySelector (selector) { return queryAll(this, selector)[0] ?? null; }
+    // stacked rows, as a wheel's options are
+    get offsetTop () { return this.parentNode ? this.parentNode.children.indexOf(this) * 40 : 0; }
+    scrollBy ({ top }) { this.scrollTop += top; }
     getBoundingClientRect () {
         const { left = 0, right = 0, top = 0, bottom = 0 } = this._rect;
         return { left, right, top, bottom, width: right - left, height: bottom - top };
@@ -3017,6 +3022,29 @@ test('Date field: input[type=date][data-dropdown] gets a text field and a picker
     document.dispatchOn = realDispatch;
 });
 
+test('Date field: the days a step leaves out cannot be picked, counted from min, else from the value written', () => {
+    document.body.replaceChildren();
+    const native = el('input', { type: 'date', 'data-dropdown': '' });
+    const wrap = el('label', { 'data-locale': 'en-GB', lang: 'en' }, [native]);
+    document.body.append(wrap);
+    // before 1970 as after it, and from its first day
+    for (const [min, written, step, value, free] of [
+        ['2026-12-07', '', '7', '2026-12-14', '07 14 21 28'], ['1960-01-04', '', '7', '1960-01-11', '04 11 18 25'], ['', '1960-01-13', '10', '1960-01-13', '03 13 23'],
+        ['1970-01-01', '2026-12-25', '10', '1970-01-11', '01 11 21 31'], ['2026-12-28', '', 'any', '2026-12-28', '28 29 30 31']
+    ]) {
+        for (const [name, set] of Object.entries({ min, step }))
+            native.setAttribute(name, set);
+        native.defaultValue = written;
+        native.value = value;
+        globalThis.mtt.refresh(native);
+        const field = native.previousElementSibling;
+        field.dispatchEvent(new FakeEvent('click', { bubbles: true }));
+        assert.equal(wrap.nextElementSibling.querySelectorAll('td').filter(cell => cell.getAttribute('aria-disabled') === 'false').map(cell => cell.children[0].dateTime)
+            .filter(day => day.startsWith(value.slice(0, 7))).map(day => day.slice(-2)).join(' '), free, `${min} ${written} ${step}`);
+        field.dispatchEvent(new FakeEvent('focusout', { bubbles: true }));
+    }
+});
+
 test('Time field: input[type=time][data-dropdown] gets a text field and a picker of wheels', t => {
     t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-11T13:20Z') });
     document.body.replaceChildren();
@@ -3060,7 +3088,7 @@ test('Time field: input[type=time][data-dropdown] gets a text field and a picker
     const calendar = wrap.nextElementSibling;
     const id = field.id.replace('-field', '');
     const open = () => calendar.matches(':popover-open');
-    const wheels = () => calendar.children;
+    const wheels = () => calendar.children[0].children;
     // a wheel by the name of its part, and its options
     const wheel = name => wheels().find(list => list.id === `${id}-${name}`);
     const texts = name => wheel(name).children.map(option => option.textContent).join(' ');
@@ -3082,8 +3110,8 @@ test('Time field: input[type=time][data-dropdown] gets a text field and a picker
         fire(wheel(name), 'scrollend');
     };
 
-    // the same field as a date's, behind a clock; its calendar is empty until it opens
-    assert.deepEqual([lead.className, field.getAttribute('role'), field.getAttribute('aria-haspopup'), native.hidden, calendar.className, calendar.popover, calendar.children.length],
+    // the same field as a date's, behind a clock; the box of its wheels is empty until it opens
+    assert.deepEqual([lead.className, field.getAttribute('role'), field.getAttribute('aria-haspopup'), native.hidden, calendar.className, calendar.popover, calendar.children[0].children.length],
         ['icon i-clock', 'combobox', 'listbox', true, 'calendar', 'manual', 0]);
     // it writes the time on the locale's clock, and says how in lang's words; letters are typed only where there is AM and PM
     assert.deepEqual([field.value, field.placeholder, field.inputMode], ['2:30 PM', 'hour:minute AM/PM', 'text']);
@@ -3501,13 +3529,13 @@ test('Time field: the wheels list what min, max and step leave, on any clock, an
         fire(field, 'focusout');
         fire(field, 'click');
     };
-    const wheel = name => calendar.children.find(list => list.id === `${id}-${name}`);
+    const wheel = name => calendar.children[0].children.find(list => list.id === `${id}-${name}`);
     const texts = name => wheel(name)?.children.map(option => option.textContent).join(' ');
     // the values a wheel lists, by number: its options' ids end with them
     const listed = name => wheel(name)?.children.map(option => Number(option.id.split('-').pop())) ?? null;
     const off = name => wheel(name).children.filter(option => option.getAttribute('aria-disabled') === 'true').map(option => option.textContent).join(' ');
     const chosen = () => calendar.querySelectorAll('[aria-selected=true]').map(option => option.textContent).join(' ');
-    const stands = () => calendar.children.map(list => list.children[list.scrollTop / 40]?.textContent).join(' ');
+    const stands = () => calendar.children[0].children.map(list => list.children[list.scrollTop / 40]?.textContent).join(' ');
     const cursor = () => document.getElementById(field.getAttribute('aria-activedescendant'))?.textContent;
     const walk = (...keys) => keys.map(name => (key(name), `${cursor()}=${native.value}`)).join(' ');
 
@@ -3556,7 +3584,7 @@ test('Time field: the wheels list what min, max and step leave, on any clock, an
             assert.deepEqual(listed('second'), Number(attributes.step) % 60 || seconds(attributes.min) % 60 ? wants.second : null, said);
             // an empty field's wheels stand on a time the input takes, each on a value it lists, with none chosen
             assert.equal(chosen(), '', said);
-            assert.ok(calendar.children.every(list => list.scrollTop / 40 < list.children.length), said);
+            assert.ok(calendar.children[0].children.every(list => list.scrollTop / 40 < list.children.length), said);
         }
 
     // the hours of each clock: 12 leads a clock that has it, midnight is 24 on one that writes it so, and 0 where it is 0
@@ -3601,9 +3629,9 @@ test('Time field: the wheels list what min, max and step leave, on any clock, an
     }
     assert.ok(rounded < 4000, `${rounded} times rounded`);
     set('en-US', { step: '1', value: '14:30:15' });
-    assert.deepEqual([calendar.children.map(list => list.children.length), chosen()], [[12, 60, 60, 2], '2 30 15 PM']);
+    assert.deepEqual([calendar.children[0].children.map(list => list.children.length), chosen()], [[12, 60, 60, 2], '2 30 15 PM']);
     set('en-GB', { step: '2', value: '14:30:16' });
-    assert.deepEqual([calendar.children.map(list => list.children.length), texts('second').slice(0, 11), chosen()], [[24, 60, 30], '00 02 04 06', '14 30 16']);
+    assert.deepEqual([calendar.children[0].children.map(list => list.children.length), texts('second').slice(0, 11), chosen()], [[24, 60, 30], '00 02 04 06', '14 30 16']);
 
     // A move from wheel to wheel marks the cursor and nothing else; a turn writes the times that follow from it, and no
     // attribute with the value it had. No formatter is made on the way, and wheel labels are not reformatted when the
@@ -3636,7 +3664,7 @@ test('Time field: the wheels list what min, max and step leave, on any clock, an
     const order = [];
     const { scrollTo, setAttribute } = FakeElement.prototype;
     for (const option of calendar.querySelectorAll('[role=option]'))
-        Object.defineProperty(option, 'offsetHeight', { configurable: true, get: () => (order.push('measure'), 40) });
+        Object.defineProperty(option, 'offsetTop', { configurable: true, get: () => (order.push('measure'), option.parentNode.children.indexOf(option) * 40) });
     FakeElement.prototype.scrollTo = function (to) { order.push('turn'); return scrollTo.call(this, to); };
     FakeElement.prototype.setAttribute = function (name, value) {
         if (calendar.contains(this) && name !== 'class' && name !== 'id')
@@ -3649,10 +3677,10 @@ test('Time field: the wheels list what min, max and step leave, on any clock, an
         Object.assign(FakeElement.prototype, { scrollTo, setAttribute });
     }
     assert.equal(native.value, '16:30');
-    assert.match(order.join(' '), /^(write )+measure measure measure measure turn turn turn turn$/);
+    assert.match(order.join(' '), /^(write )+(measure ){8}turn turn turn turn$/);
 
     // the clock and the words may change under an open picker: the next draw makes the wheels anew, from the same value
-    const drawn = () => (fire(field, 'click'), [calendar.children.map(list => list.getAttribute('aria-label')).join(' '), chosen(), stands()]);
+    const drawn = () => (fire(field, 'click'), [calendar.children[0].children.map(list => list.getAttribute('aria-label')).join(' '), chosen(), stands()]);
     key('Escape');
     assert.deepEqual(drawn(), ['hour minute second AM/PM', '4 30 00 PM', '4 30 00 PM']);
     wrap.setAttribute('data-locale', 'en-GB');
@@ -3660,12 +3688,212 @@ test('Time field: the wheels list what min, max and step leave, on any clock, an
     wrap.setAttribute('lang', 'de');
     assert.deepEqual([drawn(), calendar.lang], [['Stunde Minute Sekunde', '16 30 00', '16 30 00'], 'de']);
     wrap.setAttribute('data-locale', 'ko');
-    assert.deepEqual([drawn(), calendar.children.map(list => list.id.slice(id.length + 1))], [['Tageshälfte Stunde Minute Sekunde', 'PM 4 30 00', 'PM 4 30 00'], ['dayPeriod', 'hour', 'minute', 'second']]);
+    assert.deepEqual([drawn(), calendar.children[0].children.map(list => list.id.slice(id.length + 1))], [['Tageshälfte Stunde Minute Sekunde', 'PM 4 30 00', 'PM 4 30 00'], ['dayPeriod', 'hour', 'minute', 'second']]);
     // so may min, max and step: the value they leave out is chosen on no wheel that has no place for it
     native.setAttribute('step', '1800');
     native.setAttribute('max', '15:30');
     assert.deepEqual([drawn(), texts('hour'), texts('minute')], [['Tageshälfte Stunde Minute', 'PM 30', 'PM 3 30'], '12 1 2 3 9 10 11', '00 30']);
     key('Escape');
+});
+
+test('Date and time field: input[type=datetime-local][data-dropdown] picks a day from a month and its time on wheels', t => {
+    t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-11T13:20Z') });
+    document.body.replaceChildren();
+    const native = el('input', { type: 'datetime-local', 'data-dropdown': '', 'data-clear': '', value: '2026-12-25T14:30' });
+    const wrap = el('label', { 'data-locale': 'en-GB', 'data-time-zone': 'UTC', lang: 'en' }, [native]);
+    document.body.append(wrap);
+    globalThis.mtt.refresh();
+    const [lead, field] = wrap.children;
+    const calendar = wrap.nextElementSibling;
+    const [header, table, box] = calendar.children;
+    const id = table.id;
+    const seen = [];
+    const realDispatch = document.dispatchOn.bind(document);
+    document.dispatchOn = (target, event) => {
+        if (target === native)
+            seen.push(event.type);
+        return realDispatch(target, event);
+    };
+    const fire = (target, type, init) => {
+        const event = new FakeEvent(type, { bubbles: true, ...init });
+        target.dispatchEvent(event);
+        return event;
+    };
+    const key = name => fire(field, 'keydown', { key: name }).defaultPrevented;
+    const set = (attributes = {}, locale = 'en-GB') => {
+        fire(field, 'focusout');
+        wrap.setAttribute('data-locale', locale);
+        for (const name of ['min', 'max', 'step'])
+            if (name in attributes)
+                native.setAttribute(name, attributes[name]);
+            else
+                native.removeAttribute(name);
+        native.defaultValue = attributes.written ?? '';
+        native.value = attributes.value ?? '';
+        globalThis.mtt.refresh(native);
+    };
+    const enter = text => {
+        field.value = text;
+        fire(field, 'focusout');
+        return native.value;
+    };
+    const open = () => calendar.matches(':popover-open');
+    const cell = day => document.getElementById(`${id}-${day}`);
+    const gives = day => cell(day).getAttribute('aria-disabled') === 'true' ? null : cell(day).children[0].dateTime;
+    const wheel = name => box.children.find(list => list.id === `${id}-${name}`);
+    const listed = name => wheel(name)?.children.map(option => Number(option.id.split('-').pop())) ?? null;
+    const stands = () => box.children.map(list => list.children[list.scrollTop / 40]?.textContent).join(' ');
+    const chosen = () => calendar.querySelectorAll('[aria-selected=true]').map(option => option.textContent).join(' ');
+    const cursor = () => field.getAttribute('aria-activedescendant')?.slice(id.length + 1);
+
+    // one field for both, written as their own fields write them; the month stands before the wheels
+    assert.deepEqual([lead.className, field.value, field.placeholder, field.inputMode, field.getAttribute('aria-haspopup')],
+        ['icon i-calendar', '25/12/2026 14:30', 'day/mo/yr hr:min', 'numeric', 'grid']);
+    assert.deepEqual([header.tagName, table.tagName, box.tagName, box.children.length], ['HEADER', 'TABLE', 'DIV', 0]);
+    set({ value: '2026-12-25T14:30' }, 'en-US');
+    assert.deepEqual([field.value, field.placeholder, field.inputMode], ['12/25/2026 2:30 PM', 'mo/day/yr hr:min AM/PM', 'text']);
+
+    // typed: a date and then a time, in one run of digits too; a date alone keeps the time
+    set({ value: '2026-12-25T14:30' });
+    for (const [text, value] of [
+        ['24/12/2026 09:15', '2026-12-24T09:15'], ['1.2.27, 9p', '2027-02-01T21:00'], ['2026-12-31T23:59', '2026-12-31T23:59'], ['2026-12-31 8:05:07', '2026-12-31T08:05:07'],
+        ['251220261430', '2026-12-25T14:30'], ['2612261545', '2026-12-26T15:45'], ['27122026 930', '2026-12-27T09:30'], ['28/12/2026', '2026-12-28T09:30'], ['29122026', '2026-12-29T09:30'],
+        // what names no date and time gives way to the value: no year, a time out of the day, a day out of the month
+        ['25/12 14:30', '2026-12-29T09:30'], ['25/12 14.05', '2026-12-29T09:30'], ['25/12/2026 25:00', '2026-12-29T09:30'], ['31/02/2026 10:00', '2026-12-29T09:30'], ['14:30', '2026-12-29T09:30'], ['soon', '2026-12-29T09:30'],
+        ['', '']
+    ])
+        assert.equal(enter(text), value, text);
+    // with no value a date takes the time nearest now, as far as min lets it
+    assert.equal(enter('28/12/2026'), '2026-12-28T13:20');
+    set({ min: '2026-12-28T15:00', step: '900' });
+    assert.equal(enter('28/12/2026'), '2026-12-28T15:00');
+    // what the locale writes after a date is no part of the time
+    set({ value: '2026-12-25T14:30' }, 'ko-KR');
+    assert.deepEqual([enter(`${field.value} `), field.value], ['2026-12-25T14:30', '2026. 12. 25. PM 2:30']);
+
+    // an empty field shows today and now, and chooses neither
+    set();
+    fire(field, 'click');
+    assert.deepEqual([open(), calendar.dataset.month, stands(), chosen(), cursor()], [true, '2026-12', '13 20', '', undefined]);
+    assert.equal(field.getAttribute('aria-controls'), [id, `${id}-hour`, `${id}-minute`].join(' '));
+    // a day takes that time, and the calendar stays open for another, on the month it shows
+    seen.length = 0;
+    fire(cell('2027-01-02'), 'click');
+    assert.deepEqual([native.value, open(), calendar.dataset.month, chosen(), seen.splice(0)], ['2027-01-02T13:20', true, '2026-12', '2 13 20', ['input', 'change']]);
+    // a wheel turned first takes today, and brings its month back
+    set();
+    fire(field, 'click');
+    fire(header.children[2], 'click');
+    fire(header.children[2], 'click');
+    assert.deepEqual([calendar.dataset.month, stands()], ['2027-02', '13 20']);
+    fire(document.getElementById(`${id}-hour-9`), 'click');
+    assert.deepEqual([native.value, calendar.dataset.month, chosen()], ['2026-12-11T09:20', '2026-12', '11 09 20']);
+    // the calendar follows what is typed
+    field.value = '05/03/2027 7:45';
+    fire(field, 'input');
+    assert.deepEqual([native.value, calendar.dataset.month, stands(), gives('2027-03-08')], ['2026-12-11T09:20', '2027-03', '07 45', '2027-03-08T07:45']);
+
+    // by the keyboard: the days, Enter to the hours, the wheels, and back to the day by the arrow that leads there
+    set({ value: '2026-12-25T14:30' });
+    seen.length = 0;
+    const walk = (...keys) => keys.map(name => (assert.ok(key(name), name), cursor()));
+    assert.deepEqual(walk('ArrowDown', 'ArrowRight', 'ArrowDown', 'Enter'), ['2026-12-25', '2026-12-26', '2027-01-02', 'hour-14']);
+    assert.deepEqual([native.value, open(), seen], ['2027-01-02T14:30', true, ['input', 'change']]);
+    assert.deepEqual(walk('ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft'), ['hour-15', 'minute-30', 'minute-29', 'hour-15', '2027-01-02', '2027-01-01']);
+    assert.deepEqual([native.value, open()], ['2027-01-02T15:29', true]);
+    assert.deepEqual(walk('ArrowRight', 'Enter', 'Enter'), ['2027-01-02', 'hour-15', undefined]);
+    assert.deepEqual([native.value, open()], ['2027-01-02T15:29', false]);
+
+    // the first and the last day have a part of their times: a day picked moves the time into it
+    set({ value: '2026-12-10T20:30', min: '2026-12-09T09:00', max: '2026-12-11T17:30', step: '1800' });
+    fire(field, 'click');
+    assert.deepEqual(['2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12'].map(gives), [null, '2026-12-09T20:30', '2026-12-10T20:30', '2026-12-11T17:30', null]);
+    assert.equal(listed('hour').length, 24);
+    fire(cell('2026-12-11'), 'click');
+    assert.deepEqual([native.value, listed('hour').at(-1), stands()], ['2026-12-11T17:30', 17, '17 30']);
+    fire(cell('2026-12-09'), 'click');
+    assert.deepEqual([native.value, listed('hour')[0]], ['2026-12-09T17:30', 9]);
+    // an empty field opens on the day nearest today, and one with nothing to take stays closed
+    set({ min: '2027-03-05T10:00' });
+    fire(field, 'click');
+    assert.deepEqual([calendar.dataset.month, stands()], ['2027-03', '10 00']);
+    set({ min: '2027-03-05T10:00', max: '2027-03-04T10:00' });
+    fire(field, 'click');
+    assert.equal(open(), false);
+
+    // A step is reckoned from min, else from the value written, else from 1970, over any number of days and before 1970
+    // too: what each day and its wheels give is what a count of the steps one by one gives
+    for (const { from, to, ...attributes } of [
+        { from: '2026-12-01', to: '2026-12-31', step: '25200', min: '2026-12-02T05:10' }, { from: '2026-12-01', to: '2026-12-31', step: '172800', min: '2026-12-02T05:10', max: '2026-12-20T00:00' },
+        { from: '1969-12-01', to: '1969-12-31', step: '25200', written: '1970-01-03T01:30' }, { from: '1955-03-01', to: '1955-03-31', step: '5400' }, { from: '2026-12-01', to: '2026-12-31', step: '604800' }
+    ]) {
+        const [low, high, written] = [attributes.min, attributes.max, attributes.written].map(value => value ? Date.parse(`${value}Z`) : NaN);
+        const by = Number(attributes.step) * 1000;
+        const base = isNaN(low) ? written || 0 : low;
+        const times = {};
+        const [start, end] = [Date.parse(`${from}T00:00Z`), Date.parse(`${to}T23:59Z`)];
+        for (let at = base + Math.ceil((start - base) / by) * by; at <= end; at += by)
+            if (!(at < low || at > high))
+                (times[new Date(at).toISOString().slice(0, 10)] ??= []).push(new Date(at).toISOString().slice(0, 16));
+        set({ ...attributes, value: Object.values(times)[1][0] });
+        fire(field, 'click');
+        for (let day = start; day <= end; day += 864e5) {
+            const name = new Date(day).toISOString().slice(0, 10);
+            const said = JSON.stringify([attributes, name]);
+            assert.equal(times[name]?.includes(gives(name)) ?? gives(name) === null, true, said);
+        }
+        for (const [day, taken] of Object.entries(times)) {
+            fire(cell(day), 'click');
+            assert.deepEqual(listed('hour'), [...new Set(taken.map(time => Number(time.slice(11, 13))))], `${JSON.stringify(attributes)} ${day}`);
+        }
+    }
+
+    // a move of the cursor writes no cell anew
+    set({ value: '2026-12-15T14:30' });
+    key('ArrowDown');
+    const writes = [];
+    const realSet = FakeElement.prototype.setAttribute;
+    FakeElement.prototype.setAttribute = function (name, value) {
+        if (calendar.contains(this) && name !== 'class')
+            writes.push(name);
+        return realSet.call(this, name, value);
+    };
+    try {
+        key('ArrowRight');
+    } finally {
+        FakeElement.prototype.setAttribute = realSet;
+    }
+    assert.deepEqual([cursor(), writes], ['2026-12-16', []]);
+
+    // a wheel by ten values, and by one for a notch of a mouse's wheel, however far that would scroll it
+    set({ value: '2026-12-25T14:30' });
+    assert.deepEqual(walk('ArrowDown', 'Enter', 'ArrowRight', 'PageDown', 'PageDown', 'PageDown', 'PageUp', 'Home', 'PageUp'),
+        ['2026-12-25', 'hour-14', 'minute-30', 'minute-40', 'minute-50', 'minute-59', 'minute-49', 'minute-0', 'minute-0']);
+    const hours = wheel('hour');
+    for (const [deltaY, by, prevented] of [[120, 40, true], [-53, -40, true], [20, 0, false]]) {
+        const before = hours.scrollTop;
+        const event = fire(hours, 'wheel', { deltaY, cancelable: true });
+        assert.deepEqual([hours.scrollTop - before, event.defaultPrevented], [by, prevented], `${deltaY}`);
+    }
+    key('Escape');
+
+    // a refresh brings an open calendar up to date, and closes it where nothing can be picked
+    set({ value: '2026-12-25T14:30' });
+    fire(field, 'click');
+    native.setAttribute('min', '2026-12-20T10:00');
+    native.value = '2026-12-22T11:15';
+    globalThis.mtt.refresh();
+    assert.deepEqual([gives('2026-12-10'), chosen(), stands(), field.value], [null, '22 11 15', '11 15', '22/12/2026 11:15']);
+    native.disabled = true;
+    globalThis.mtt.refresh();
+    assert.equal(open(), false);
+    native.disabled = false;
+
+    // cleared, it closes
+    globalThis.mtt.refresh();
+    fire(wrap.querySelector('button[data-mtt-clear]'), 'click');
+    assert.deepEqual([native.value, field.value, open()], ['', '', false]);
+    document.dispatchOn = realDispatch;
 });
 
 test('A blurred window or a hidden tab closes the dropdowns of every kind, and leaves the drawer and hints open', () => {
