@@ -107,6 +107,27 @@ for (const name of ['chromium', 'firefox'])
             assert.equal(await page.eval(`document.querySelectorAll('[data-mtt-showing]').length`), 0);
         });
 
+        await t.test('data-scale="fit" starts the axis under the lowest value, and the ticks still stand by the values', async () => {
+            await page.eval(`chart.dataset.scale = 'fit';
+                [...chart.querySelectorAll('td')].forEach((cell, at) => cell.dataset.value = [110, 118, 114, 125, 120, 112, 125, 130][at]);
+                mtt.refresh(chart); 0`);
+            const { plot, bars, points } = await page.eval(BOXES);
+            const ticks = await page.eval(`[...chart.querySelector('[data-mtt-chart]').children[0].children].map(tick => {
+                const { top, bottom } = tick.getBoundingClientRect();
+                return [Number(tick.textContent), (top + bottom) / 2];
+            })`);
+            const [[from, bottom], [to, top]] = [ticks[0], ticks.at(-1)];
+            assert.ok(from > 0 && from < 110 && to >= 130, `${from} to ${to}`);
+            near(bottom, plot.bottom, 'the first tick is on the axis');
+            const y = value => bottom - (value - from) / (to - from) * (bottom - top);
+            [110, 114, 120, 125].forEach((value, index) => {
+                near(bars[index].top, y(value), `bar ${index} reaches its value`);
+                near(bars[index].bottom, plot.bottom, `bar ${index} stands on the axis`);
+            });
+            [118, 125, 112, 130].forEach((value, index) => near((points[index].top + points[index].bottom) / 2, y(value), `point ${index}`));
+            await page.eval(`delete chart.dataset.scale; chart.querySelectorAll('td').forEach(cell => delete cell.dataset.value); mtt.refresh(chart); 0`);
+        });
+
         await t.test('a refresh redraws from the table', async () => {
             await page.eval(`chart.querySelector('td').textContent = '200'; mtt.refresh(chart); 0`);
             const { plot, bars } = await page.eval(BOXES);

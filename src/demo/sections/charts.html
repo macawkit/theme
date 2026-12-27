@@ -152,6 +152,45 @@
                 </div>
                 <small><code>&lt;th class="area category-3"&gt;</code>: areas stand on the areas before them</small>
             </div>
+            <div class="stack tight">
+                <span class="label">Fitted line · data-scale="fit"</span>
+                <div class="chart" data-scale="fit">
+                    <table>
+                        <caption>Exchange rate</caption>
+                        <thead><tr><th>Month</th><th class="line success">EUR/USD</th></tr></thead>
+                        <tbody>
+                            <tr><th>Jan</th><td>1.09</td></tr>
+                            <tr><th>Feb</th><td>1.1</td></tr>
+                            <tr><th>Mar</th><td>1.12</td></tr>
+                            <tr><th>Apr</th><td>1.11</td></tr>
+                            <tr><th>May</th><td>1.14</td></tr>
+                            <tr><th>Jun</th><td></td></tr>
+                            <tr><th>Jul</th><td>1.17</td></tr>
+                            <tr><th>Aug</th><td>1.15</td></tr>
+                            <tr><th>Sep</th><td>1.16</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <small>The axis starts under the lowest value; a cell without a number is a gap</small>
+            </div>
+            <div class="stack tight">
+                <span class="label">Fitted bars · data-scale="fit"</span>
+                <div class="chart" data-scale="fit">
+                    <table>
+                        <caption>Accounts per month</caption>
+                        <thead><tr><th>Month</th><th class="info">Accounts</th></tr></thead>
+                        <tbody>
+                            <tr><th>Jan</th><td data-value="1130">1,130</td></tr>
+                            <tr><th>Feb</th><td data-value="1142">1,142</td></tr>
+                            <tr><th>Mar</th><td data-value="1138">1,138</td></tr>
+                            <tr><th>Apr</th><td data-value="1161">1,161</td></tr>
+                            <tr><th>May</th><td data-value="1175">1,175</td></tr>
+                            <tr><th>Jun</th><td data-value="1190">1,190</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <small>Bars stand on the number the axis starts at, not on zero: read their tops against the ticks</small>
+            </div>
         </div>
         <small>Each is a plain <code>&lt;table&gt;</code> in a <code>.chart</code>: rows run along the x axis, a column is a series, and its <code>&lt;th&gt;</code> says what it is. Without the script the table shows as it is.</small>
     </div>

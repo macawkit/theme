@@ -103,4 +103,23 @@ for (const name of ['chromium', 'firefox'])
             assert.deepEqual(await until(page, LIT, ['0,0', '0,0', '0,1', '1']), ['0,0', '0,0', '0,1', '1']);
             assert.deepEqual(await page.eval('errors'), []);
         });
+
+        await t.test('data-foot gives a zero a foot, lower than any value above it, and an empty entry nothing', async () => {
+            for (const geometry of ['shell', 'candy']) {
+                await page.eval(`new Promise(resolve => {
+                    const old = document.querySelector('link[href*="geometry"]'), link = old.cloneNode();
+                    link.onload = resolve;
+                    link.href = '../../dist/geometry/${geometry}.css';
+                    old.replaceWith(link);
+                }).then(() => 0)`);
+                const { tall, heights, seen } = await page.eval(`({
+                    tall: foot.clientHeight,
+                    heights: [...foot.children].map(bar => bar.getBoundingClientRect().height),
+                    seen: [...foot.children].map(bar => getComputedStyle(bar).visibility)
+                })`);
+                assert.ok(heights[0] >= 1 && heights[1] >= heights[0] * 2, `${geometry}: ${heights}`);
+                near(heights[3], tall / 2, `${geometry}: data-max is the top of the scale`);
+                assert.deepEqual(seen, ['visible', 'visible', 'hidden', 'visible']);
+            }
+        });
     });

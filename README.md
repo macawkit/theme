@@ -266,11 +266,21 @@ A `<menu>` is a toolbar, `<menu popover>` is a dropdown opened by `popovertarget
   - **Tone stops** (not in `minimal`): `data-<tone>="N"` applies that tone from `N` upward (`data-warning="75" data-danger="90"`). The highest reached stop wins; `data-plain="N"` returns to the meter's own tone (useful for meters that empty toward danger: `data-danger="0" data-warning="10" data-plain="25"`).
   - **Zones** (not in `minimal`): `data-low`, `data-high`, and `data-optimum` mirror native `<meter>` (`data-optimum` defaults to the midpoint). The optimum zone keeps the meter's tone; adjacent is `warning`; two zones away is `danger`. A reached tone stop overrides zones. Stops and zones support values within ±1,000,000 (~6 significant digits).
 - **Sparkline**: `<div class="spark" aria-label="Delivered, rising" data-values="40,45,44,55"></div>` draws proportional bars scaled to the max value (`width: fit-content`; set `width` to stretch). Without `aria-label`/`aria-labelledby`, it gets `aria-hidden="true"`.
-  - **Line series** (not in `minimal`): put `<i data-values="…">` children inside `.spark` instead of `data-values` on the container (`<div class="spark" aria-label="…"><i class="info" data-label="Opened" data-values="45,50,43,59"></i>…</div>`). Series share one zero-based scale with an end-point dot; empty entries (`,,40,60`) draw gaps. Color each `<i>` with a tone, `.category-N`, or `--color`.
+  - **Scale**: `data-max="181"` sets the top of the scale, so the sparks of a list can share one (higher values are cut at it). `data-scale="fit"` runs the scale around the values instead of from zero. Both work on bars and on line series.
+  - **Zeros**: with `data-foot`, a bar of `0` stands as a thin foot, any value above it is visibly taller, and an empty entry (`0,,4`) shows nothing. Only an empty entry counts as no value: other text that is not a number is a `0`.
+  - **Line series** (not in `minimal`): put `<i data-values="…">` children inside `.spark` instead of `data-values` on the container (`<div class="spark" aria-label="…"><i class="info" data-label="Opened" data-values="45,50,43,59"></i>…</div>`). Series share one scale, zero-based unless fitted, with an end-point dot; empty entries (`,,40,60`) draw gaps. Color each `<i>` with a tone, `.category-N`, or `--color`.
 - **Share bar**: `<div class="share"><i class="success" data-value="23"></i><i class="warning" data-value="37"></i></div>` splits a bar into proportional segments (`data-value` or `style="--value: 23"`).
 - **Value tip** (not in `minimal`): hovering, tapping, or keyboard-focusing a spark bar, share segment, chart mark, or meter displays a hint popover and sets `data-mtt-shown` on the mark and `data-mtt-showing` on its ancestors up to the chart. Labels come from `data-label` (`data-labels="Jan,Feb,…"` on bar sparks); values come from `data-values`, `data-value`, or `aria-valuetext` (falling back to `now / max`). Multi-series sparks show all series at the hovered column (`Opened 59 · Clicked 22`).
   - `data-no-tip` on a chart or ancestor disables tips. Requires CSS anchor positioning and `showPopover({ source })`.
-  - **Custom charts**: `mtt.tips(selector, { marks, label, value })`. Without `marks`, the matched element is the mark; `label`/`value` default to `data-label`/`data-value`. Later registrations win. Example: `mtt.tips('table.report tbody tr', { label: row => row.cells[0].textContent, value: row => row.cells[1].textContent })`.
+  - **Custom charts**: `mtt.tips(selector, { marks, label, value, anchor, axis })`. Without `marks`, the matched element is the mark; `label`/`value` default to `data-label`/`data-value`. `anchor(mark, chart)` returns the element the tip stands over (default: the mark); for an SVG element, that is the closest HTML element around it. `axis: 'x'` finds the nearest mark by its column alone, at any height. Later registrations win. Example: `mtt.tips('table.report tbody tr', { label: row => row.cells[0].textContent, value: row => row.cells[1].textContent })`. A chart drawn as SVG, with the tip over the whole figure:
+
+    ```js
+    mtt.tips('svg.line', {
+        marks: chart => chart.querySelectorAll('.mark'),
+        anchor: (_mark, chart) => chart.closest('figure'),
+        axis: 'x'
+    });
+    ```
 - **Hints**: any `[popover=hint]` receives tip styling and anchors above its invoker (`<button interestfor="tip-1">…</button><div popover="hint" id="tip-1"><span>Apr</span>59</div>`); a leading `<span>` renders as a muted caption.
 
 ### Charts
@@ -289,9 +299,10 @@ Not in [minimal builds](#minimal-builds). Wrap a plain `<table>` in `.chart`: ea
 </div>
 ```
 
-- **Series types** (class on `<th>`): default is bar (stacked), `.area` is stacked filled line, `.line` is unstacked line. All share one zero-based y scale.
+- **Series types** (class on `<th>`): default is bar (stacked), `.area` is stacked filled line, `.line` is unstacked line. All share one y scale, zero-based unless fitted.
+- **Scale**: `data-scale="fit"` on `.chart` starts the y axis at a round number below the lowest value instead of at zero, for values that move within a narrow band (`1.09`–`1.17`). Bars and areas then stand on that number, so compare their tops with the ticks, not their heights with each other; in a stack, the first series is the one cut.
 - **Color**: add a tone or `.category-N` class on `<th>`.
-- **Values**: parsed from cell text, or `data-value` when text is formatted. Non-numeric or negative values count as `0`.
+- **Values**: parsed from cell text, or `data-value` when text is formatted. Non-numeric or negative values count as `0`; on a fitted scale, a cell without a number does not affect the scale and is a gap in a line or an area, and in the areas stacked on it.
 - **Behavior**: once drawn, the `<table>` stays accessible to screen readers while the chart renders y-axis ticks, thinned x labels, a multi-series legend, and value tips. Without JS, the table renders normally.
 - **Size**: default plot height is `3 × --element-height`; set `height` on `.chart` to stretch. Call `mtt.refresh()` after table changes.
 

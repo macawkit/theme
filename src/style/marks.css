@@ -18,6 +18,20 @@
     background: var(--mtt-color-line-highlight);
 }
 
+/* with data-foot a zero stands on the base line as a thin foot, any value above it is at least twice as tall, and an
+   empty entry shows nothing: marks.ts tells them apart */
+.spark[data-foot] > i {
+    min-height: calc(var(--highlight-thickness) * 2);
+}
+
+.spark[data-foot] > i[data-mtt-zero] {
+    min-height: var(--highlight-thickness);
+}
+
+.spark[data-foot] > i[data-value=""] {
+    visibility: hidden;
+}
+
 .share {
     height: var(--bar-thickness);
 }

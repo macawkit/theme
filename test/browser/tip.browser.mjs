@@ -87,6 +87,22 @@ for (const name of ['chromium', 'firefox'])
             await expect({ text: 'Retryingmine', hover: ['Retrying'] });
         });
 
+        await t.test('over an SVG mark the tip stands over the HTML element that holds the drawing, or over the anchor given', async () => {
+            await fresh();
+            await run(`document.body.insertAdjacentHTML('beforeend', '<div id="drawing" style="position: fixed; left: 600px; top: 120px; width: 100px; height: 60px"><svg class="drawn" width="100" height="60"><circle class="mark" cx="20" cy="40" r="5" data-label="Jan" data-value="1.09" /><circle class="mark" cx="80" cy="20" r="5" data-label="Feb" data-value="1.17" /></svg></div>');
+                mtt.tips('svg.drawn', { marks: chart => chart.querySelectorAll('.mark'), axis: 'x' })`);
+            const middle = async () => page.eval(`(({ left, right }) => (left + right) / 2)(document.querySelector('[data-mtt-tip]').getBoundingClientRect())`);
+            // by its column alone, though the other mark is nearer
+            await page.move(622, 122);
+            await expect({ text: 'Jan1.09', hover: ['Jan'] });
+            assert.ok(Math.abs(await middle() - 650) < 2);
+            await run(`mtt.tips('svg.drawn', { marks: chart => chart.querySelectorAll('.mark'), anchor: () => beside })`);
+            await page.move(678, 170);
+            await expect({ text: 'Feb1.17', hover: ['Feb'] });
+            const beside = await at('#beside');
+            assert.ok(Math.abs(await middle() - beside.x) < 2);
+        });
+
         await t.test('[data-no-tip] on a chart or around it turns its tips off', async () => {
             await fresh();
             await run('share.dataset.noTip = ""');

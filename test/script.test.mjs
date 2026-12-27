@@ -83,6 +83,9 @@ class FakeEvent {
         this.newState = init.newState ?? '';
         this.clientX = init.clientX ?? 0;
         this.clientY = init.clientY ?? 0;
+        this.pointerType = init.pointerType ?? '';
+        this.pointerId = init.pointerId ?? 0;
+        this.isPrimary = init.isPrimary ?? true;
         this.submitter = init.submitter ?? null;
         this.source = init.source ?? null;
         this.defaultPrevented = false;
@@ -1395,6 +1398,42 @@ test('Tabs, ResizeObserver, revealChosen, sparks, meters, ranges, dialogs', asyn
     sGaps.dataset.values = '';
     globalThis.mtt.refresh(sGaps);
     assert.deepEqual(sGaps.children, [gapped, single, placeholder]);
+    // data-max ends the scale of bars and of lines elsewhere than at their highest value, which it cuts if it is lower
+    const drawnSpark = (attrs, ...lines) => {
+        const spark = el('div', { class: 'spark', ...attrs }, lines.map(values => el('i', { 'data-values': values })));
+        document.body.append(spark);
+        globalThis.mtt.refresh(spark);
+        return lines.length
+            ? spark.children.at(-1).children.filter(child => child.tagName === 'DIV').map(column => column.children[0]?.style.getPropertyValue('bottom'))
+            : spark.children.map(bar => bar.style.height);
+    };
+    assert.deepEqual(drawnSpark({ 'data-values': '1,4,0', 'data-max': '8' }), ['12.5%', '50%', '0%']);
+    assert.deepEqual(drawnSpark({ 'data-values': '1,4', 'data-max': '2' }), ['50%', '100%']);
+    assert.deepEqual(drawnSpark({ 'data-values': '1,4', 'data-max': 'x' }), ['25%', '100%']);
+    assert.deepEqual(drawnSpark({ 'data-max': '8' }, '1,4', '2'), ['12.5%', '50%']);
+    // data-scale="fit" has it run around the values, an empty entry not among them, with a tenth of their range to spare
+    assert.deepEqual(drawnSpark({ 'data-scale': 'fit' }, '20,,30'), ['8.33%', undefined, '91.67%']);
+    assert.deepEqual(drawnSpark({ 'data-scale': 'fit', 'data-values': '20,,30' }).map(height => Math.round(parseFloat(height))), [8, 0, 92]);
+    // no lower than zero, up to data-max if there is one, and around values all the same
+    assert.deepEqual(drawnSpark({ 'data-scale': 'fit' }, '0,10'), ['0%', '90.91%']);
+    assert.deepEqual(drawnSpark({ 'data-scale': 'fit', 'data-max': '40' }, '20,30'), ['9.09%', '54.55%']);
+    assert.deepEqual(drawnSpark({ 'data-scale': 'fit' }, '5,5'), ['50%', '50%']);
+    assert.deepEqual(drawnSpark({ 'data-scale': 'fit' }, '0,0'), ['0%', '0%']);
+    // a zero is told from an empty entry
+    const zeros = el('div', { class: 'spark', 'data-foot': '', 'data-labels': 'Jan,Feb,Mar', 'data-values': '0,,1' });
+    document.body.append(zeros);
+    globalThis.mtt.refresh(zeros);
+    assert.deepEqual(zeros.children.map(bar => [bar.dataset.value, bar.hasAttribute('data-mtt-zero')]), [['0', true], ['', false], ['1', false]]);
+    // and it has no label, or a tip would show that alone; nor has a column no line has a value in
+    assert.deepEqual(zeros.children.map(bar => bar.dataset.label), ['Jan', undefined, 'Mar']);
+    const hollow = el('div', { class: 'spark', 'data-labels': 'Jan,Feb,Mar' }, [el('i', { 'data-values': '1,,2' })]);
+    document.body.append(hollow);
+    globalThis.mtt.refresh(hollow);
+    assert.deepEqual(hollow.children[1].children.slice(1).map(column => column.dataset.label), ['Jan', undefined, 'Mar']);
+    zeros.dataset.values = '2,0,1';
+    globalThis.mtt.refresh(zeros);
+    assert.deepEqual(zeros.children.map(bar => bar.hasAttribute('data-mtt-zero')), [false, true, false]);
+
     // with neither values nor series, a spark keeps what it holds
     assert.deepEqual(sOwn.children.map(child => [child.tagName, child.style.height]), [['DIV', ''], ['I', '40%']]);
     assert.equal(m1.style.getPropertyValue('--value'), '50%');
@@ -2488,8 +2527,8 @@ test('Charts: the table in a .chart is drawn as bars, lines and areas', () => {
         el('tbody', {}, rows.map(([label, ...cells]) => el('tr', {}, [el('th', {}, [label]), ...cells.map(cell => el('td', cell.value ? { 'data-value': cell.value } : {}, [cell.text ?? String(cell)]))])))
     ]);
     // in the lang of the page, unless drawn into another
-    const draw = (heads, rows, lang = 'en', locale) => {
-        const chart = el('div', { class: 'chart' }, [table(heads, rows)]);
+    const draw = (heads, rows, lang = 'en', locale, attrs = {}) => {
+        const chart = el('div', { class: 'chart', ...attrs }, [table(heads, rows)]);
         document.body.append(el('div', { lang, ...locale && { 'data-locale': locale } }, [chart]));
         globalThis.mtt.refresh(chart);
         const [ticks, plot, labels, legend] = chart.querySelector(':scope > [data-mtt-chart]')?.children ?? [];
@@ -2559,6 +2598,51 @@ test('Charts: the table in a .chart is drawn as bars, lines and areas', () => {
     assert.equal(draw([['Count', '']], [['Mon', 2]], 'en_US').ticks.children.length, 3);
     // and written as the region of data-locale writes a number in that lang
     assert.deepEqual(['en-US', 'en-GB', 'de-DE'].map(locale => texts(draw([['Count', '']], [['Mon', 1204]], 'en', locale).ticks).at(-1)), ['1.5K', '1.5k', '1,5K']);
+
+    // data-scale="fit" starts the axis on a round number under the lowest value, and its ticks have the digits that tell them apart
+    const fitted = (heads, rows) => draw(heads, rows, 'en', undefined, { 'data-scale': 'fit' });
+    const rate = fitted([['Rate', 'line']], [['Mon', 1.09], ['Tue', ''], ['Wed', 1.17], ['Thu', '—'], ['Fri', 1.1], ['Sat', 1.125]]);
+    assert.deepEqual(texts(rate.ticks), ['1.075', '1.1', '1.125', '1.15', '1.175']);
+    // a cell without a number is a gap in a line, not a zero the scale would run down to
+    assert.equal(rate.plot.children.at(-1).children[0].getAttribute('d'), 'M0.5,85h0M2.5,5h0M4.5,75L5.5,50');
+    assert.deepEqual(rate.columns.map(column => column.children.map(point => point.style.getPropertyValue('bottom'))), [['15%'], [], ['95%'], [], ['25%'], ['50%']]);
+    assert.deepEqual(texts(fitted([['Count', 'line']], [['Mon', 1130], ['Tue', 1190]]).ticks), ['1.12K', '1.14K', '1.16K', '1.18K', '1.2K']);
+    // bars stand on the axis where it starts, the lowest a little above it; of a stack the first is cut
+    const cut = fitted([['Sent', ''], ['Bounced', 'danger']], [['Mon', 100, 10], ['Tue', 105, ''], ['Wed', '', '']]);
+    assert.deepEqual(texts(cut.ticks), ['95', '100', '105', '110', '115']);
+    assert.deepEqual(cut.columns.map(column => column.children.map(bar => bar.style.height)), [['25%', '50%'], ['50%'], []]);
+    // an area is filled down to the axis
+    const filled = fitted([['Used', 'area']], [['Mon', 100], ['Tue', 110]]);
+    assert.deepEqual(texts(filled.ticks), ['95', '100', '105', '110', '115']);
+    assert.equal(filled.plot.children[0].style.getPropertyValue('clip-path'), 'polygon(25% 75%,75% 25%,75% 100%,25% 100%)');
+    // it never starts under zero, and has room around values all the same, or none
+    assert.deepEqual(texts(fitted([['Count', 'line']], [['Mon', 0], ['Tue', 9]]).ticks), ['0', '5', '10']);
+    assert.deepEqual(texts(fitted([['Count', 'line']], [['Mon', 5], ['Tue', 5]]).ticks), ['4', '5', '6']);
+    assert.deepEqual(texts(fitted([['Count', 'line']], [['Mon', '']]).ticks), ['0', '1']);
+    // the scale is not fitted down to a bar that stands on a cell without a number: it ends under the axis and is left
+    // out, while one that reaches over the axis, or a taller stack, is drawn
+    const torn = fitted([['Sent', ''], ['Held', ''], ['Bounced', 'danger']], [['Mon', 1000, 10, ''], ['Tue', 1010, '', 12], ['Wed', '', 11, '']]);
+    assert.deepEqual(texts(torn.ticks), ['990', '1K', '1.01K', '1.02K', '1.03K']);
+    assert.deepEqual(torn.columns.map(column => column.children.map(bar => [bar.dataset.value, bar.style.height])), [[['1000', '25%'], ['10', '25%']], [['1010', '50%'], ['12', '30%']], []]);
+    // an area has a gap there, as the areas on it do: a fill for each run, a broken stroke and no point
+    const holed = fitted([['Used', 'area'], ['Spam', 'area danger']], [['Mon', 100, 10], ['Tue', 110, 10], ['Wed', '', 10], ['Thu', 110, ''], ['Fri', 100, 10]]);
+    assert.deepEqual(texts(holed.ticks), ['90', '100', '110', '120', '130']);
+    assert.deepEqual(holed.columns.map(column => column.children.map(point => point.dataset.value)), [['100', '10'], ['110', '10'], [], ['110'], ['100', '10']]);
+    const runs = holed.plot.children.filter(child => child.tagName === 'I').map(fill => [fill.className, fill.style.getPropertyValue('clip-path').match(/[\d.]+% [\d.]+%/g).map(point => parseFloat(point)).join()]);
+    assert.deepEqual(runs, [['area', '10,30,30,10'], ['area', '70,90,90,70'], ['area danger', '10,30,30,10'], ['area danger', '90,90']]);
+    assert.deepEqual(holed.plot.children.filter(child => child.tagName === 'SVG').map(stroke => stroke.children[0].getAttribute('d').replace(/,[\d.]+/g, '')), ['M0.5L1.5M3.5L4.5', 'M0.5L1.5M4.5h0']);
+
+    // in other words, a chart with the same table is drawn again
+    const told = draw([['Count', '']], [['Mon', 1204]], 'en', 'en-US');
+    told.chart.parentNode.setAttribute('data-locale', 'de-DE');
+    globalThis.mtt.refresh(told.chart);
+    assert.equal(told.chart.querySelector(':scope > [data-mtt-chart]').children[0].children.at(-1).textContent, '1,5K');
+
+    // set on a chart already drawn, it is drawn again
+    line.chart.dataset.scale = 'fit';
+    globalThis.mtt.refresh(line.chart);
+    assert.deepEqual(texts(line.chart.querySelector(':scope > [data-mtt-chart]').children[0]), ['0', '1', '2', '3', '4']);
+
     // charts resized together are all read before any is written
     const log = [];
     const charts = [long, draw([['Count', '']], [['Mon', 2], ['Tue', 3]])].map(({ chart, labels }, at) => {
@@ -4031,6 +4115,51 @@ test('The value tip watches a chart once while its marks are pointed at in turn'
     } finally {
         Object.assign(MutationObserver.prototype, { observe, takeRecords });
     }
+});
+
+test('The value tip answers a tap as each browser reports it, and no scroll, drag or pinch', () => {
+    document.body.replaceChildren();
+    const marks = ['A', 'B'].map((label, index) => el('i', { 'data-label': label, 'data-value': String(index) }));
+    document.body.append(el('div', { class: 'share' }, marks));
+    const tip = document.body.querySelector('[data-mtt-tip]') ?? (marks[0].dispatchEvent(new FakeEvent('pointermove', { bubbles: true })), document.body.querySelector('[data-mtt-tip]'));
+    const shown = () => tip._popoverOpen ? tip.textContent : null;
+    const fire = (mark, type, init) => mark.dispatchEvent(new FakeEvent(type, { bubbles: true, pointerType: 'touch', pointerId: 7, ...init }));
+    const tap = (mark, ...then) => {
+        fire(mark, 'pointerdown');
+        fire(mark, 'pointerup');
+        then.forEach(step => step());
+        return shown();
+    };
+    document.body.dispatchEvent(new FakeEvent('pointerdown', { bubbles: true }));
+    assert.equal(shown(), null);
+    // WebKit: no click, or one of a mouse
+    assert.deepEqual([tap(marks[0]), tap(marks[0]), tap(marks[0]), tap(marks[1]), tap(document.body)], ['A0', null, 'A0', 'B1', null]);
+    const mouse = () => fire(marks[0], 'click', { pointerType: 'mouse' });
+    assert.deepEqual([tap(marks[0], mouse), tap(marks[0], mouse)], ['A0', null]);
+    // Chromium closes an open hint before the click
+    const click = [() => tip._popoverOpen && tip.hidePopover(), () => fire(marks[0], 'click')];
+    assert.deepEqual([tap(marks[0], ...click), tap(marks[0], ...click), tap(marks[0], ...click)], ['A0', null, 'A0']);
+    tap(document.body);
+
+    // a scroll cancels the touch, a drag ends elsewhere, and a second finger is no tap; nor is an end with no start
+    fire(marks[0], 'pointerdown');
+    fire(marks[0], 'pointercancel');
+    fire(marks[0], 'pointerup');
+    assert.equal(shown(), null);
+    fire(marks[0], 'pointerdown');
+    fire(marks[0], 'pointerup', { clientX: 30 });
+    assert.equal(shown(), null);
+    fire(marks[0], 'pointerdown');
+    fire(marks[0], 'pointerdown', { pointerId: 8, isPrimary: false });
+    fire(marks[0], 'pointerup');
+    fire(marks[0], 'pointerup', { pointerId: 8, isPrimary: false });
+    assert.equal(shown(), null);
+    // the end of another pointer does not end it
+    fire(marks[0], 'pointerdown');
+    fire(marks[1], 'pointerup', { pointerId: 1, pointerType: 'mouse' });
+    fire(marks[1], 'pointercancel', { pointerId: 1, pointerType: 'mouse' });
+    fire(marks[0], 'pointerup');
+    assert.equal(shown(), 'A0');
 });
 
 // gc() is there as npm test runs node with --expose-gc

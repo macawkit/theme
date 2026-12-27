@@ -2,7 +2,11 @@
 // styled by marks.css.
 import { upgrade, number, numberAttr, fraction } from './core.ts';
 
-export const entries = (list?: string) => list?.trim() ? list.split(',').map(entry => entry.trim()) : [];
+// the entries of a data-values as written and as values: an empty one is none, any other text that is no number is zero
+export function read (list?: string) {
+    const texts = list?.trim() ? list.split(',').map(entry => entry.trim()) : [];
+    return { texts, values: texts.map(text => text ? Math.max(number(text), 0) : null) };
+}
 
 // as many marks of a kind in their holder as it takes: those that stay are kept in place, so a value tip over one follows its new value
 export function keep<E extends Element> (holder: Element, selector: string, count: number, make: () => E) {
@@ -24,6 +28,20 @@ export function caption (mark: HTMLElement, label?: string) {
         delete mark.dataset.label;
 }
 
+// Where the values of a spark stand on its scale, in percent. It runs from zero to the highest value; data-max ends it
+// elsewhere, so that a list of sparks can share it, and data-scale="fit" has it run around the values, with some room.
+export function scaled (spark: HTMLElement, values: (number | null)[]) {
+    const known = values.filter(value => value !== null);
+    const limit = numberAttr(spark, 'data-max', 0);
+    const end = limit > 0 ? limit : Math.max(0, ...known);
+    const lowest = Math.min(end, ...known);
+    // values all the same stand in the middle
+    const room = spark.dataset.scale === 'fit' ? (end - lowest || end) / 10 : 0;
+    const from = room && Math.max(lowest - room, 0);
+    const to = limit > 0 ? end : end + room;
+    return (value: number) => fraction(value, from, to) * 100;
+}
+
 function drawSpark (spark: HTMLElement) {
     if (spark.hasAttribute('aria-label') || spark.hasAttribute('aria-labelledby')) {
         if (!spark.hasAttribute('role'))
@@ -37,15 +55,18 @@ function drawSpark (spark: HTMLElement) {
     if (own === undefined)
         return;
 
-    const texts = entries(own);
+    const { texts, values } = read(own);
     const labels = spark.dataset.labels?.split(',') ?? [];
-    const values = texts.map(value => Math.max(number(value), 0));
-    const top = Math.max(...values);
+    const place = scaled(spark, values);
 
     keep(spark, 'i:not([data-values])', values.length, () => document.createElement('i')).forEach((bar, index) => {
-        bar.style.height = `${top > 0 ? values[index] / top * 100 : 0}%`;
+        const value = values[index];
+        bar.style.height = `${value === null ? 0 : place(value)}%`;
         bar.dataset.value = texts[index];
-        caption(bar, labels[index]);
+        // told from an empty entry, for the foot data-foot gives it
+        bar.toggleAttribute('data-mtt-zero', value === 0);
+        // with no value there is nothing for a tip to say
+        caption(bar, value === null ? '' : labels[index]);
     });
 }
 
