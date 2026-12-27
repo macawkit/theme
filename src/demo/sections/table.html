@@ -85,4 +85,40 @@
         </nav>
     </footer>
     <small>A plain <code>table</code> in <code>.scroll</code>, which keeps it at least <code>--table-min-width</code> wide and scrolls it sideways on a phone. Rows light up on hover and while a control inside has keyboard focus: tab to a checkbox.</small>
+    <!-- full -->
+    <div class="stack tight" style="margin-block-start: var(--margin)">
+        <span class="label">Folded on a phone · <code>table.fold</code></span>
+        <table class="fold">
+            <thead>
+                <tr>
+                    <th aria-sort="ascending"><a href="#table">Name</a></th>
+                    <th class="num" aria-sort="none"><a href="#table">Size</a></th>
+                    <th class="num" aria-sort="none"><a href="#table">Views</a></th>
+                    <th>State</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Plan</td>
+                    <td class="num">390 kB</td>
+                    <td class="num">1,052</td>
+                    <td><span class="badge success">Shared</span></td>
+                </tr>
+                <tr>
+                    <td>Budget</td>
+                    <td class="num">1.9 MB</td>
+                    <td class="num">318</td>
+                    <td><span class="badge warning">Draft</span></td>
+                </tr>
+                <tr>
+                    <td>Old notes</td>
+                    <td class="num"></td>
+                    <td class="num">12</td>
+                    <td><span class="badge">Archived</span></td>
+                </tr>
+            </tbody>
+        </table>
+        <small>Under <code>600px</code> each row is a block: its first cell is the title, and each value stands under its column's name, at least <code>--fold-width</code> wide. The heads that sort stay above.</small>
+    </div>
+    <!-- /full -->
 </section>

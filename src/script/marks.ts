@@ -2,7 +2,7 @@
 // styled by marks.css.
 import { upgrade, number, numberAttr, fraction } from './core.ts';
 
-// the entries of a data-values as written and as values: an empty one is none, any other text that is no number is zero
+// the entries of a data-values, as written and as numbers: null for an empty one, 0 for other text that is no number
 export function read (list?: string) {
     const texts = list?.trim() ? list.split(',').map(entry => entry.trim()) : [];
     return { texts, values: texts.map(text => text ? Math.max(number(text), 0) : null) };
@@ -63,7 +63,7 @@ function drawSpark (spark: HTMLElement) {
         const value = values[index];
         bar.style.height = `${value === null ? 0 : place(value)}%`;
         bar.dataset.value = texts[index];
-        // told from an empty entry, for the foot data-foot gives it
+        // told from an empty entry, for the mark data-zero gives it
         bar.toggleAttribute('data-mtt-zero', value === 0);
         // with no value there is nothing for a tip to say
         caption(bar, value === null ? '' : labels[index]);

@@ -6,14 +6,22 @@ Changes that may break a page are under "Markup to check".
 
 ### Added
 
-- **Fitted scale** (#61): `data-scale="fit"` on a `.chart` or a `.spark` fits the scale to the values, where it starts at zero otherwise. It works for bars and areas too. On a fitted `.chart`, a cell without a number is a gap in a line or an area, not a zero.
-- **Sparks of a list on one scale** (#56): `data-max="181"` on a `.spark` sets the top of its scale, for bars and line series.
-- **A foot for zero** (#56): with `data-foot` on a `.spark`, a bar of `0` is a thin mark on the base line, any value above it is visibly taller, and an empty entry shows nothing.
+- **Fitted scale** (#61): `data-scale="fit"` on a `.chart` or a `.spark` fits the scale to the values, where it starts at zero otherwise. It works for bars, lines and areas. On a fitted `.chart`, a cell without a number is a gap in a line or an area, not a zero.
+- **Sparks of a list on one scale** (#56): `data-max="100"` on a `.spark` sets the top of its scale, for bars and line series.
+- **Zeros that show** (#56): with `data-zero` on a `.spark`, a bar of `0` is a thin mark on the base line, any value above it is visibly taller, and an empty entry shows nothing.
+- **Tables that fold** (#55): below `600px`, a `table.fold` shows each row as a block, with every value under its column's name. Heads that sort stay above the list. Not in the minimal builds.
 - `mtt.tips` documents and types `anchor` and `axis` (#60). An SVG mark needs no `anchor` any more.
+
+### Changed
+
+- **Search in a combobox takes the best match** (#59): `Enter` picks an option with the typed text as a whole word, then one with a word that starts with it, then any other. An exact code wins over a match inside a longer word.
+- **Long button labels** (#62): a button is no wider than what holds it, and a label in a `<span>` ends in an ellipsis. Items of a top bar are no wider than the bar either.
+- In Safari 26.4 and later, `.tiles.packed` puts each tile in the shortest column instead of filling one column after another.
 
 ### Fixed
 
-- A tap shows a value tip in Safari (#58). A drag or a second finger no longer counts as a tap.
+- Safari shows every panel of `.tiles.packed` (#57). Before 26.4 it sets them in plain rows.
+- A tap shows a value tip in Safari (#58).
 - `mtt.refresh()` draws a chart again when its `lang` or `data-locale` has changed.
 - An empty entry of a `.spark` with `data-labels` shows no value tip.
 

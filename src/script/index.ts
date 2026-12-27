@@ -6,6 +6,7 @@ import { tips } from './tip.ts';
 import './chart.ts';
 import './lines.ts';
 import './meter.ts';
+import './fold.ts';
 import './combobox.ts';
 import './picker.ts';
 // a date or time field is a combobox of its own kind, so it is set up after them

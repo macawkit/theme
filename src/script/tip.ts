@@ -159,9 +159,8 @@ if (CSS.supports('position-anchor', 'auto') && sourced) {
     };
     document.addEventListener('pointermove', event => pointed(event, event.target), true);
     document.addEventListener('pointerout', event => pointed(event, event.relatedTarget), true);
-    // A press of a mouse closes the tip. A tap on the shown mark hides it, any other tap shows what it hit. It is told from the touch itself, down and up at
-    // one place: WebKit gives a plain element no click, and a button one that says it is a mouse's. A scroll cancels the
-    // touch, and a second finger makes it no tap.
+    // A press of a mouse closes the tip. A tap on the shown mark hides it, any other tap shows what it hit. A tap is a
+    // touch that ends where it began: WebKit may send no click for it, or one that says it is a mouse's.
     let touch: { id: number, x: number, y: number, mark?: Element } | null = null;
     let answer: (() => void) | null = null;
     document.addEventListener('pointerdown', event => {
@@ -186,7 +185,7 @@ if (CSS.supports('position-anchor', 'auto') && sourced) {
         answer = () => found && found.mark === from.mark ? hide() : show(found, 'tap');
         answer();
     }, true);
-    // between the two Chromium closes an open hint, as for a press of a mouse, so where a click follows it is answered again
+    // Chromium closes an open hint between the touch and its click, so the click answers again
     document.addEventListener('click', event => {
         if (event.pointerType === 'touch')
             answer?.();

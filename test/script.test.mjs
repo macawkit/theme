@@ -506,7 +506,8 @@ class FakeElement {
                     c.parentNode = null;
                     continue;
                 }
-            }
+            } else
+                c.normalize();
             out.push(c);
         }
         this.childNodes = out;
@@ -782,6 +783,8 @@ globalThis.HTMLSelectElement = FakeSelectElement;
 globalThis.HTMLOptionElement = FakeOptionElement;
 globalThis.HTMLLabelElement = FakeLabelElement;
 globalThis.HTMLAnchorElement = FakeElement;
+// a table that folds is left to real browsers, in test/browser/
+globalThis.HTMLTableElement = class {};
 globalThis.Text = TextNode;
 globalThis.Event = FakeEvent;
 globalThis.NodeFilter = { SHOW_TEXT: 4 };
@@ -1420,7 +1423,7 @@ test('Tabs, ResizeObserver, revealChosen, sparks, meters, ranges, dialogs', asyn
     assert.deepEqual(drawnSpark({ 'data-scale': 'fit' }, '5,5'), ['50%', '50%']);
     assert.deepEqual(drawnSpark({ 'data-scale': 'fit' }, '0,0'), ['0%', '0%']);
     // a zero is told from an empty entry
-    const zeros = el('div', { class: 'spark', 'data-foot': '', 'data-labels': 'Jan,Feb,Mar', 'data-values': '0,,1' });
+    const zeros = el('div', { class: 'spark', 'data-zero': '', 'data-labels': 'Jan,Feb,Mar', 'data-values': '0,,1' });
     document.body.append(zeros);
     globalThis.mtt.refresh(zeros);
     assert.deepEqual(zeros.children.map(bar => [bar.dataset.value, bar.hasAttribute('data-mtt-zero')]), [['0', true], ['', false], ['1', false]]);
@@ -1909,6 +1912,40 @@ test('Comboboxes: typed choice, free text, multiselect, filtering, marking, keyb
     document.body.append(nCb, nHid, nList);
     globalThis.mtt.refresh(nCb);
     assert.equal(nCb.value, 'B');
+});
+
+test('Combobox search: the best match is the active one, a whole word before the start of one before the inside of one', () => {
+    const option = (name, code, attrs = {}) => el('li', { role: 'option', id: `cur-${code}`, 'data-value': code, ...attrs }, [name, el('small', {}, [code])]);
+    const aruba = option('Aruban Florin', 'AWG'), bulgaria = option('Bulgarian Lev', 'BGN');
+    const rublik = option('Rublik', 'RBK'), rouble = option('Russian Rouble', 'RUB'), dead = option('Rub', 'RUR', { 'aria-disabled': 'true' });
+    const iran = option('Iranian Rial', 'IRR', { 'data-find': 'toman' }), york = option('New York Dollar', 'NYD');
+    const list = el('ul', { role: 'listbox', id: 'currencies', popover: '' }, [aruba, bulgaria, dead, rublik, rouble, iran, york]);
+    const field = el('input', { role: 'combobox', 'aria-controls': 'currencies' });
+    const value = el('input', { type: 'hidden', value: '' });
+    document.body.append(field, value, list);
+    globalThis.mtt.refresh();
+
+    const best = typed => {
+        field.value = typed;
+        field.dispatchEvent(new FakeEvent('input', { bubbles: true }));
+        return list.querySelector('[aria-selected=true]')?.id;
+    };
+    assert.equal(best('rub'), 'cur-RUB');
+    // the rows keep their order, and what matches only inside a word is still there
+    assert.deepEqual(list.children.filter(row => !row.hidden), [aruba, dead, rublik, rouble]);
+    // the marks of one search don't split the words of the next
+    assert.equal(best('ru'), 'cur-RBK');
+    assert.equal(best('rub'), 'cur-RUB');
+    assert.equal(best('uba'), 'cur-AWG');
+    assert.equal(best('toman'), 'cur-IRR');
+    assert.equal(best('york'), 'cur-NYD');
+    assert.equal(best('new y'), 'cur-NYD');
+    assert.equal(best(''), undefined);
+
+    best('RUB');
+    field.dispatchEvent(new FakeEvent('keydown', { bubbles: true, key: 'Enter' }));
+    assert.deepEqual([value.value, field.value], ['RUB', 'Russian RoubleRUB']);
+    field.remove(); value.remove(); list.remove();
 });
 
 test('Clear button (data-clear) for pickers, dropdowns, comboboxes, and multiselect', () => {

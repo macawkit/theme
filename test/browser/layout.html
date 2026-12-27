@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Layout</title>
+    <link rel="stylesheet" href="../../dist/index.css">
+    <link rel="stylesheet" href="../../dist/geometry/shell.css">
+    <link rel="stylesheet" href="../../dist/palette/hyacinth.css">
+    <script src="../../dist/index.js" defer></script>
+    <style>
+        body { padding: 20px; }
+    </style>
+</head>
+<body>
+    <div class="scroll" id="pane">
+        <table class="fold" id="records">
+            <thead>
+                <tr><th rowspan="2" aria-sort="ascending"><a href="#name">Name</a></th><th colspan="2">Use</th><th>State</th><th>Day</th><th rowspan="2"><span class="unseen">Actions</span></th></tr>
+                <tr><th class="num" aria-sort="none"><a href="#size">Size</a></th><th class="num">Number of views</th><th><label class="row"><select aria-label="State"><option>Any</option></select></label></th><th></th></tr>
+            </thead>
+            <tbody>
+                <tr><td><a href="#plan">Plan</a></td><td class="num">52</td><td class="num">390</td><td>Shared</td><td><input type="date" data-dropdown id="day" aria-label="Day" value="2026-12-25"></td><td><button class="small">Edit</button></td></tr>
+                <tr><td><a href="#long">a-very-long-name-without-a-space.that-has-to-break-somewhere.pdf</a></td><td class="num"><!-- none --></td><td class="num">2026-12-27 14:33:20 to 2026-12-28 09:12:45</td><td>Draft</td><td></td><td></td></tr>
+                <tr><td rowspan="2">Two rows</td><td class="num">1</td><td class="num">2</td><td>One</td><td></td><td></td></tr>
+                <tr><td class="num">3</td><td class="num">4</td><td><table id="nested"><tbody><tr><td>Plain</td><td>nested</td></tr></tbody></table></td><td></td><td></td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="card" id="card" style="width: 240px">
+        <menu class="small">
+            <li><a class="button" href="#file"><i class="icon i-upload"></i><span>a-very-long-file-name-that-does-not-fit-in-its-card.pdf</span></a></li>
+            <li><button><span>A label too long for its toolbar</span><span class="badge">128</span></button></li>
+            <li><button><span>Short</span></button></li>
+        </menu>
+    </div>
+    <div class="row" id="row" style="width: 200px"><button><i class="icon i-upload"></i><span>A label too long for its row</span></button></div>
+    <nav id="bar" style="width: 200px"><menu><li><a href="#one"><span>An item too long for its top bar</span></a></li></menu></nav>
+    <div class="tiles packed" id="packed" style="width: 640px; --tile-width: 300px">
+        <div class="panel wide">Wide</div>
+        <div class="panel" style="height: 200px">1</div>
+        <div class="panel" style="height: 60px">2</div>
+        <div class="panel" style="height: 60px">3</div>
+    </div>
+</body>
+</html>

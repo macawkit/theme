@@ -83,34 +83,41 @@
     align-items: stretch;
 }
 
-/* columns instead of rows, so panels of uneven height leave no holes; order runs down each column */
+/* tiles of uneven height with no holes: grid lanes, or text columns where a browser has none. Safari before 26.4 loses
+   panels in text columns, so it keeps plain rows; -apple-system-body tells it apart */
 .tiles.packed {
-    display: block;
-    columns: var(--tile-width) var(--tiles-max);
+    display: grid-lanes;
+}
 
-    > * {
-        break-inside: avoid;
-    }
+@supports not ((display: grid-lanes) or (font: -apple-system-body)) {
+    .tiles.packed {
+        display: block;
+        columns: var(--tile-width) var(--tiles-max);
 
-    > .wide {
-        column-span: all;
-    }
+        > * {
+            break-inside: avoid;
+        }
 
-    /* a margin atop a column is dropped, but not after a spanner: there the spanner carries the gap */
-    :not(.wide) + :is(& > *) {
-        margin-block-start: var(--margin);
-    }
+        > .wide {
+            column-span: all;
+        }
 
-    > .wide:not(:last-child) {
-        margin-block-end: var(--margin);
-    }
+        /* a margin atop a column is dropped, but not after a spanner: there the spanner carries the gap */
+        :not(.wide) + :is(& > *) {
+            margin-block-start: var(--margin);
+        }
 
-    :not(.wide) + :is(&.tight > *) {
-        margin-block-start: var(--margin-tight);
-    }
+        > .wide:not(:last-child) {
+            margin-block-end: var(--margin);
+        }
 
-    &.tight > .wide:not(:last-child) {
-        margin-block-end: var(--margin-tight);
+        :not(.wide) + :is(&.tight > *) {
+            margin-block-start: var(--margin-tight);
+        }
+
+        &.tight > .wide:not(:last-child) {
+            margin-block-end: var(--margin-tight);
+        }
     }
 }
 

@@ -18,17 +18,17 @@
     background: var(--mtt-color-line-highlight);
 }
 
-/* with data-foot a zero stands on the base line as a thin foot, any value above it is at least twice as tall, and an
+/* with data-zero a zero is a thin mark on the base line, any value above it is at least twice as tall, and an
    empty entry shows nothing: marks.ts tells them apart */
-.spark[data-foot] > i {
+.spark[data-zero] > i {
     min-height: calc(var(--highlight-thickness) * 2);
 }
 
-.spark[data-foot] > i[data-mtt-zero] {
+.spark[data-zero] > i[data-mtt-zero] {
     min-height: var(--highlight-thickness);
 }
 
-.spark[data-foot] > i[data-value=""] {
+.spark[data-zero] > i[data-value=""] {
     visibility: hidden;
 }
 

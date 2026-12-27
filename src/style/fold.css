@@ -1,0 +1,88 @@
+/* A table that folds (README, Markers): below 600px each row is a block, its first cell the title and the others under it,
+   each with its column's name, which fold.ts takes from the heads. An extra: the minimal builds leave both out. */
+
+@media (width < 600px) {
+    /* Naming .grid also outranks each geometry's row lines. Child selectors only, as a cell may hold another table, such as
+       a date field's calendar. */
+    table.fold:not(.grid) {
+        display: block;
+        min-width: 0;
+
+        > :is(caption, tbody, tfoot) {
+            display: block;
+        }
+
+        /* the row has the room and the line its cells have in a table */
+        > :is(thead, tbody, tfoot) > tr > :is(th, td) {
+            min-width: 0;
+            padding: 0;
+            border: 0;
+            text-align: start;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+
+        > :is(tbody, tfoot) > tr {
+            position: relative;
+            display: grid;
+            /* as many columns in each row, whichever of its cells are empty */
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--fold-width, 100px)), 1fr));
+            gap: var(--margin-tight);
+            padding: var(--margin-tight);
+        }
+
+        > :is(tbody, tfoot) > tr:not(:last-of-type) {
+            border-block-end: 1px solid var(--mtt-color-line-dimmed);
+        }
+
+        > tbody + :is(tbody, tfoot) {
+            border-block-start: 1px solid var(--mtt-color-line);
+        }
+
+        /* the title: a row that starts under a cell of the row before has none */
+        > :is(tbody, tfoot) > tr > :is(th, td):first-child:not([data-mtt-column]) {
+            grid-column: 1 / -1;
+        }
+
+        /* for the eye alone: a screen reader has the column's head */
+        > :is(tbody, tfoot) > tr > [data-mtt-column]::before {
+            content: attr(data-mtt-column);
+            content: attr(data-mtt-column) / "";
+            display: block;
+            line-height: var(--heading-line-height);
+        }
+
+        /* the heads that sort or hold a control stay above the list, in a row that wraps */
+        > thead {
+            position: relative;
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--margin-tight) var(--margin);
+            border: 0;
+        }
+
+        > thead:has(a, button, input, select, textarea) {
+            padding: var(--margin-tight);
+            border-block-end: 1px solid var(--mtt-color-line-dimmed);
+        }
+
+        > thead > tr {
+            display: contents;
+        }
+
+        > thead > tr > th.num > a {
+            flex-direction: row;
+        }
+
+        /* the other heads, and the cells with nothing in them, take no room, but are there for a screen reader to count */
+        > thead > tr > :is(th, td):not(:has(a, button, input, select, textarea)),
+        > :is(tbody, tfoot) > tr > :is(th, td):empty {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+    }
+}

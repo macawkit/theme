@@ -82,8 +82,20 @@ function labelOf (option: HTMLElement) {
     return option.dataset.label ?? option.textContent.trim();
 }
 
-function matchesOption (option: HTMLElement, needle: string) {
-    return `${option.textContent} ${option.dataset.label ?? ''} ${option.dataset.find ?? ''}`.toLowerCase().includes(needle);
+// how well an option fits the typed text: 2 as a whole word, 1 at the start of one, 0 inside one, -1 not at all. Its text
+// nodes are also read one by one, so a code in a <small> right after a name is a word of its own
+function fitOf (option: HTMLElement, needle: string) {
+    const texts = [option.textContent, option.dataset.label ?? '', option.dataset.find ?? ''];
+    const walker = document.createTreeWalker(option, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode())
+        texts.push(walker.currentNode.nodeValue ?? '');
+
+    const text = texts.join('\n').toLowerCase();
+    const inWord = /[\p{L}\p{M}\p{N}]/u;
+    let fit = -1;
+    for (let at = text.indexOf(needle); at !== -1 && fit < 2; at = text.indexOf(needle, at + 1))
+        fit = Math.max(fit, inWord.test(text.charAt(at - 1)) ? 0 : inWord.test(text.charAt(at + needle.length)) ? 1 : 2);
+    return fit;
 }
 
 function shownOptions (list: Element) {
@@ -279,15 +291,15 @@ function collapse (field: HTMLInputElement, option: HTMLElement | null = null) {
     syncClear(field);
 }
 
-// wrap direct text nodes before splitting so <mark> doesn't become a separate flex item
-function markHits (row: HTMLElement, needle: string) {
+function unmark (row: HTMLElement) {
     for (const old of row.querySelectorAll('mark, span[data-mtt-mark]'))
         old.replaceWith(...old.childNodes);
 
     row.normalize();
-    if (needle === '')
-        return;
+}
 
+// wrap direct text nodes before splitting so <mark> doesn't become a separate flex item
+function markHits (row: HTMLElement, needle: string) {
     const hits: [Text, number][] = [];
     const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
@@ -313,10 +325,11 @@ function markHits (row: HTMLElement, needle: string) {
     }
 }
 
-// shows the rows that hold the needle, marked, and gives the first that can be chosen
+// shows the rows that hold the needle, marked, and gives the best fit that can be chosen, the first of equals
 function filterRows (list: Element, needle: string) {
     let caption: HTMLElement | null = null;
-    let firstShown: HTMLElement | null = null;
+    let best: HTMLElement | null = null;
+    let bestFit = -1;
     for (const row of list.children) {
         if (!(row instanceof HTMLElement))
             continue;
@@ -326,24 +339,23 @@ function filterRows (list: Element, needle: string) {
             continue;
         }
 
-        row.hidden = !matchesOption(row, needle);
-        if (!row.hidden) {
-            if (caption)
-                caption.hidden = false;
-            if (!firstShown && !isDisabled(row))
-                firstShown = row;
+        // the marks of the last search would split its words
+        unmark(row);
+        const fit = needle === '' ? 0 : fitOf(row, needle);
+        row.hidden = fit < 0;
+        if (row.hidden)
+            continue;
 
-            markHits(row, needle);
-        }
+        if (caption)
+            caption.hidden = false;
+        if (needle === '')
+            continue;
+
+        if (fit > bestFit && !isDisabled(row))
+            [best, bestFit] = [row, fit];
+        markHits(row, needle);
     }
-    return firstShown;
-}
-
-function filterOptions (field: HTMLInputElement, query: string) {
-    const needle = query.trim().toLowerCase();
-    const list = listOf(field);
-    const firstShown = list && filterRows(list, needle);
-    activate(field, isChoice(field) && needle !== '' ? firstShown : null);
+    return best;
 }
 
 function toggleOption (field: HTMLInputElement, option: HTMLElement | null) {
@@ -404,7 +416,7 @@ function settle (field: HTMLInputElement) {
             const options = optionsOf(field).filter(option => !isDisabled(option));
             const isNamed = (option: HTMLElement) => [labelOf(option), option.dataset.value].some(name => name?.toLowerCase() === typed);
             const named = current && isNamed(current) ? current : options.find(isNamed);
-            const found = typed === '' ? [] : options.filter(option => matchesOption(option, typed));
+            const found = typed === '' ? [] : options.filter(option => fitOf(option, typed) >= 0);
             const option = named ?? (found.length === 1 ? found[0] : undefined);
 
             if (typed === '' && current && labelOf(current) !== '') {
@@ -419,7 +431,10 @@ function settle (field: HTMLInputElement) {
     }
 
     if (!chose) {
-        filterOptions(field, '');
+        const list = listOf(field);
+        if (list)
+            filterRows(list, '');
+        activate(field, null);
         if (!isMultiple(field))
             syncLead(field, currentOf(field));
         syncClear(field);
@@ -522,14 +537,15 @@ document.addEventListener('beforeinput', event => {
 
 document.addEventListener('input', event => {
     const field = event.target;
-    if (!isInteractiveCombobox(field))
+    const list = isInteractiveCombobox(field) && listOf(field);
+    if (!list)
         return;
 
-    filterOptions(field, field.value);
+    const best = filterRows(list, field.value.trim().toLowerCase());
     expand(field, true);
-    const list = listOf(field);
-    if (list)
-        list.scrollTop = 0;
+    list.scrollTop = 0;
+    // once the list is open, as the best match may have to be scrolled to
+    activate(field, isChoice(field) ? best : null);
     syncClear(field);
 });
 

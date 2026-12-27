@@ -22,6 +22,12 @@ menu:not([popover], menu[popover] *) {
     flex-wrap: wrap;
     align-items: center;
     gap: var(--margin-tight);
+
+    /* no wider than what holds it, so a long label is cut (button.css) */
+    &,
+    > li {
+        max-inline-size: 100%;
+    }
 }
 
 /* dropdown: closed popovers keep the UA display: none; the rest of a calendar's full day (calendar.css) is sized as one */

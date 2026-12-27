@@ -214,11 +214,11 @@ label::after {
     color: var(--mtt-color-text-decorated);
 }
 
-th, .note, fieldset, .small:not(button, .button, .box, input, select, nav, menu, [role=tablist], [role=tab]), small, :is([role=listbox], menu[popover]) > [role=presentation] {
+th, [data-mtt-column]::before, .note, fieldset, .small:not(button, .button, .box, input, select, nav, menu, [role=tablist], [role=tab]), small, :is([role=listbox], menu[popover]) > [role=presentation] {
     color: var(--mtt-color-text-muted);
 }
 
-th, .note, .label, fieldset, :is([role=listbox], menu[popover]) > [role=presentation] {
+th, [data-mtt-column]::before, .note, .label, fieldset, :is([role=listbox], menu[popover]) > [role=presentation] {
     font-family: var(--mono);
     font-size: var(--decrease-font-size);
     font-weight: 400;

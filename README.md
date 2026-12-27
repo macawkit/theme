@@ -51,7 +51,7 @@ Or link the built files directly without a bundler:
 - **Geometry** — shape, typography, and motion: `shell` (sharp, chipped, console-lit) or `candy` (rounded, glossy, soft).
 - **Palette** — colors: `emerald`, `hyacinth`, `mulberry`, and `tempest` (dark); `lagoon` and `sunset` (medium); `cream` and `glacier` (light). Any geometry pairs with any palette.
 - **`icon.css`** — optional: the icon library for `<i class="icon i-…"></i>`. The main stylesheet already draws the controls' own icons, and has `i-check`, `i-x`, `i-search`, `i-upload`, `i-calendar`, `i-clock`, `i-chevron-left`, `i-chevron-right`, `i-arrow`, `i-swap`, and your [custom icons](#markers-icons-and-typography) without it. Icons use `data:` URIs, so a strict CSP needs `img-src data:`.
-- **The script** (`dist/index.js`) — enhances tabs, comboboxes, swatch pickers, calendars, date and time fields, charts, sparklines, value tips, range fills, fallback meters and share bars, `data-open` dialogs, popover anchor guards, menu/drawer auto-close, `form.reset()` sync, and a `commandfor` polyfill. See [Script](#script).
+- **The script** (`dist/index.js`) — enhances tabs, comboboxes, swatch pickers, calendars, date and time fields, charts, sparklines, value tips, range fills, fallback meters and share bars, folding tables, `data-open` dialogs, popover anchor guards, menu/drawer auto-close, `form.reset()` sync, and a `commandfor` polyfill. See [Script](#script).
 
 ### Minimal builds
 
@@ -68,6 +68,7 @@ Or link the built files directly without a bundler:
 | Multi-series [sparklines](#data-visualizations) | `.spark` draws bar sparklines from `data-values` only |
 | Meter [tone stops and zones](#data-visualizations) | meters keep their own tone |
 | [Submenus](#toolbars-menus-and-top-navigation) | dropdown menus are one level deep |
+| [Folding tables](#markers-icons-and-typography) (`table.fold`) | `<table>` stays a table at any width |
 
 Author `[popover=hint]` popovers keep their hint styling in `minimal`. Always pair `minimal.css` with `minimal.js` (and `index.css` with `index.js`); mixing builds or using an excluded component on a minimal page is not supported.
 
@@ -115,13 +116,13 @@ Adding `class="page"` to the main area locks `.app` to `100dvh` at `>= 600px` so
 | `.tiles` | Responsive equal-width grid (`--tile-width` min per column, `--tiles-max` max columns); `.wide` spans a full row |
 | `.double` | Inside `.tiles` (not `.packed`), spans two columns when two fit and one otherwise; requires `.tiles` to have a definite outer width |
 | `.tiles.even` | Stretches tiles in each row to the tallest tile |
-| `.tiles.packed` | Column-packed masonry layout for uneven heights; fills top-to-bottom per column (cap columns with `--tiles-max`) |
+| `.tiles.packed` | Column-packed masonry layout for uneven heights (cap columns with `--tiles-max`). Each tile goes to the shortest column where the browser supports `display: grid-lanes` (Safari 26.4 and later); elsewhere one column fills after another, and older Safari keeps plain rows |
 | `.cols` | Non-wrapping equal-column grid for aligned figures; set `--rows` to break into multiple rows |
 | `.tight` | Uses `--margin-tight` gap on `.stack`, `.tiles`, `fieldset`, or open `details` (`.row` uses it by default) |
 | `.scroll` | Horizontal scroll container for wide content, especially tables |
 | `.unseen` | Visually hidden text for screen readers; focusable elements reveal themselves on focus (e.g. `<a class="unseen" href="#content">Skip to content</a>`) |
 
-Sizing tokens (`--tile-width`, `--tiles-max`, `--key-width`, `--rows`, `--card-row-width`, `--cell-padding`) are standard custom properties set at any scope. Under a Content-Security-Policy without `'unsafe-inline'` in `style-src`, set them in your stylesheet instead of inline `style` attributes.
+Sizing tokens (`--tile-width`, `--tiles-max`, `--key-width`, `--rows`, `--card-row-width`, `--cell-padding`, `--fold-width`) are standard custom properties set at any scope. Under a Content-Security-Policy without `'unsafe-inline'` in `style-src`, set them in your stylesheet instead of inline `style` attributes.
 
 Gap-spaced containers (`.stack`, `.row`, `.tiles`, `.card`, `.alert`, `.empty`, `footer`, and `.app` panes) zero vertical margins on direct children; padded containers (`.panel`, `.well`, `dt`, `dd`) zero outer margins on first/last children. All resets use `:where()`, so custom margins always win.
 
@@ -177,6 +178,7 @@ Gap-spaced containers (`.stack`, `.row`, `.tiles`, `.card`, `.alert`, `.empty`, 
 - **Tones**: any tone class paints a button in that tone (`.danger`, `.success`, etc.). A toned `.alt` keeps its outlined face and fills when pressed (`<button class="alt success" aria-pressed="true">Done</button>`). A toned `.ghost` uses the tone for hover and pressed states. Buttons ignore ancestor tone classes except `.ghost`.
 - **Busy**: `aria-busy="true"` on `<button>` or `.button` replaces the label with three pulsing marks (static under reduced motion), preserves width, and ignores pointer clicks while staying focusable; guard duplicate Enter/Space submits in script.
 - **Toggles**: use `aria-pressed` on `<button>`, or wrap a checkbox/radio in `<label class="button">` so it stays natively focusable and submits with forms.
+- **Long labels**: a label in a `<span>` truncates with `…` where the button has no room for it, while its icon and `.badge` stay whole; add `title` if the full label matters.
 - **Icon buttons**: icon-only buttons get equal insets to stay square: `<button class="alt" title="Retry"><i class="icon i-refresh"></i></button>` (always add `title` or `aria-label`). Direct `<svg>` or `<img>` children of buttons, tabs, and page links size to `--icon-size` (`1.2em`).
 
 ### Toolbars, menus, and top navigation
@@ -256,6 +258,20 @@ A `<menu>` is a toolbar, `<menu popover>` is a dropdown opened by `popovertarget
 - **`small` / `.small`**: secondary caption text one step down; wraps long unbroken strings. A `<small>` inside a heading or `summary` keeps normal weight.
 - **Sortable column heads**: place a link directly in `thead th` (`<th><a href="?sort=size">Size</a></th>`) and set `aria-sort="ascending|descending|none"` on the `th` (set `none` on inactive sortable columns to prevent column width shifts).
 - **`table.grid`**: ruled cell grid (timetables, rollout matrices, seat maps) with no row hover. `aria-current` highlights a `td` or `th` (lit bottom edge in Shell, rounded tile in Candy).
+- **`table.fold`** (not in `minimal`): below `600px`, each row becomes a block, with its first cell as the title and the others side by side under it, each under its column's name:
+
+  ```html
+  <table class="fold">
+      <thead><tr><th>Name</th><th class="num">Size</th><th>Changed</th></tr></thead>
+      <tbody><tr><td><a href="/files/plan">Plan</a></td><td class="num">390 kB</td><td>Yesterday</td></tr></tbody>
+  </table>
+  ```
+
+  - The first column is the title, so put what names the record there, not a checkbox. A `rowspan` keeps its cell in the row it starts in.
+  - Names come from the `thead`: with several rows of heads, from the lowest one that has text over the column. An empty cell (`<td></td>`) takes no room.
+  - Column heads that hold a link or a control stay above the list, so a phone can still sort. The others are left to screen readers.
+  - `--fold-width` (`100px`) is the least width of a value; set it to `100%` for one per line.
+  - Call `mtt.refresh(table)` after changing its heads or adding rows. A `table.grid` doesn't fold.
 - **Row groups**: multiple `<tbody>` elements in any table get a stronger rule between groups.
 - **`--cell-padding`**: overrides `td` padding on a table, row, or cell while `th` keeps its own (avoid `0` if cells contain focusable elements).
 - **`dl`**: key/value grid that stacks below `600px` and wraps long strings. `--key-width` (`120px`) takes any grid track size (e.g. `fit-content(40%)`).
@@ -266,13 +282,13 @@ A `<menu>` is a toolbar, `<menu popover>` is a dropdown opened by `popovertarget
   - **Tone stops** (not in `minimal`): `data-<tone>="N"` applies that tone from `N` upward (`data-warning="75" data-danger="90"`). The highest reached stop wins; `data-plain="N"` returns to the meter's own tone (useful for meters that empty toward danger: `data-danger="0" data-warning="10" data-plain="25"`).
   - **Zones** (not in `minimal`): `data-low`, `data-high`, and `data-optimum` mirror native `<meter>` (`data-optimum` defaults to the midpoint). The optimum zone keeps the meter's tone; adjacent is `warning`; two zones away is `danger`. A reached tone stop overrides zones. Stops and zones support values within ±1,000,000 (~6 significant digits).
 - **Sparkline**: `<div class="spark" aria-label="Delivered, rising" data-values="40,45,44,55"></div>` draws proportional bars scaled to the max value (`width: fit-content`; set `width` to stretch). Without `aria-label`/`aria-labelledby`, it gets `aria-hidden="true"`.
-  - **Scale**: `data-max="181"` sets the top of the scale, so the sparks of a list can share one (higher values are cut at it). `data-scale="fit"` runs the scale around the values instead of from zero. Both work on bars and on line series.
-  - **Zeros**: with `data-foot`, a bar of `0` stands as a thin foot, any value above it is visibly taller, and an empty entry (`0,,4`) shows nothing. Only an empty entry counts as no value: other text that is not a number is a `0`.
+  - **Scale**: `data-max="100"` sets the top of the scale, so the sparks of a list can share one (higher values are cut at it). `data-scale="fit"` runs the scale around the values instead of from zero. Both work on bars and on line series.
+  - **Zeros**: with `data-zero`, a bar of `0` is a thin mark on the base line, any value above it is visibly taller, and an empty entry (`0,,4`) shows nothing.
   - **Line series** (not in `minimal`): put `<i data-values="…">` children inside `.spark` instead of `data-values` on the container (`<div class="spark" aria-label="…"><i class="info" data-label="Opened" data-values="45,50,43,59"></i>…</div>`). Series share one scale, zero-based unless fitted, with an end-point dot; empty entries (`,,40,60`) draw gaps. Color each `<i>` with a tone, `.category-N`, or `--color`.
 - **Share bar**: `<div class="share"><i class="success" data-value="23"></i><i class="warning" data-value="37"></i></div>` splits a bar into proportional segments (`data-value` or `style="--value: 23"`).
 - **Value tip** (not in `minimal`): hovering, tapping, or keyboard-focusing a spark bar, share segment, chart mark, or meter displays a hint popover and sets `data-mtt-shown` on the mark and `data-mtt-showing` on its ancestors up to the chart. Labels come from `data-label` (`data-labels="Jan,Feb,…"` on bar sparks); values come from `data-values`, `data-value`, or `aria-valuetext` (falling back to `now / max`). Multi-series sparks show all series at the hovered column (`Opened 59 · Clicked 22`).
   - `data-no-tip` on a chart or ancestor disables tips. Requires CSS anchor positioning and `showPopover({ source })`.
-  - **Custom charts**: `mtt.tips(selector, { marks, label, value, anchor, axis })`. Without `marks`, the matched element is the mark; `label`/`value` default to `data-label`/`data-value`. `anchor(mark, chart)` returns the element the tip stands over (default: the mark); for an SVG element, that is the closest HTML element around it. `axis: 'x'` finds the nearest mark by its column alone, at any height. Later registrations win. Example: `mtt.tips('table.report tbody tr', { label: row => row.cells[0].textContent, value: row => row.cells[1].textContent })`. A chart drawn as SVG, with the tip over the whole figure:
+  - **Custom charts**: `mtt.tips(selector, { marks, label, value, anchor, axis })`. Without `marks`, the matched element is the mark; `label`/`value` default to `data-label`/`data-value`. Later registrations win. Example: `mtt.tips('table.report tbody tr', { label: row => row.cells[0].textContent, value: row => row.cells[1].textContent })`. `anchor(mark, chart)` returns the element the tip stands over (default: the mark, or the closest HTML element around an SVG one). `axis: 'x'` finds the nearest mark by its column alone, at any height. A chart drawn as SVG, with the tip over the whole figure:
 
     ```js
     mtt.tips('svg.line', {
@@ -381,6 +397,7 @@ Not in [minimal builds](#minimal-builds). Pair `<input role="combobox">` with `[
 - **Dropdown (`inputmode="none"`)**: click/keyboard-only selection with type-ahead jumping and native `required` validation.
 - **From a `<select>` (`<select data-dropdown>`)**: builds a dropdown from `<option>` and `<optgroup>` elements while keeping the hidden `<select>` as the value carrier. Mirrors `class`, `disabled`, `placeholder`, `data-clear`, `form`, and `aria-*` attributes (call `mtt.refresh()` after changing them). `multiple` and `size` selects stay native.
 - **Single choice**: a trailing `<input type="hidden">` restricts selection to listed options (submits `data-value`; displays `data-label` or text). An option with `data-value=""` acts as the empty/reset option.
+- **Best match**: while searching in a single choice or multi-select, `Enter` takes the option with a whole word equal to the typed text (such as a code), else one with a word that starts with it, else the first that holds it. The options keep their order, and `data-label` and `data-find` count too.
 - **Multi-select**: add `aria-multiselectable="true"` on the listbox and put `<input type="checkbox">` inside each option. Checkboxes submit values while the field displays a comma-separated summary.
 - **Rich options & leading markers**: options can hold `.swatch`, `i.icon`, `svg`, `img`, or trailing `<small>` hints. In single-choice comboboxes and dropdowns (except `type="search"`), a leading marker on the chosen option is mirrored inside the field.
 - **Helpers**: `data-find` adds search keywords, `data-empty` sets the empty message, `data-clear` (or `data-clear="Clear …"`) adds an inline clear button, `role="presentation"` creates sticky group headings, and `aria-disabled="true"` disables an option.
@@ -445,13 +462,13 @@ Clicking or pressing Arrow keys, `Home`, or `End` switches tabs (skipping disabl
 
 - **Single breakpoint (`600px`)**: below it, `dl` stacks, `.app`'s sidebar moves above content (or into a drawer), submenus render inline, and spacing tightens.
 - **RTL (`dir="rtl"`)**: layout, icons, chevrons, drawers, switches, ranges, and keyboard arrows mirror automatically via logical properties and `:dir(rtl)`.
-- **Overflow**: wrap wide tables in `.scroll` (enforces `--table-min-width`, `450px` by default). Headers wrap, tab bars scroll, and headings break long words.
+- **Overflow**: wrap wide tables in `.scroll` (enforces `--table-min-width`, `450px` by default), or give lists of records [`table.fold`](#markers-icons-and-typography). Headers wrap, tab bars scroll, and headings break long words.
 - **Touch (`pointer: coarse`)**: controls grow taller — size custom controls with `--element-height` and `--element-height-small` so they match.
 - **Focus & glow overhang**: focus marks and glows extend `--overhang` past an element's box; give custom clipping/scrolling containers at least `--overhang` padding. Customize focus rings via `--focus-width`, `--focus-color`, `--focus-gap`, `--focus-line`, and `--focus-bracket`.
 
 ## Script
 
-- **Delegation & `mtt.refresh(root?)`**: clicks, keyboard events, menu/drawer auto-close, and `form.reset()` sync use document-level delegation. Elements that need initialization — charts, calendars, date/time fields, sparks, fallback meters and share bars, range fills, `data-open` dialogs, new tablists, scripted combobox changes, and `select[data-dropdown]` — initialize on load; call `mtt.refresh()` (or `mtt.refresh(element)`) after inserting or updating them dynamically.
+- **Delegation & `mtt.refresh(root?)`**: clicks, keyboard events, menu/drawer auto-close, and `form.reset()` sync use document-level delegation. Elements that need initialization — charts, calendars, date/time fields, sparks, fallback meters and share bars, range fills, folding tables, `data-open` dialogs, new tablists, scripted combobox changes, and `select[data-dropdown]` — initialize on load; call `mtt.refresh()` (or `mtt.refresh(element)`) after inserting or updating them dynamically.
 - **Popover anchor guards & `mtt.anchors(selector, closed?, { blur }?)`**: open combobox lists, date/time pickers, menus, swatch pickers, drawers, and hints close automatically if their trigger (`popovertarget`, `commandfor`, `interestfor`, or `showPopover({ source })`) is removed, hidden, disabled, made `inert`, or scrolled out of view. Lists, menus, and pickers also close on window blur / tab switch. Call `mtt.anchors(...)` to guard custom popovers the same way (`{ blur: true }` adds window-blur closing).
 - **Custom value tips**: `mtt.tips(selector, options)` (full build only; see [Data visualizations](#data-visualizations)).
 - **TypeScript**: importing the script declares global `mtt`. If loading via `<script>`, add `"types": ["@macawkit/theme"]` (or `"@macawkit/theme/minimal.js"`) to `tsconfig.json` `compilerOptions`.

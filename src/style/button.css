@@ -37,6 +37,7 @@ nav.pages a,
 
 :is(nav:not(.tabs, .crumbs, .pages), menu[popover]) :is(a, button, label) {
     display: flex;
+    max-inline-size: 100%;
     min-height: var(--element-height);
     height: auto;
     padding: var(--margin-tight);
@@ -90,6 +91,20 @@ menu.small > li > :is(button, .button),
 .small[role=tablist] > :is(button, .button)[role=tab],
 :is(button:not(.picker, [data-mtt-clear], :where(nav:not(.tabs, .crumbs, .pages), menu[popover]) *), .button, input:is([type=submit], [type=reset], [type=button])).small {
     --inset: var(--margin-tight);
+}
+
+/* a button is no wider than what holds it: its label, in a span, ends in an ellipsis, and its markers stay whole */
+:is(button, .button):has(> span:not(.badge, .tag, .swatch)) {
+    max-inline-size: 100%;
+
+    > span:not(.badge, .tag, .swatch) {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    > :is(.badge, .tag) {
+        flex: none;
+    }
 }
 
 /* equalize icon horizontal and vertical inset so icon-only buttons are square */

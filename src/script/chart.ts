@@ -11,11 +11,11 @@ const sources = new WeakMap<Element, string>();
 // the y axis starts and ends on round numbers, at most four round steps apart; whole values keep whole steps. It starts
 // at zero, or, fitted, under the lowest value: some room there leaves even the lowest bar a height.
 function scale (low: number, high: number, whole: boolean, fit: boolean) {
-    // fitted to values all the same, it is as rough as from zero
+    // values all the same have no spread, so it is taken from zero
     const spread = (fit && high - low) || high || 1;
     const room = fit ? spread / 20 : 0;
     const power = 10 ** Math.floor(Math.log10(spread / 4));
-    return [1, 2, 2.5, 5, 10, 20, 25, 50].map(nice => {
+    return [1, 2, 2.5, 5, 10, 20].map(nice => {
         const step = nice * power;
         const first = fit ? Math.max(Math.floor((low - room) / step + 1e-9), 0) : 0;
         return { step, first, steps: Math.ceil((high + room) / step - 1e-9) - first || 1 };
@@ -118,7 +118,7 @@ function draw (chart: HTMLElement) {
         }
     });
 
-    // with the digits that tell a tick from the next: 1.12 and 1.14, where compact numbers are rounded to 1.1
+    // enough digits to tell a tick from the next: compact numbers alone write 1.12 and 1.14 as 1.1
     const maximumSignificantDigits = Math.floor(Math.log10((first + steps) * step)) - Math.floor(Math.log10(step)) + 2;
     const format = intl(Intl.NumberFormat, words, { notation: 'compact', maximumSignificantDigits });
     const ticks = Array.from({ length: steps + 1 }, (_, index) => make('small', '', format.format((first + index) * step)));
