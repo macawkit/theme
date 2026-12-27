@@ -1,0 +1,128 @@
+:root {
+    --mtt-color-body: #fffafa;
+    --mtt-color-body-name: "Milk";
+    --mtt-color-panel: #fce0e8;
+    --mtt-color-panel-name: "Strawberry milk";
+
+    --mtt-color-main-dimmed: #feafc8;
+    --mtt-color-main-dimmed-name: "Muzzle";
+    --mtt-color-button: #ff93b8;
+    --mtt-color-button-name: "Bubblegum";
+    --mtt-color-main: #29242e;
+    --mtt-color-main-name: "Patch";
+    --mtt-color-main-highlight: #363d5c;
+    --mtt-color-main-highlight-name: "Midnight";
+
+    --mtt-color-text-muted: #6e4f5e;
+    --mtt-color-text-muted-name: "Mauve";
+    --mtt-color-text: #4a3d47;
+    --mtt-color-text-name: "Hide";
+    --mtt-color-text-decorated: #0f5488;
+    --mtt-color-text-decorated-name: "Larkspur";
+    --mtt-color-text-bright: #1c1820;
+    --mtt-color-text-bright-name: "Ink";
+    --mtt-color-text-brightest: #ffffff;
+    --mtt-color-text-brightest-name: "White";
+
+    --mtt-color-line: #f0aec3;
+    --mtt-color-line-name: "Rose";
+    --mtt-color-line-dimmed: #f5c3d2;
+    --mtt-color-line-dimmed-name: "Petal";
+    --mtt-color-line-highlight: #6db9e8;
+    --mtt-color-line-highlight-name: "Forget-me-not";
+    --mtt-color-line-decorated: #29242e;
+    --mtt-color-line-decorated-name: "Patch";
+
+    --color-info: #cdeafb;
+    --color-info-name: "Morning sky";
+    --color-info-highlight: #2a86cb;
+    --color-info-highlight-name: "Bluebell";
+    --color-info-text: #0b4a78;
+    --color-info-text-name: "Gentian";
+
+    --color-signature: #c9ebea;
+    --color-signature-name: "Dew";
+    --color-signature-highlight: #0f8389;
+    --color-signature-highlight-name: "Teal";
+    --color-signature-text: #0a565b;
+    --color-signature-text-name: "Trough";
+
+    --color-success: #d5efcf;
+    --color-success-name: "Clover";
+    --color-success-highlight: #35823a;
+    --color-success-highlight-name: "Meadow";
+    --color-success-text: #215a27;
+    --color-success-text-name: "Pasture";
+
+    --color-priority: #e6d9fa;
+    --color-priority-name: "Lilac";
+    --color-priority-highlight: #7d48c9;
+    --color-priority-highlight-name: "Violet";
+    --color-priority-text: #532c91;
+    --color-priority-text-name: "Thistle";
+
+    --color-warning: #fbe6ae;
+    --color-warning-name: "Butter";
+    --color-warning-highlight: #ad6a00;
+    --color-warning-highlight-name: "Straw";
+    --color-warning-text: #704300;
+    --color-warning-text-name: "Barn";
+
+    --color-danger: #ffd0c2;
+    --color-danger-name: "Peach";
+    --color-danger-highlight: #cf2a14;
+    --color-danger-highlight-name: "Poppy";
+    --color-danger-text: #8a1a0b;
+    --color-danger-text-name: "Brick";
+
+    --color-category-1: #68b8ea;
+    --color-category-1-name: "Baby blue";
+    --color-category-2: #9264d6;
+    --color-category-2-name: "Violet";
+    --color-category-3: #ee6a96;
+    --color-category-3-name: "Nose";
+    --color-category-4: #dd4a36;
+    --color-category-4-name: "Poppy";
+    --color-category-5: #ec8a35;
+    --color-category-5-name: "Apricot";
+    --color-category-6: #d6a51c;
+    --color-category-6-name: "Buttercup";
+    --color-category-7: #57a34c;
+    --color-category-7-name: "Clover";
+    --color-category-8: #1f9aa0;
+    --color-category-8-name: "Teal";
+    --color-category-9: #3b3444;
+    --color-category-9-name: "Patch";
+    --color-category-10: #9c4a7c;
+    --color-category-10-name: "Mulberry";
+    --color-category-11: #a5503d;
+    --color-category-11-name: "Brick";
+    --color-category-12: #8b6748;
+    --color-category-12-name: "Leather";
+    --color-category-13: #7f8232;
+    --color-category-13-name: "Hay";
+    --color-category-14: #77a08a;
+    --color-category-14-name: "Sage";
+    --color-category-15: #7f86ce;
+    --color-category-15-name: "Periwinkle";
+    --color-category-16: #3f63b5;
+    --color-category-16-name: "Cornflower";
+
+    --shadow-color: #4a1f33;
+    --shadow-strength: 18%;
+
+    --glow-radius: 0px;
+    --shine-radius: 0px;
+    --glow-strength: 50%;
+    --disabled-filter: opacity(0.5) saturate(0.5);
+
+    /* lift dark state inks so bar fills stay vibrant on light surfaces */
+    --fill-lift: 0.08;
+    /* the fills are baby blue, too pale to read: a plain badge takes the blue of links */
+    --color: var(--color-category-1);
+    --shine-color: var(--mtt-color-text-decorated);
+}
+
+html {
+    color-scheme: light;
+}

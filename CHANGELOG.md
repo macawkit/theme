@@ -6,6 +6,7 @@ Changes that may break a page are under "Markup to check".
 
 ### Added
 
+- **A palette**: Daisy (light), after a cow: pink panels on milk, black for what is focused or checked, and baby blue in charts and meters.
 - **Fitted scale** (#61): `data-scale="fit"` on a `.chart` or a `.spark` fits the scale to the values, where it starts at zero otherwise. It works for bars, lines and areas. On a fitted `.chart`, a cell without a number is a gap in a line or an area, not a zero.
 - **Sparks of a list on one scale** (#56): `data-max="100"` on a `.spark` sets the top of its scale, for bars and line series.
 - **Zeros that show** (#56): with `data-zero` on a `.spark`, a bar of `0` is a thin mark on the base line, any value above it is visibly taller, and an empty entry shows nothing.

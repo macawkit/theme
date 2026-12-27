@@ -49,7 +49,7 @@ Or link the built files directly without a bundler:
 
 - **`index.css`** — shared structure and behavior across all geometries.
 - **Geometry** — shape, typography, and motion: `shell` (sharp, chipped, console-lit) or `candy` (rounded, glossy, soft).
-- **Palette** — colors: `emerald`, `hyacinth`, `mulberry`, and `tempest` (dark); `lagoon` and `sunset` (medium); `cream` and `glacier` (light). Any geometry pairs with any palette.
+- **Palette** — colors: `emerald`, `hyacinth`, `mulberry`, and `tempest` (dark); `lagoon` and `sunset` (medium); `cream`, `daisy`, and `glacier` (light). Any geometry pairs with any palette.
 - **`icon.css`** — optional: the icon library for `<i class="icon i-…"></i>`. The main stylesheet already draws the controls' own icons, and has `i-check`, `i-x`, `i-search`, `i-upload`, `i-calendar`, `i-clock`, `i-chevron-left`, `i-chevron-right`, `i-arrow`, `i-swap`, and your [custom icons](#markers-icons-and-typography) without it. Icons use `data:` URIs, so a strict CSP needs `img-src data:`.
 - **The script** (`dist/index.js`) — enhances tabs, comboboxes, swatch pickers, calendars, date and time fields, charts, sparklines, value tips, range fills, fallback meters and share bars, folding tables, `data-open` dialogs, popover anchor guards, menu/drawer auto-close, `form.reset()` sync, and a `commandfor` polyfill. See [Script](#script).
 

@@ -147,7 +147,7 @@ for (const name of ['chromium', 'firefox'])
         await t.test('in every palette a tag of the info tone is not the plain tag', async () => {
             await run(`document.body.insertAdjacentHTML('beforeend', '<p id="tags"><span class="tag">plain</span><span class="tag info">info</span></p>')`);
             try {
-                for (const name of ['cream', 'emerald', 'glacier', 'hyacinth', 'lagoon', 'mulberry', 'sunset', 'tempest']) {
+                for (const name of ['cream', 'daisy', 'emerald', 'glacier', 'hyacinth', 'lagoon', 'mulberry', 'sunset', 'tempest']) {
                     await page.eval(palette(name));
                     const [plain, info] = await page.eval(`[...tags.children].map(tag => [getComputedStyle(tag).backgroundColor, getComputedStyle(tag).color])`);
                     assert.ok(plain[0] !== info[0] && plain[1] !== info[1], `${name}: ${plain} / ${info}`);
