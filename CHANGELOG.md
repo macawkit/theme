@@ -2,7 +2,7 @@
 
 Changes that may break a page are under "Markup to check".
 
-## Unreleased
+## 0.6.4 "Daisy" (2026-12-27)
 
 ### Added
 
